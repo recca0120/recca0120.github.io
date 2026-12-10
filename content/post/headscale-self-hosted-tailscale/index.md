@@ -1,6 +1,6 @@
 ---
 title: 'Headscale 自架 Tailscale 控制伺服器：塞進現有的 Caddy + Docker 主機，不改原本的設定'
-description: '用 Docker 在已經跑著 Caddy 反向代理的主機上安裝 Headscale v0.29，透過 docker-compose.override.yml 加站點、不動原專案檔案，並說明為什麼不能放在 Cloudflare 代理後面。'
+description: '用 Docker 在已經跑著 Caddy 反向代理的主機上安裝 Headscale v0.29，透過 docker-compose.override.yml 加站點、不動原專案檔案；再把群暉 subnet router 和 iPhone 接上來，從外面連回家裡的 Mac。附上所有用到的指令。'
 slug: headscale-self-hosted-tailscale
 date: '2026-12-10T21:30:00+08:00'
 image: featured.jpg
@@ -16,7 +16,7 @@ draft: false
 
 [Tailscale](https://tailscale.com/) 好用，但裝置的登入、金鑰、網路設定都由 Tailscale 的雲端控制伺服器管理。[Headscale](https://github.com/juanfont/headscale) 是這個控制伺服器的開源實作：客戶端照樣用官方的 Tailscale App，只是改連你自己架的伺服器。
 
-我手上剛好有一台 Oracle Cloud 的免費 VM，上面已經用 Docker 跑著 Vaultwarden，前面有 Caddy 負責 HTTPS。這篇記錄我怎麼把 Headscale 塞進這台機器：**不新開任何 port，也不改原本專案的任何一個檔案**。
+我手上剛好有一台 Oracle Cloud 的免費 VM，上面已經用 Docker 跑著 Vaultwarden，前面有 Caddy 負責 HTTPS。這篇記錄我怎麼把 Headscale 塞進這台機器：**不新開任何 port，也不改原本專案的任何一個檔案**。最後再把群暉和 iPhone 接上來，讓 iPhone 在外面經過群暉連回家裡的 Mac。
 
 > 環境：Ubuntu 24.04、x86_64、1 GB RAM。Headscale v0.29.8。文中的 `headscale.example.com` 請換成你自己的網域。
 
@@ -322,6 +322,119 @@ dig +short test-node.tailnet.internal @100.100.100.100
 docker stop ts-test
 docker exec headscale headscale nodes delete --identifier 2 --force
 ```
+
+## 實戰：iPhone 經過群暉連回家裡的 Mac
+
+架好 Headscale 之後，我把原本接在官方 Tailscale 上的[群暉 subnet router]({{< ref "/post/synology-tailscale-docker-subnet-router" >}}) 搬過來，讓 iPhone 在外面也能連到家裡的 Mac：
+
+```text
+iPhone（行動網路）→ Headscale 協調 → 群暉（subnet router）→ 192.168.50.0/24 → Mac
+```
+
+> 一台裝置同一時間只能登入一個 tailnet。群暉改連 Headscale 之後，就會離開官方 Tailscale，還留在官方 tailnet 的裝置會連不到它。iPhone App 可以存多個帳號隨時切換，比較沒差。
+
+### 群暉：改連 Headscale
+
+先在伺服器上產一把給群暉用的 key。群暉可能要花點時間設定，所以給 24 小時：
+
+```bash
+docker exec headscale headscale preauthkeys create --user 1 --expiration 24h
+```
+
+然後在 Container Manager 改 Tailscale 容器的環境變數：
+
+| 變數 | 值 |
+|---|---|
+| `TS_AUTHKEY` | 剛剛產生的 `hskey-auth-...` |
+| `TS_EXTRA_ARGS` | `--login-server=https://headscale.example.com` |
+| `TS_ROUTES` | `192.168.50.0/24`（家裡的網段，維持不變） |
+| `TS_STATE_DIR` | 換成新的資料夾，例如 `/var/lib/tailscale-headscale` |
+| `TS_HOSTNAME` | `synology`（建議設，理由見下面） |
+
+**`TS_STATE_DIR` 一定要換。** 舊資料夾裡存著官方 Tailscale 的登入狀態，如果又設了 `TS_AUTH_ONCE=true`，容器會直接沿用舊的登入，根本不會去連 Headscale。換新資料夾等於重新登入，舊的留著，想退回官方 Tailscale 時把路徑改回去就好。新路徑記得也掛一個 volume，不然容器重建後狀態會不見。
+
+重啟容器後，回伺服器看節點和它廣播的路由：
+
+```bash
+docker exec headscale headscale nodes list
+docker exec headscale headscale nodes list-routes
+```
+
+```text
+ID | Hostname    | Approved | Available       | Serving (Primary)
+4  | headscale-1 |          | 192.168.50.0/24 |
+```
+
+路由已經在 Available，但還沒核准。核准它：
+
+```bash
+docker exec headscale headscale nodes approve-routes --identifier 4 --routes 192.168.50.0/24
+```
+
+```text
+ID | Hostname | Approved        | Available       | Serving (Primary)
+4  | synology | 192.168.50.0/24 | 192.168.50.0/24 | 192.168.50.0/24
+```
+
+這一步就是官方後台的「Edit route settings → 勾選 subnet」。另外 Headscale 的 `node.expiry` 預設是 0，用 pre-auth key 註冊的節點不會過期，所以不用再去找「Disable key expiry」。
+
+> 我的群暉一開始顯示成 `headscale-1`：它回報的主機名稱是 `headscale`，Headscale 又在後面加了 `-1`，很容易跟伺服器本身搞混。可以在伺服器上直接改名：
+>
+> ```bash
+> docker exec headscale headscale nodes rename --identifier 4 synology
+> ```
+>
+> 但改名只存在 Headscale 的資料庫裡。要一勞永逸，還是在群暉設好 `TS_HOSTNAME`。
+
+### iPhone：用伺服器核准的方式登入
+
+iOS 的 Tailscale App 沒有可以貼 pre-auth key 的地方，要改用互動式登入：
+
+1. 打開 Tailscale App，點右上角帳號圖示，選 **Log in…**
+2. 點右上角的選項選單，選 **Use custom coordination server**
+3. 輸入 `https://headscale.example.com`
+4. App 會打開一個頁面，上面顯示一行指令：
+
+```text
+headscale auth register --auth-id hskey-authreq-xxxxxxxxxxxx --user USERNAME
+```
+
+把 `USERNAME` 換成實際的使用者名稱，在伺服器上執行：
+
+```bash
+docker exec headscale headscale auth register --auth-id hskey-authreq-xxxxxxxxxxxx --user alice
+```
+
+iPhone 會回報主機名稱 `localhost`（iOS 不讓 App 讀裝置名稱），改個好認的名字：
+
+```bash
+docker exec headscale headscale nodes rename --identifier 3 iphone
+```
+
+> 我第一次核准之後 iPhone 一直顯示離線。在 App 裡重新走一次登入流程、核准新的 `auth-id` 就好了。Headscale 認得是同一台機器，會沿用原本的節點和 IP，不會多一個。
+
+### 測試
+
+在 Mac 上看整個 tailnet：
+
+```bash
+tailscale status
+```
+
+```text
+100.64.0.1  my-mac    alice  macOS  -
+100.64.0.2  iphone    alice  iOS    -
+100.64.0.3  synology  alice  linux  -
+```
+
+```bash
+tailscale ping -c 3 iphone
+tailscale ping -c 3 synology
+```
+
+最後把 iPhone 的 Wi-Fi 關掉，改用行動網路，用 SSH 或 VNC App 連 Mac 的區網 IP（例如 `192.168.50.20`）。連得上，就代表整條路是通的。
+
+> Mac 上會出現 `Some peers are advertising routes but --accept-routes is false` 的提示，不用理它。Mac 本來就在 `192.168.50.0/24` 裡，如果讓它接受這條路由，它自己的區網流量反而可能被繞去群暉。只有不在家裡網段的 Linux 機器才需要 `tailscale set --accept-routes`；iOS、macOS 的 App 版預設就會接受。
 
 ## 踩雷清單
 

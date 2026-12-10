@@ -1,6 +1,6 @@
 ---
 title: 'Self-Hosting Headscale: Add a Tailscale Control Server to an Existing Caddy + Docker Host Without Touching Its Config'
-description: 'Install Headscale v0.29 with Docker on a host that already runs a Caddy reverse proxy, add the site through docker-compose.override.yml without editing upstream files, and why it cannot sit behind the Cloudflare proxy.'
+description: 'Install Headscale v0.29 with Docker on a host that already runs a Caddy reverse proxy, add the site through docker-compose.override.yml without editing upstream files, then connect a Synology subnet router and an iPhone to reach a home Mac from outside. Every command used is included.'
 slug: headscale-self-hosted-tailscale
 date: '2026-12-10T21:30:00+08:00'
 image: featured.jpg
@@ -16,7 +16,7 @@ draft: false
 
 [Tailscale](https://tailscale.com/) is great, but device logins, keys and network settings are all managed by Tailscale's cloud control server. [Headscale](https://github.com/juanfont/headscale) is an open-source implementation of that control server: clients keep using the official Tailscale apps, they just point at a server you run yourself.
 
-I already had a free Oracle Cloud VM running Vaultwarden in Docker, with Caddy in front handling HTTPS. This post covers how I fit Headscale onto that machine **without opening any new ports and without editing a single file of the existing project**.
+I already had a free Oracle Cloud VM running Vaultwarden in Docker, with Caddy in front handling HTTPS. This post covers how I fit Headscale onto that machine **without opening any new ports and without editing a single file of the existing project**. At the end I connect a Synology and an iPhone so the iPhone can reach the home Mac through the Synology from anywhere.
 
 > Environment: Ubuntu 24.04, x86_64, 1 GB RAM, Headscale v0.29.8. Replace `headscale.example.com` with your own domain.
 
@@ -322,6 +322,119 @@ Stop the container when done. Ephemeral nodes disappear after 30 minutes offline
 docker stop ts-test
 docker exec headscale headscale nodes delete --identifier 2 --force
 ```
+
+## In practice: iPhone to the home Mac through the Synology
+
+With Headscale running, I moved my [Synology subnet router]({{< ref "/post/synology-tailscale-docker-subnet-router" >}}) over from official Tailscale so my iPhone can reach the home Mac from anywhere:
+
+```text
+iPhone (cellular) → Headscale coordination → Synology (subnet router) → 192.168.50.0/24 → Mac
+```
+
+> A device can only be logged in to one tailnet at a time. Once the Synology moves to Headscale, it leaves official Tailscale, and devices still on the official tailnet can't reach it. The iPhone app can store several accounts and switch between them, so that's less of an issue.
+
+### Synology: switch to Headscale
+
+First create a key for the Synology on the server. Setting things up on the NAS may take a while, so give it 24 hours:
+
+```bash
+docker exec headscale headscale preauthkeys create --user 1 --expiration 24h
+```
+
+Then change the Tailscale container's environment variables in Container Manager:
+
+| Variable | Value |
+|---|---|
+| `TS_AUTHKEY` | the `hskey-auth-...` you just created |
+| `TS_EXTRA_ARGS` | `--login-server=https://headscale.example.com` |
+| `TS_ROUTES` | `192.168.50.0/24` (your home subnet, unchanged) |
+| `TS_STATE_DIR` | a new directory, e.g. `/var/lib/tailscale-headscale` |
+| `TS_HOSTNAME` | `synology` (recommended, see below) |
+
+**You must change `TS_STATE_DIR`.** The old directory holds the official Tailscale login, and with `TS_AUTH_ONCE=true` the container just reuses it and never contacts Headscale. A new directory forces a fresh login, and keeping the old one means you can switch back to official Tailscale by changing the path back. Mount a volume for the new path too, or the state is lost when the container is recreated.
+
+After restarting the container, check the node and its advertised routes on the server:
+
+```bash
+docker exec headscale headscale nodes list
+docker exec headscale headscale nodes list-routes
+```
+
+```text
+ID | Hostname    | Approved | Available       | Serving (Primary)
+4  | headscale-1 |          | 192.168.50.0/24 |
+```
+
+The route is available but not yet approved. Approve it:
+
+```bash
+docker exec headscale headscale nodes approve-routes --identifier 4 --routes 192.168.50.0/24
+```
+
+```text
+ID | Hostname | Approved        | Available       | Serving (Primary)
+4  | synology | 192.168.50.0/24 | 192.168.50.0/24 | 192.168.50.0/24
+```
+
+This is the equivalent of "Edit route settings → check the subnet" in the official admin console. Headscale's `node.expiry` defaults to 0, so nodes registered with a pre-auth key never expire and there's no "Disable key expiry" step.
+
+> My Synology first showed up as `headscale-1`: its reported hostname was `headscale`, Headscale appended `-1`, and it was easy to confuse with the server itself. You can rename it on the server:
+>
+> ```bash
+> docker exec headscale headscale nodes rename --identifier 4 synology
+> ```
+>
+> But the rename only lives in Headscale's database. Setting `TS_HOSTNAME` on the Synology is the lasting fix.
+
+### iPhone: log in with server-side approval
+
+The iOS Tailscale app has nowhere to paste a pre-auth key, so use interactive login:
+
+1. Open the Tailscale app, tap the account icon in the top right, and choose **Log in…**
+2. Tap the options menu in the top right and choose **Use custom coordination server**
+3. Enter `https://headscale.example.com`
+4. The app opens a page showing a command:
+
+```text
+headscale auth register --auth-id hskey-authreq-xxxxxxxxxxxx --user USERNAME
+```
+
+Replace `USERNAME` with your actual user and run it on the server:
+
+```bash
+docker exec headscale headscale auth register --auth-id hskey-authreq-xxxxxxxxxxxx --user alice
+```
+
+The iPhone reports its hostname as `localhost` (iOS doesn't let apps read the device name), so give it a recognizable name:
+
+```bash
+docker exec headscale headscale nodes rename --identifier 3 iphone
+```
+
+> After my first approval the iPhone stayed offline. Going through the login flow again in the app and approving the new `auth-id` fixed it. Headscale recognizes the same machine and reuses the existing node and IP instead of adding another one.
+
+### Testing
+
+On the Mac, look at the whole tailnet:
+
+```bash
+tailscale status
+```
+
+```text
+100.64.0.1  my-mac    alice  macOS  -
+100.64.0.2  iphone    alice  iOS    -
+100.64.0.3  synology  alice  linux  -
+```
+
+```bash
+tailscale ping -c 3 iphone
+tailscale ping -c 3 synology
+```
+
+Finally, turn off Wi-Fi on the iPhone, switch to cellular, and connect to the Mac's LAN IP (e.g. `192.168.50.20`) with an SSH or VNC app. If it connects, the whole path works.
+
+> The Mac shows `Some peers are advertising routes but --accept-routes is false`. Ignore it. The Mac is already on `192.168.50.0/24`; accepting the route could send its own LAN traffic through the Synology. Only Linux machines outside the home subnet need `tailscale set --accept-routes`; the iOS and macOS apps accept routes by default.
 
 ## Gotchas
 
