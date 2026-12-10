@@ -24,6 +24,8 @@ This post has two parts. The first is the actual NAS setup, which has been runni
 
 If you want to expose a service to the public internet rather than connect back home yourself, [Cloudflare Tunnel]({{< ref "/post/cloudflare-tunnel-2026" >}}) is a better fit.
 
+If you'd rather not have Tailscale's control server manage your devices, you can self-host Headscale and point the Synology at it instead; see [Self-Hosting Headscale]({{< ref "/post/headscale-self-hosted-tailscale" >}}).
+
 ## Why Docker instead of Synology's Tailscale package
 
 Synology's Package Center has an official Tailscale package, but [Tailscale's Synology docs](https://tailscale.com/kb/1131/synology) list a few limitations:

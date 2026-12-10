@@ -24,6 +24,8 @@ draft: false
 
 如果你要的是把某個服務公開到網際網路，而不是自己連回家，[Cloudflare Tunnel]({{< ref "/post/cloudflare-tunnel-2026" >}}) 比較適合。
 
+不想把裝置交給 Tailscale 官方的控制伺服器管理的話，也可以自架 Headscale，再讓群暉改連過去，做法見 [Headscale 自架 Tailscale 控制伺服器]({{< ref "/post/headscale-self-hosted-tailscale" >}})。
+
 ## 為什麼用 Docker，不用群暉的 Tailscale 套件
 
 群暉套件中心有官方的 Tailscale 套件，但[官方的 Synology 文件](https://tailscale.com/kb/1131/synology)列了幾個限制：
