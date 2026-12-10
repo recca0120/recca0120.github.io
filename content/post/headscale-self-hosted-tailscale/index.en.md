@@ -1,6 +1,6 @@
 ---
-title: 'Self-Hosting Headscale: Add a Tailscale Control Server to an Existing Caddy + Docker Host Without Touching Its Config'
-description: 'Install Headscale v0.29 with Docker on a host that already runs a Caddy reverse proxy, add the site through docker-compose.override.yml without editing upstream files, then connect a Synology subnet router and an iPhone to reach a home Mac from outside. Every command used is included.'
+title: 'Self-Hosting Headscale: From Install to an iPhone Reaching Your Home Mac Through a Synology'
+description: 'Install Headscale v0.29 with Docker and Caddy, log in an iPhone, set up a Synology as a subnet router, then reach your home Mac from an iPhone on the go. Every command is included, plus why it cannot sit behind the Cloudflare proxy.'
 slug: headscale-self-hosted-tailscale
 date: '2026-12-10T21:30:00+08:00'
 image: featured.jpg
@@ -10,72 +10,76 @@ tags:
 - Headscale
 - Tailscale
 - Docker
-- Caddy
+- Synology
 draft: false
 ---
 
 [Tailscale](https://tailscale.com/) is great, but device logins, keys and network settings are all managed by Tailscale's cloud control server. [Headscale](https://github.com/juanfont/headscale) is an open-source implementation of that control server: clients keep using the official Tailscale apps, they just point at a server you run yourself.
 
-I already had a free Oracle Cloud VM running Vaultwarden in Docker, with Caddy in front handling HTTPS. This post covers how I fit Headscale onto that machine **without opening any new ports and without editing a single file of the existing project**. At the end I connect a Synology and an iPhone so the iPhone can reach the home Mac through the Synology from anywhere.
+This post walks through it from scratch. The end goal:
 
-> Environment: Ubuntu 24.04, x86_64, 1 GB RAM, Headscale v0.29.8. Replace `headscale.example.com` with your own domain.
+```text
+iPhone (cellular) → Headscale coordination → Synology (subnet router) → home network → Mac
+```
 
-If you want Tailscale on a home NAS as a jump host instead, see [Tailscale in Docker on a Synology NAS]({{< ref "/post/synology-tailscale-docker-subnet-router" >}}).
+In order:
 
-## Deciding the architecture
+1. Install Headscale on a host with a public IP
+2. Connect the simplest client first: an iPhone
+3. Set up the Synology as a subnet router
+4. Reach the home Mac from the iPhone while away
 
-What the host looked like:
+> Version: Headscale v0.29.8. Replace `headscale.example.com` with your own domain. The home subnet `192.168.50.0/24` and the Mac at `192.168.50.20` are examples.
 
-- Ports 80 and 443 are taken by a Caddy container, which gets Let's Encrypt certificates for Vaultwarden automatically.
-- iptables INPUT only allows 22; 80 and 443 are opened by Docker's own rules.
-- The whole stack is an existing open-source compose project (a git clone) that I want to keep updating from upstream.
+I covered the basic Tailscale container setup on a Synology in [Tailscale in Docker on a Synology NAS]({{< ref "/post/synology-tailscale-docker-subnet-router" >}}); this post only covers what changes when switching it to Headscale.
 
-So the plan:
+## Prerequisites
 
-1. **Run Headscale in Docker**, attached to Caddy's Docker network, with no published ports.
-2. **Add one site to Caddy** that reverse-proxies a subdomain to the Headscale container.
-3. **Use Tailscale's public DERP relays** instead of Headscale's embedded DERP, so there's no need to open 3478/udp.
+- **A host with a public IP.** I use a free Oracle Cloud VM (Ubuntu 24.04, 1 GB RAM); Headscale is light enough for that. Install Docker on it first.
+- **A domain**, with an A record pointing at the host, e.g. `headscale.example.com`.
+- **Firewall open for 80/tcp and 443/tcp.** Cloud hosts usually have a cloud-level firewall on top of the host's own (on Oracle Cloud, the VCN Security List).
 
-The officially recommended install is actually the .deb package. But with Caddy in a container, reaching a Headscale on the host's 127.0.0.1 is more awkward, so Docker it is.
+### No Cloudflare proxy on the DNS record
 
-> Note: Headscale's [container install docs](https://headscale.net/stable/setup/install/container/) state that this method is community-maintained and not verified by the developers.
-
-## It can't sit behind the Cloudflare proxy
-
-My DNS is on Cloudflare, and the Vaultwarden subdomain is proxied (orange cloud). The obvious instinct is to put Headscale behind Cloudflare too, but the [official docs](https://headscale.net/stable/ref/integration/reverse-proxy/#cloudflare) say plainly that it's unsupported:
+If your DNS is on Cloudflare, this record must be **DNS only (grey cloud)**. The [official docs](https://headscale.net/stable/ref/integration/reverse-proxy/#cloudflare) say plainly that the Cloudflare proxy and Cloudflare Tunnel are unsupported:
 
 > Running Headscale behind a Cloudflare Proxy or Cloudflare Tunnel is not supported and will not work as Cloudflare does not support WebSocket POSTs as required by the Tailscale protocol.
 
-When a Tailscale client talks to the control server, it starts a **protocol upgrade with a POST request** (`Upgrade: tailscale-control-protocol`). Cloudflare only forwards the GET-style upgrade used by regular WebSockets, so this request gets dropped and the client can't register.
+When a Tailscale client talks to the control server, it starts a **protocol upgrade with a POST request** (`Upgrade: tailscale-control-protocol`). Cloudflare only forwards the GET-style upgrade used by regular WebSockets, so the request gets dropped and the client can't register. Cloudflare will warn that the record exposes your host's IP; you have to accept that.
 
-So the Headscale DNS record has to be **DNS only (grey cloud)**:
+## Headscale has no UI. Do you still need Nginx?
 
-| Type | Name | Content | Proxy status |
-|---|---|---|---|
-| A | `headscale` | host's public IP | DNS only |
+Headscale indeed has no web interface; everything is managed with the CLI on the server. But the reverse proxy isn't there for a UI, it's there for **HTTPS**. The [official requirements](https://headscale.net/stable/setup/requirements/) say Headscale is served via HTTPS on port 443, and Tailscale clients assume 443 in certain situations.
 
-Cloudflare shows a warning next to this record saying it exposes your origin IP. You have to accept that.
+So something has to handle the HTTPS certificate. Three options:
+
+| Option | Pros | Cons |
+|---|---|---|
+| **Caddy reverse proxy** (used here) | Gets and renews Let's Encrypt certificates automatically; a few lines of config; other sites on the same host can share 443 later | One more container |
+| Headscale's built-in Let's Encrypt | Single container | Headscale takes over 80 and 443, so the host can't serve other sites |
+| Nginx + certbot | Reuse Nginx if you already run it | Certificates must be obtained and renewed with certbot; longer config |
+
+This post uses Caddy. The other two, including how to get a Let's Encrypt certificate for Nginx, are under "More options" at the end.
 
 ## Installing Headscale
 
-### Preparing the config
-
-Use a separate directory so it doesn't mix with the existing project:
+### 1. Directories and config
 
 ```bash
 mkdir -p ~/headscale/config ~/headscale/lib
+cd ~/headscale
 ```
 
 Start from the example config **for the exact version** you run:
 
 ```bash
-curl -fsSL -o ~/headscale/config/config.yaml \
+curl -fsSL -o config/config.yaml \
   https://raw.githubusercontent.com/juanfont/headscale/v0.29.8/config-example.yaml
 ```
 
-> Gotcha: I first read the docs on the GitHub main branch, which say you can generate the example config with `headscale generate config`. That's an unreleased feature; v0.29.8 only has `generate private-key`. Follow the docs at [headscale.net/stable](https://headscale.net/stable/), which match the released version.
+> Gotcha: the docs on the GitHub main branch say you can generate the example config with `headscale generate config`, but that's an unreleased feature; v0.29.8 doesn't have it. Follow the docs at [headscale.net/stable](https://headscale.net/stable/), which match the released version.
 
-Only four things need to change:
+Open `config/config.yaml` and change four things:
 
 ```yaml
 # URL clients connect to
@@ -84,92 +88,29 @@ server_url: https://headscale.example.com
 # Let Caddy on the same Docker network reach it (default is 127.0.0.1 only)
 listen_addr: 0.0.0.0:8080
 
-# Trust real-IP headers from Caddy; use the Docker network's subnet
+# Trust real-IP headers from Caddy; this is the fixed subnet from the compose file below
 trusted_proxies:
-  - 172.18.0.0/16
+  - 172.30.0.0/24
 
 dns:
   # MagicDNS domain; must differ from the server_url domain
   base_domain: tailnet.internal
 ```
 
-Find the Docker network's subnet with:
+`.internal` is a top-level domain ICANN reserves for private use, so it can't collide with a real domain. With MagicDNS on, devices in the tailnet can reach each other as `device-name.tailnet.internal`.
+
+Check the config before going further:
 
 ```bash
-docker network inspect <caddy's network> --format '{{range .IPAM.Config}}{{.Subnet}}{{end}}'
+docker run --rm -v ./config:/etc/headscale:ro -v ./lib:/var/lib/headscale \
+  docker.io/headscale/headscale:0.29.8 configtest
 ```
 
-I used `.internal` for `base_domain`, a top-level domain ICANN reserves for private use, so it can't collide with a real domain. With MagicDNS on, devices in the tailnet can reach each other as `device-name.tailnet.internal`.
+### 2. Caddyfile
 
-### docker-compose.yml
-
-```yaml
-services:
-  headscale:
-    image: docker.io/headscale/headscale:0.29.8
-    container_name: headscale
-    restart: unless-stopped
-    read_only: true
-    tmpfs:
-      - /var/run/headscale
-    volumes:
-      - ./config:/etc/headscale:ro
-      - ./lib:/var/lib/headscale   # SQLite database and keys live here
-    command: serve
-    healthcheck:
-      test: ["CMD", "headscale", "health"]
-    networks:
-      - caddy_net
-
-networks:
-  caddy_net:
-    name: bitwarden_gcloud_default   # Caddy's existing network
-    external: true
-```
-
-Key points:
-
-- **Pin the version**; don't use `latest`. Headscale is still 0.x and versions often include breaking changes.
-- **No `ports:`**. Headscale is only reachable through Caddy.
-- The image is distroless with no shell, so the health check calls `headscale health` directly, which checks database connectivity.
-
-> Gotcha: the compose example in the main-branch docs uses `headscale debug health`. v0.29.8 has no such subcommand; it just prints the help text and exits with 0, so the health check always passes. I copied it at first, and the container showed healthy while checking nothing at all.
-
-Start it and check:
-
-```bash
-cd ~/headscale && docker compose up -d
-docker logs headscale
-```
-
-You'll see this warning in the log. It's expected, because Caddy in front handles TLS:
+Create `Caddyfile` in `~/headscale`, adapted from the [official Caddy example](https://headscale.net/stable/ref/integration/reverse-proxy/#caddy):
 
 ```text
-WRN listening without TLS but ServerURL does not start with http://
-```
-
-Hit the health endpoint from inside Caddy's network:
-
-```bash
-docker run --rm --network bitwarden_gcloud_default curlimages/curl:8.11.1 \
-  -s http://headscale:8080/health
-# {"status":"pass"}
-```
-
-## Adding a Caddy site without editing the project
-
-The obvious approach is to append a block to the existing Caddyfile. But that Caddyfile is tracked by the upstream git repo, so editing it invites conflicts on `git pull`.
-
-Instead I used a Docker Compose feature: **a `docker-compose.override.yml` in the same directory is merged in automatically**. As long as the project is always run with plain `docker compose` and never with `-f`, the override takes effect.
-
-### Caddyfile.local: import the original, then add a site
-
-Create `Caddyfile.local` in the project's `caddy/` directory:
-
-```text
-# Load the upstream Caddyfile unchanged
-import /etc/caddy/Caddyfile
-
 # Tailscale clients probe /generate_204 for captive portals; redirect the rest to HTTPS
 http://headscale.example.com {
 	handle /generate_204 {
@@ -181,7 +122,6 @@ http://headscale.example.com {
 }
 
 headscale.example.com {
-	tls {$EMAIL}
 	reverse_proxy headscale:8080 {
 		header_up True-Client-IP {remote_host}
 		header_up X-Real-IP {remote_host}
@@ -189,62 +129,7 @@ headscale.example.com {
 }
 ```
 
-This is adapted from the [official Caddy example](https://headscale.net/stable/ref/integration/reverse-proxy/#caddy); the only change is that the upstream is the container name `headscale:8080`.
-
-### docker-compose.override.yml: point Caddy at the new file
-
-```yaml
-services:
-  proxy:
-    command: ["caddy", "run", "--config", "/etc/caddy/Caddyfile.local", "--adapter", "caddyfile"]
-    volumes:
-      - ${PWD}/caddy/Caddyfile.local:/etc/caddy/Caddyfile.local:ro
-```
-
-You can get the original `command` with `docker inspect proxy --format '{{json .Config.Cmd}}'`; I only swapped `--config`. The original Caddyfile is still mounted at `/etc/caddy/Caddyfile` for the `import`.
-
-Finally, add both files to `.git/info/exclude`, a local-only ignore list that leaves the upstream-tracked `.gitignore` alone:
-
-```bash
-printf "docker-compose.override.yml\ncaddy/Caddyfile.local\n" >> .git/info/exclude
-git status   # should be clean
-```
-
-### Validate before applying
-
-A broken Caddyfile means Caddy won't start, and the existing service goes down with it. So validate first in a throwaway container via `compose run`. It sees the same override and environment variables as production but doesn't touch the running container:
-
-```bash
-docker compose run --rm --no-deps -T proxy \
-  caddy validate --config /etc/caddy/Caddyfile.local --adapter caddyfile
-# ... Valid configuration
-```
-
-Once DNS resolves, recreate the proxy container:
-
-```bash
-docker compose up -d proxy
-docker logs proxy 2>&1 | grep headscale
-```
-
-The certificate came through in about 10 seconds for me, with `certificate obtained successfully` in the log. The existing service was down for only a few seconds.
-
-> Gotcha: this project's compose mounts use `${PWD}/caddy/...`. If you run `sudo docker compose`, sudo clears the `PWD` variable by default and the path becomes `/caddy/...`. I run `sudo PWD="$PWD" docker compose ...`; adding your user to the docker group also works.
-
-Check from outside:
-
-```bash
-curl https://headscale.example.com/health
-# {"status":"pass"}
-```
-
-## Note: what if the host has no Caddy?
-
-My host already had Caddy, so I only had to add a site. On a clean host, there are two options.
-
-> I didn't test these two setups on this host; the configuration follows the v0.29.8 `config-example.yaml` and the [official TLS docs](https://headscale.net/stable/ref/tls/). Either way, your cloud firewall must allow 80/tcp and 443/tcp (on Oracle Cloud, the VCN Security List).
-
-### Option 1: Caddy and Headscale in the same compose file (recommended)
+### 3. docker-compose.yml
 
 ```yaml
 services:
@@ -257,10 +142,12 @@ services:
       - /var/run/headscale
     volumes:
       - ./config:/etc/headscale:ro
-      - ./lib:/var/lib/headscale
+      - ./lib:/var/lib/headscale   # SQLite database and keys; back this up
     command: serve
     healthcheck:
       test: ["CMD", "headscale", "health"]
+    networks:
+      - headscale-net
 
   caddy:
     image: caddy:2
@@ -271,31 +158,189 @@ services:
       - "443:443"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data   # certificates live here; keep it or every rebuild requests new ones
+      - caddy_data:/data   # certificates live here; delete it and every rebuild requests new ones
+    depends_on:
+      - headscale
+    networks:
+      - headscale-net
+
+networks:
+  headscale-net:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24   # fixed subnet, matches trusted_proxies in config.yaml
 
 volumes:
   caddy_data:
 ```
 
-The `Caddyfile` is a few lines, and Caddy obtains and renews the Let's Encrypt certificate automatically:
+Key points:
 
-```text
-headscale.example.com {
-	reverse_proxy headscale:8080
-}
-```
+- **Pin the version**; don't use `latest`. Headscale is still 0.x and versions often include breaking changes.
+- **Headscale has no `ports:`**; it's only reachable through Caddy.
+- The image is distroless with no shell, so the health check calls `headscale health` directly, which checks database connectivity.
 
-In `config.yaml`, change `server_url`, `listen_addr: 0.0.0.0:8080` and `dns.base_domain` as before. Set `trusted_proxies` to the subnet of the network this compose project creates:
+> Gotcha: the compose example in the main-branch docs uses `headscale debug health`. v0.29.8 has no such subcommand; it just prints the help text and exits with 0, so the health check always passes. I copied it at first, and the container showed healthy while checking nothing at all.
+
+### 4. Start and verify
 
 ```bash
-docker network inspect headscale_default --format '{{range .IPAM.Config}}{{.Subnet}}{{end}}'
+docker compose up -d
+docker compose ps
+docker logs caddy 2>&1 | grep -i certificate
 ```
 
-If you later want to host other sites on the machine, just add them to the same Caddyfile, which is why I recommend this option.
+When Caddy gets the certificate, the log shows `certificate obtained successfully`; it took about 10 seconds for me. Headscale logs this warning, which is expected because Caddy in front handles TLS:
 
-### Option 2: let Headscale get its own certificate
+```text
+WRN listening without TLS but ServerURL does not start with http://
+```
 
-Headscale has built-in Let's Encrypt support, so it can face the internet directly without a reverse proxy:
+Check from outside:
+
+```bash
+curl https://headscale.example.com/health
+# {"status":"pass"}
+```
+
+### 5. Create a user
+
+The Headscale CLI lives in the container, so prefix commands with `docker exec headscale`:
+
+```bash
+docker exec headscale headscale users create alice
+docker exec headscale headscale users list
+```
+
+`users list` shows the user's numeric ID, which you'll need when creating keys.
+
+## First device: the iPhone
+
+The iOS Tailscale app has nowhere to paste a key, so it joins by "the app sends a login request, the server approves it":
+
+1. Open the Tailscale app, tap the account icon in the top right, and choose **Log in…**
+2. Tap the options menu in the top right and choose **Use custom coordination server**
+3. Enter `https://headscale.example.com`
+4. The app opens a page showing a command:
+
+```text
+headscale auth register --auth-id hskey-authreq-xxxxxxxxxxxx --user USERNAME
+```
+
+Replace `USERNAME` with the user you created and run it on the server:
+
+```bash
+docker exec headscale headscale auth register --auth-id hskey-authreq-xxxxxxxxxxxx --user alice
+```
+
+iOS doesn't let apps read the device name, so the node shows up as `localhost`. Look up its ID and give it a recognizable name:
+
+```bash
+docker exec headscale headscale nodes list
+docker exec headscale headscale nodes rename --identifier 1 iphone
+```
+
+> After my first approval the iPhone stayed offline. Going through the login flow again in the app and approving the new `auth-id` fixed it. Headscale recognizes the same machine and reuses the existing node and IP instead of adding another one.
+
+The iPhone app can store several accounts and switch between them, so you don't need to log out of official Tailscale.
+
+### Other platforms
+
+- **macOS / Linux CLI**: `tailscale login --login-server https://headscale.example.com` prints a URL; approve it on the server with `auth register` the same way. You can also add `--auth-key` with a pre-auth key to skip approval; creating one is covered in the Synology section below.
+- **macOS GUI**: Option-click the Tailscale menu bar icon, go to **Debug → Custom Login Server**, and choose **Add Account...**.
+- Steps for Android, Windows and Apple TV are in the [official docs](https://headscale.net/stable/usage/connect/apple/).
+
+## Synology: a subnet router on Headscale
+
+The Synology runs the `tailscale/tailscale` container, which isn't suited to interactive login, so use a **pre-auth key**: the server creates a key and the container logs in with it on startup.
+
+> A device can only be logged in to one tailnet at a time. Once the Synology moves to Headscale, it leaves official Tailscale, and devices still on the official tailnet can't reach it.
+
+### 1. Create a pre-auth key
+
+`--user` takes the user's **numeric ID**, not the name. Setting things up on the NAS may take a while, so give it 24 hours:
+
+```bash
+docker exec headscale headscale preauthkeys create --user 1 --expiration 24h
+```
+
+By default it's single-use. `--reusable` makes it reusable; `--ephemeral` means nodes are deleted automatically after being offline for a while, which suits CI or temporary containers.
+
+> A pre-auth key is a ticket into your tailnet. Don't paste it into chats or screenshots.
+
+### 2. Change the container's environment variables
+
+In Container Manager, edit the Tailscale container:
+
+| Variable | Value |
+|---|---|
+| `TS_AUTHKEY` | the `hskey-auth-...` you just created |
+| `TS_EXTRA_ARGS` | `--login-server=https://headscale.example.com` |
+| `TS_ROUTES` | `192.168.50.0/24` (your home subnet) |
+| `TS_STATE_DIR` | a new directory, e.g. `/var/lib/tailscale-headscale` |
+| `TS_HOSTNAME` | `synology` |
+
+**If the Synology was on official Tailscale before, you must change `TS_STATE_DIR`.** The old directory holds the official login, and with `TS_AUTH_ONCE=true` the container just reuses it and never contacts Headscale. A new directory forces a fresh login, and keeping the old one means you can switch back by changing the path back. Mount a volume for the new path too, or the state is lost when the container is recreated.
+
+Set `TS_HOSTNAME` as well. My Synology first reported its name as `headscale`, Headscale turned it into `headscale-1`, and it was easy to confuse with the server itself.
+
+### 3. Approve the route
+
+After restarting the container, check the node and its advertised routes on the server:
+
+```bash
+docker exec headscale headscale nodes list
+docker exec headscale headscale nodes list-routes
+```
+
+```text
+ID | Hostname | Approved | Available       | Serving (Primary)
+2  | synology |          | 192.168.50.0/24 |
+```
+
+The route is available but not yet approved. Approve it:
+
+```bash
+docker exec headscale headscale nodes approve-routes --identifier 2 --routes 192.168.50.0/24
+```
+
+```text
+ID | Hostname | Approved        | Available       | Serving (Primary)
+2  | synology | 192.168.50.0/24 | 192.168.50.0/24 | 192.168.50.0/24
+```
+
+This is the equivalent of "Edit route settings → check the subnet" in the official admin console. Headscale's `node.expiry` defaults to 0, so nodes registered with a pre-auth key never expire and there's no "Disable key expiry" step.
+
+If the node already registered under another name, rename it on the server:
+
+```bash
+docker exec headscale headscale nodes rename --identifier 2 synology
+```
+
+## Testing: iPhone to the home Mac
+
+First confirm both devices are online on the server:
+
+```bash
+docker exec headscale headscale nodes list
+```
+
+The `Connected` column should say `online`.
+
+Then **turn off Wi-Fi** on the iPhone, switch to cellular, and make sure the Tailscale app is switched on. Connect to the Mac's LAN IP with an SSH or VNC app:
+
+- SSH: `192.168.50.20`, port 22 (enable "Remote Login" under System Settings → General → Sharing on the Mac)
+- Screen sharing: `vnc://192.168.50.20` (enable "Screen Sharing")
+
+If it connects, the whole path works. The Mac doesn't need Tailscale installed; the Synology forwards traffic into the home subnet.
+
+> The iOS and macOS apps accept subnet routes by default. Linux CLI clients need `tailscale set --accept-routes` to route through the Synology. Conversely, a machine that's already on `192.168.50.0/24` (say the home Mac also runs Tailscale) should **not** enable `--accept-routes`, or its own LAN traffic may be sent through the Synology. In that case, ignore the `Some peers are advertising routes but --accept-routes is false` message.
+
+## More options
+
+### Let Headscale get its own certificate (no reverse proxy)
+
+Remove Caddy from the compose file, publish the ports on Headscale, and change `config.yaml` to:
 
 ```yaml
 server_url: https://headscale.example.com
@@ -308,70 +353,187 @@ tls_letsencrypt_listen: ":http"          # HTTP-01 validation listens on port 80
 tls_letsencrypt_cache_dir: /var/lib/headscale/cache
 ```
 
-Publish the ports directly in compose; `trusted_proxies` isn't needed:
-
 ```yaml
     ports:
       - "80:80"
       - "443:443"
 ```
 
-The downside is that Headscale takes over 80 and 443, so the machine can't host other websites.
+`trusted_proxies` isn't needed. I didn't test this setup; it follows the v0.29.8 example config and the [official TLS docs](https://headscale.net/stable/ref/tls/).
 
-> If the host already runs Nginx, you can use that instead. Nginx must forward the `Upgrade` and `Connection` headers; see the [official Nginx example](https://headscale.net/stable/ref/integration/reverse-proxy/#nginx).
+### Nginx + Let's Encrypt (certbot)
 
-## Creating a user and a pre-auth key
+If Nginx is already installed via apt, or you know it better, you can use it. The big difference from Caddy is that **Nginx doesn't obtain certificates itself**; certbot handles that.
 
-Headscale has no built-in web UI; everything is done with the CLI on the server. If you want a GUI, community projects such as [Headplane](https://github.com/tale/headplane) and [headscale-ui](https://github.com/gurucomputing/headscale-ui) exist, and the [official docs](https://headscale.net/stable/ref/integration/web-ui/) keep a list, but none are maintained by the Headscale authors. Since it runs in a container, prefix commands with `docker exec headscale`:
+> The Nginx config here is adapted from the [official example](https://headscale.net/stable/ref/integration/reverse-proxy/#nginx). I ran `nginx -t` on Nginx 1.24 to confirm the syntax, but didn't connect clients through it.
 
-```bash
-docker exec headscale headscale users create alice
-docker exec headscale headscale users list
+**1. Expose Headscale's 8080 to localhost only.** Remove the `caddy` service from the compose file and bind Headscale to `127.0.0.1` so it's unreachable from outside:
+
+```yaml
+  headscale:
+    # ...rest as above
+    ports:
+      - "127.0.0.1:8080:8080"
 ```
 
-Then create a pre-auth key for a device to log in with. In v0.29, `--user` takes the user's **numeric ID**, not the name:
+Keep `trusted_proxies` at `172.30.0.0/24`. When Nginx on the host connects to `127.0.0.1:8080`, Docker forwards it and Headscale sees the network's gateway (`172.30.0.1`) as the source.
+
+**2. Install Nginx and certbot:**
 
 ```bash
-docker exec headscale headscale preauthkeys create --user 1 --expiration 1h
+sudo apt install nginx certbot python3-certbot-nginx
 ```
 
-By default it's single-use and expires in an hour. `--reusable` makes it reusable; `--ephemeral` means nodes that log in with it are deleted automatically after being offline for a while, which suits CI or temporary containers.
-
-> A pre-auth key is a ticket into your tailnet. Don't paste it into chats or screenshots. Single-use keys expire after one use, which is safer than reusable ones.
-
-## Connecting the first device: a Mac
-
-Whether you use the App Store version, the standalone download, or the open-source Homebrew build, Tailscale on macOS can point at Headscale. The command line is the most direct:
+**3. Get the certificate.** Make sure DNS points at this host and port 80 is reachable, then:
 
 ```bash
-tailscale login \
-  --login-server https://headscale.example.com \
-  --auth-key <the key you just created> \
-  --hostname my-mac
+sudo certbot certonly --nginx -d headscale.example.com \
+  --deploy-hook "systemctl reload nginx"
 ```
 
-Without `--auth-key`, it prints a URL and you approve the device on the server. In the GUI, Option-click the Tailscale menu bar icon, go to **Debug → Custom Login Server**, choose **Add Account...**, and enter the Headscale URL. Steps for iOS, Android and Windows are in the [official docs](https://headscale.net/stable/usage/connect/apple/).
+- `certonly`: only obtain the certificate; don't let certbot edit the Nginx config. We write it ourselves.
+- `--nginx`: answer Let's Encrypt's HTTP-01 challenge through Nginx; the default site is enough at this point.
+- `--deploy-hook`: reload Nginx after every successful renewal so the new certificate takes effect.
 
-After logging in, on the Mac:
+On success, the certificate lands in `/etc/letsencrypt/live/headscale.example.com/`. The apt certbot package ships a systemd timer for automatic renewal; check it with:
 
 ```bash
-tailscale status
-# 100.64.0.1  my-mac  alice  macOS  -
+systemctl list-timers | grep certbot
+sudo certbot renew --dry-run
 ```
 
-And the node shows up on the server:
+**4. Write the Nginx config.** Create `/etc/nginx/conf.d/headscale.conf`:
 
-```bash
-docker exec headscale headscale nodes list
+```nginx
+upstream headscale {
+  zone upstreams 64K;
+  server 127.0.0.1:8080 max_fails=1 fail_timeout=5s;
+  keepalive 2;
+}
+
+# Tailscale upgrades the protocol with a POST; Upgrade/Connection headers must be forwarded
+map $http_upgrade $connection_upgrade {
+  default keep-alive;
+  ''      close;
+}
+
+server {
+  listen 80;
+  listen [::]:80;
+  server_name headscale.example.com;
+
+  # Tailscale captive portal detection
+  location = /generate_204 {
+    return 204;
+  }
+
+  location / {
+    return 301 https://$server_name$request_uri;
+  }
+}
+
+server {
+  listen 443 ssl http2;
+  listen [::]:443 ssl http2;
+  server_name headscale.example.com;
+
+  ssl_certificate     /etc/letsencrypt/live/headscale.example.com/fullchain.pem;
+  ssl_certificate_key /etc/letsencrypt/live/headscale.example.com/privkey.pem;
+
+  location / {
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $connection_upgrade;
+    proxy_set_header Host $host;
+    proxy_set_header True-Client-IP $remote_addr;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_buffering off;
+    proxy_pass http://headscale;
+  }
+}
 ```
 
-By default Headscale hands out IPv4 from `100.64.0.0/10` and IPv6 from `fd7a:115c:a1e0::/48`, the same ranges Tailscale uses.
+> Gotcha: the official example uses `http2 on;`, which needs Nginx 1.25.1 or later. Ubuntu 24.04 ships 1.24, so write `listen 443 ssl http2;` instead, or `nginx -t` fails.
 
-### Adding a second node to test connectivity
-
-One device doesn't prove much. I started a temporary Tailscale container on the server with an ephemeral key as a second node:
+**5. Test and apply:**
 
 ```bash
+sudo nginx -t
+sudo systemctl reload nginx
+curl https://headscale.example.com/health
+```
+
+Nginx won't start unless the files referenced by `ssl_certificate` exist, so the order is **certificate first, then the 443 config**.
+
+### Want a web admin UI?
+
+Headscale has none built in. Community projects such as [Headplane](https://github.com/tale/headplane) and [headscale-ui](https://github.com/gurucomputing/headscale-ui) exist, and the [official docs](https://headscale.net/stable/ref/integration/web-ui/) keep a list, but none are maintained by the Headscale authors. If you install one, put it behind a password or IP restriction; it controls your whole tailnet.
+
+## My actual setup
+
+My host wasn't empty: it already ran Vaultwarden in Docker (an open-source compose project cloned from git), which includes a Caddy holding 80 and 443. So instead of a second Caddy, Headscale piggybacks on the existing one **without editing any of the project's files**, so I can keep running `git pull` from upstream.
+
+**Headscale joins the existing Caddy's Docker network.** Drop the `caddy` service from the compose file and use an external network:
+
+```yaml
+    networks:
+      - caddy_net
+
+networks:
+  caddy_net:
+    name: bitwarden_gcloud_default   # the existing Caddy's network
+    external: true
+```
+
+Set `trusted_proxies` to that network's subnet:
+
+```bash
+docker network inspect bitwarden_gcloud_default --format '{{range .IPAM.Config}}{{.Subnet}}{{end}}'
+```
+
+**Use `docker-compose.override.yml` to make Caddy read one more file.** Docker Compose automatically merges a `docker-compose.override.yml` in the same directory, as long as the project is never run with `-f`. I added `Caddyfile.local` in the project's `caddy/` directory:
+
+```text
+# Load the upstream Caddyfile unchanged
+import /etc/caddy/Caddyfile
+
+# Then paste the same two headscale.example.com site blocks from above
+```
+
+Then the override switches Caddy's command to this file:
+
+```yaml
+services:
+  proxy:
+    command: ["caddy", "run", "--config", "/etc/caddy/Caddyfile.local", "--adapter", "caddyfile"]
+    volumes:
+      - ${PWD}/caddy/Caddyfile.local:/etc/caddy/Caddyfile.local:ro
+```
+
+You can get the original `command` with `docker inspect proxy --format '{{json .Config.Cmd}}'`; I only swapped `--config`. Both new files go into `.git/info/exclude`, a local-only ignore list that leaves upstream's `.gitignore` alone:
+
+```bash
+printf "docker-compose.override.yml\ncaddy/Caddyfile.local\n" >> .git/info/exclude
+```
+
+**Validate before applying.** A broken Caddyfile means Caddy won't start, and the existing service goes down with it. `compose run` starts a throwaway container with the same configuration as production without touching the running one:
+
+```bash
+docker compose run --rm --no-deps -T proxy \
+  caddy validate --config /etc/caddy/Caddyfile.local --adapter caddyfile
+docker compose up -d proxy
+```
+
+The existing service was down for only a few seconds.
+
+> Gotcha: this project's mounts use `${PWD}/caddy/...`. With `sudo docker compose`, sudo clears `PWD` by default and the path becomes `/caddy/...`. I run `sudo PWD="$PWD" docker compose ...`.
+
+**Checking DERP and direct connections.** I started a temporary Tailscale container on the server with an ephemeral key and pinged it from a Mac that was already logged in:
+
+```bash
+docker exec headscale headscale preauthkeys create --user 1 --ephemeral --expiration 10m
 docker run -d --rm --name ts-test \
   -e TS_AUTHKEY=<ephemeral key> \
   -e TS_HOSTNAME=test-node \
@@ -380,8 +542,6 @@ docker run -d --rm --name ts-test \
   tailscale/tailscale:stable
 ```
 
-Ping it from the Mac:
-
 ```text
 $ tailscale ping -c 5 test-node
 pong from test-node (100.64.0.2) via DERP(tok) in 94ms
@@ -389,134 +549,19 @@ pong from test-node (100.64.0.2) via DERP(tok) in 107ms
 pong from test-node (100.64.0.2) via 203.0.113.10:38004 in 74ms
 ```
 
-The first two went through Tailscale's Tokyo DERP relay; on the third, NAT traversal succeeded and the connection went direct. Headscale only coordinates identities and keys; actual traffic doesn't pass through it and doesn't eat the host's bandwidth.
-
-MagicDNS works too:
+The first two went through Tailscale's Tokyo DERP relay; on the third, NAT traversal succeeded and the connection went direct. Headscale only coordinates identities and keys; actual traffic doesn't pass through it and doesn't eat the host's bandwidth. It uses Tailscale's public DERP servers by default, so there's no need to open 3478/udp. MagicDNS can be checked the same way:
 
 ```bash
 dig +short test-node.tailnet.internal @100.100.100.100
 # 100.64.0.2
 ```
 
-Stop the container when done. Ephemeral nodes disappear after 30 minutes offline by default (`node.ephemeral.inactivity_timeout`); to remove one right away, delete it manually:
+Ephemeral nodes are deleted after 30 minutes offline by default (`node.ephemeral.inactivity_timeout`); to remove one right away:
 
 ```bash
 docker stop ts-test
-docker exec headscale headscale nodes delete --identifier 2 --force
+docker exec headscale headscale nodes delete --identifier <ID> --force
 ```
-
-## In practice: iPhone to the home Mac through the Synology
-
-With Headscale running, I moved my [Synology subnet router]({{< ref "/post/synology-tailscale-docker-subnet-router" >}}) over from official Tailscale so my iPhone can reach the home Mac from anywhere:
-
-```text
-iPhone (cellular) → Headscale coordination → Synology (subnet router) → 192.168.50.0/24 → Mac
-```
-
-> A device can only be logged in to one tailnet at a time. Once the Synology moves to Headscale, it leaves official Tailscale, and devices still on the official tailnet can't reach it. The iPhone app can store several accounts and switch between them, so that's less of an issue.
-
-### Synology: switch to Headscale
-
-First create a key for the Synology on the server. Setting things up on the NAS may take a while, so give it 24 hours:
-
-```bash
-docker exec headscale headscale preauthkeys create --user 1 --expiration 24h
-```
-
-Then change the Tailscale container's environment variables in Container Manager:
-
-| Variable | Value |
-|---|---|
-| `TS_AUTHKEY` | the `hskey-auth-...` you just created |
-| `TS_EXTRA_ARGS` | `--login-server=https://headscale.example.com` |
-| `TS_ROUTES` | `192.168.50.0/24` (your home subnet, unchanged) |
-| `TS_STATE_DIR` | a new directory, e.g. `/var/lib/tailscale-headscale` |
-| `TS_HOSTNAME` | `synology` (recommended, see below) |
-
-**You must change `TS_STATE_DIR`.** The old directory holds the official Tailscale login, and with `TS_AUTH_ONCE=true` the container just reuses it and never contacts Headscale. A new directory forces a fresh login, and keeping the old one means you can switch back to official Tailscale by changing the path back. Mount a volume for the new path too, or the state is lost when the container is recreated.
-
-After restarting the container, check the node and its advertised routes on the server:
-
-```bash
-docker exec headscale headscale nodes list
-docker exec headscale headscale nodes list-routes
-```
-
-```text
-ID | Hostname    | Approved | Available       | Serving (Primary)
-4  | headscale-1 |          | 192.168.50.0/24 |
-```
-
-The route is available but not yet approved. Approve it:
-
-```bash
-docker exec headscale headscale nodes approve-routes --identifier 4 --routes 192.168.50.0/24
-```
-
-```text
-ID | Hostname | Approved        | Available       | Serving (Primary)
-4  | synology | 192.168.50.0/24 | 192.168.50.0/24 | 192.168.50.0/24
-```
-
-This is the equivalent of "Edit route settings → check the subnet" in the official admin console. Headscale's `node.expiry` defaults to 0, so nodes registered with a pre-auth key never expire and there's no "Disable key expiry" step.
-
-> My Synology first showed up as `headscale-1`: its reported hostname was `headscale`, Headscale appended `-1`, and it was easy to confuse with the server itself. You can rename it on the server:
->
-> ```bash
-> docker exec headscale headscale nodes rename --identifier 4 synology
-> ```
->
-> But the rename only lives in Headscale's database. Setting `TS_HOSTNAME` on the Synology is the lasting fix.
-
-### iPhone: log in with server-side approval
-
-The iOS Tailscale app has nowhere to paste a pre-auth key, so use interactive login:
-
-1. Open the Tailscale app, tap the account icon in the top right, and choose **Log in…**
-2. Tap the options menu in the top right and choose **Use custom coordination server**
-3. Enter `https://headscale.example.com`
-4. The app opens a page showing a command:
-
-```text
-headscale auth register --auth-id hskey-authreq-xxxxxxxxxxxx --user USERNAME
-```
-
-Replace `USERNAME` with your actual user and run it on the server:
-
-```bash
-docker exec headscale headscale auth register --auth-id hskey-authreq-xxxxxxxxxxxx --user alice
-```
-
-The iPhone reports its hostname as `localhost` (iOS doesn't let apps read the device name), so give it a recognizable name:
-
-```bash
-docker exec headscale headscale nodes rename --identifier 3 iphone
-```
-
-> After my first approval the iPhone stayed offline. Going through the login flow again in the app and approving the new `auth-id` fixed it. Headscale recognizes the same machine and reuses the existing node and IP instead of adding another one.
-
-### Testing
-
-On the Mac, look at the whole tailnet:
-
-```bash
-tailscale status
-```
-
-```text
-100.64.0.1  my-mac    alice  macOS  -
-100.64.0.2  iphone    alice  iOS    -
-100.64.0.3  synology  alice  linux  -
-```
-
-```bash
-tailscale ping -c 3 iphone
-tailscale ping -c 3 synology
-```
-
-Finally, turn off Wi-Fi on the iPhone, switch to cellular, and connect to the Mac's LAN IP (e.g. `192.168.50.20`) with an SSH or VNC app. If it connects, the whole path works.
-
-> The Mac shows `Some peers are advertising routes but --accept-routes is false`. Ignore it. The Mac is already on `192.168.50.0/24`; accepting the route could send its own LAN traffic through the Synology. Only Linux machines outside the home subnet need `tailscale set --accept-routes`; the iOS and macOS apps accept routes by default.
 
 ## Gotchas
 
@@ -529,13 +574,16 @@ curl -s -H 'accept: application/dns-json' \
 
 **Minimum client version.** v0.29.8 logs `minimum_version=v1.80` at startup; older Tailscale clients are rejected.
 
-**Will watchtower update it unexpectedly?** If the host runs watchtower or a similar auto-updater, it will manage Headscale too. With the tag pinned to `0.29.8`, it only updates when that same tag is republished and never jumps versions.
+**Container auto-updaters.** If the host runs watchtower or similar, it will manage Headscale too. With the tag pinned to `0.29.8`, it only updates when that same tag is republished and never jumps versions. Before upgrading Headscale, read the release notes and back up the `lib/` directory.
 
 ## References
 
 - [Headscale GitHub repo](https://github.com/juanfont/headscale)
+- [Headscale: Requirements](https://headscale.net/stable/setup/requirements/)
 - [Headscale: Running headscale in a container](https://headscale.net/stable/setup/install/container/)
 - [Headscale: Running headscale behind a reverse proxy](https://headscale.net/stable/ref/integration/reverse-proxy/)
+- [Headscale: TLS](https://headscale.net/stable/ref/tls/)
+- [Headscale: Connecting an Apple client](https://headscale.net/stable/usage/connect/apple/)
 - [Headscale v0.29.8 config-example.yaml](https://github.com/juanfont/headscale/blob/v0.29.8/config-example.yaml)
+- [Certbot: User Guide](https://eff-certbot.readthedocs.io/en/stable/using.html)
 - [Docker Compose: Merge and override](https://docs.docker.com/compose/how-tos/multiple-compose-files/merge/)
-- [Caddy: import directive](https://caddyserver.com/docs/caddyfile/directives/import)
