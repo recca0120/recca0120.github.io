@@ -1,7 +1,7 @@
 baseURL = "https://recca0120.github.io/"
 title = "recca0120 技術筆記"
 theme = "hugo-theme-stack"
-languageCode = "zh-TW"
+locale = "zh-TW"
 defaultContentLanguage = "zh-hant-tw"
 hasCJKLanguage = true
 googleAnalytics = "G-7M40ZWYK6S"

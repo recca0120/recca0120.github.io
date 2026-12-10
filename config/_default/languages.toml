@@ -1,5 +1,5 @@
 [zh-hant-tw]
-  languageName = "正體中文"
+  label = "正體中文"
   title = "recca0120 技術筆記"
   weight = 1
 
@@ -7,7 +7,7 @@
     subtitle = "Software Developer / 技術筆記"
 
 [en]
-  languageName = "English"
+  label = "English"
   title = "recca0120 Tech Notes"
   weight = 2
 
