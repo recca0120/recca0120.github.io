@@ -238,6 +238,88 @@ curl https://headscale.example.com/health
 # {"status":"pass"}
 ```
 
+## Note: what if the host has no Caddy?
+
+My host already had Caddy, so I only had to add a site. On a clean host, there are two options.
+
+> I didn't test these two setups on this host; the configuration follows the v0.29.8 `config-example.yaml` and the [official TLS docs](https://headscale.net/stable/ref/tls/). Either way, your cloud firewall must allow 80/tcp and 443/tcp (on Oracle Cloud, the VCN Security List).
+
+### Option 1: Caddy and Headscale in the same compose file (recommended)
+
+```yaml
+services:
+  headscale:
+    image: docker.io/headscale/headscale:0.29.8
+    container_name: headscale
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /var/run/headscale
+    volumes:
+      - ./config:/etc/headscale:ro
+      - ./lib:/var/lib/headscale
+    command: serve
+    healthcheck:
+      test: ["CMD", "headscale", "health"]
+
+  caddy:
+    image: caddy:2
+    container_name: caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data   # certificates live here; keep it or every rebuild requests new ones
+
+volumes:
+  caddy_data:
+```
+
+The `Caddyfile` is a few lines, and Caddy obtains and renews the Let's Encrypt certificate automatically:
+
+```text
+headscale.example.com {
+	reverse_proxy headscale:8080
+}
+```
+
+In `config.yaml`, change `server_url`, `listen_addr: 0.0.0.0:8080` and `dns.base_domain` as before. Set `trusted_proxies` to the subnet of the network this compose project creates:
+
+```bash
+docker network inspect headscale_default --format '{{range .IPAM.Config}}{{.Subnet}}{{end}}'
+```
+
+If you later want to host other sites on the machine, just add them to the same Caddyfile, which is why I recommend this option.
+
+### Option 2: let Headscale get its own certificate
+
+Headscale has built-in Let's Encrypt support, so it can face the internet directly without a reverse proxy:
+
+```yaml
+server_url: https://headscale.example.com
+listen_addr: 0.0.0.0:443
+
+acme_email: "you@example.com"
+tls_letsencrypt_hostname: headscale.example.com
+tls_letsencrypt_challenge_type: HTTP-01
+tls_letsencrypt_listen: ":http"          # HTTP-01 validation listens on port 80
+tls_letsencrypt_cache_dir: /var/lib/headscale/cache
+```
+
+Publish the ports directly in compose; `trusted_proxies` isn't needed:
+
+```yaml
+    ports:
+      - "80:80"
+      - "443:443"
+```
+
+The downside is that Headscale takes over 80 and 443, so the machine can't host other websites.
+
+> If the host already runs Nginx, you can use that instead. Nginx must forward the `Upgrade` and `Connection` headers; see the [official Nginx example](https://headscale.net/stable/ref/integration/reverse-proxy/#nginx).
+
 ## Creating a user and a pre-auth key
 
 Headscale has no built-in web UI; everything is done with the CLI on the server. If you want a GUI, community projects such as [Headplane](https://github.com/tale/headplane) and [headscale-ui](https://github.com/gurucomputing/headscale-ui) exist, and the [official docs](https://headscale.net/stable/ref/integration/web-ui/) keep a list, but none are maintained by the Headscale authors. Since it runs in a container, prefix commands with `docker exec headscale`:

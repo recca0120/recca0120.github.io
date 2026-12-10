@@ -238,6 +238,88 @@ curl https://headscale.example.com/health
 # {"status":"pass"}
 ```
 
+## 備註：主機上沒有 Caddy 怎麼辦
+
+我的主機剛好已經有 Caddy，所以只要多加一個站點。如果你的是一台乾淨的主機，有兩條路可以選。
+
+> 這兩種做法我沒有在這台主機上實測，設定內容依據 v0.29.8 的 `config-example.yaml` 和[官方 TLS 文件](https://headscale.net/stable/ref/tls/)。不管選哪一種，雲端防火牆都要放行 80/tcp 和 443/tcp（Oracle Cloud 是 VCN 的 Security List）。
+
+### 做法一：Caddy 和 Headscale 放在同一個 compose（推薦）
+
+```yaml
+services:
+  headscale:
+    image: docker.io/headscale/headscale:0.29.8
+    container_name: headscale
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /var/run/headscale
+    volumes:
+      - ./config:/etc/headscale:ro
+      - ./lib:/var/lib/headscale
+    command: serve
+    healthcheck:
+      test: ["CMD", "headscale", "health"]
+
+  caddy:
+    image: caddy:2
+    container_name: caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data   # 憑證存這裡，不要丟掉，否則每次重建都會重新申請
+
+volumes:
+  caddy_data:
+```
+
+`Caddyfile` 只要幾行，Caddy 會自動申請和續約 Let's Encrypt 憑證：
+
+```text
+headscale.example.com {
+	reverse_proxy headscale:8080
+}
+```
+
+`config.yaml` 一樣是改 `server_url`、`listen_addr: 0.0.0.0:8080`、`dns.base_domain` 這幾項。`trusted_proxies` 要換成這個 compose 自己建立的網路網段：
+
+```bash
+docker network inspect headscale_default --format '{{range .IPAM.Config}}{{.Subnet}}{{end}}'
+```
+
+之後主機上如果還要跑其他網站，在同一個 Caddyfile 多加站點就好，這也是我推薦這個做法的原因。
+
+### 做法二：讓 Headscale 自己申請憑證
+
+Headscale 內建 Let's Encrypt，可以不用反向代理，直接對外：
+
+```yaml
+server_url: https://headscale.example.com
+listen_addr: 0.0.0.0:443
+
+acme_email: "you@example.com"
+tls_letsencrypt_hostname: headscale.example.com
+tls_letsencrypt_challenge_type: HTTP-01
+tls_letsencrypt_listen: ":http"          # HTTP-01 驗證要聽 80 port
+tls_letsencrypt_cache_dir: /var/lib/headscale/cache
+```
+
+compose 改成直接發布 port，`trusted_proxies` 也不用設：
+
+```yaml
+    ports:
+      - "80:80"
+      - "443:443"
+```
+
+缺點是 80 和 443 從此被 Headscale 佔走，主機上就不能再跑其他網站了。
+
+> 如果主機上已經有 Nginx，也可以沿用。要注意 Nginx 必須轉送 `Upgrade` 和 `Connection` header，設定可以參考[官方的 Nginx 範例](https://headscale.net/stable/ref/integration/reverse-proxy/#nginx)。
+
 ## 建立使用者和 pre-auth key
 
 Headscale 本身沒有網頁介面，所有管理都在伺服器上用 CLI 做。想要圖形介面的話，社群有 [Headplane](https://github.com/tale/headplane)、[headscale-ui](https://github.com/gurucomputing/headscale-ui) 等專案可以選，[官方文件](https://headscale.net/stable/ref/integration/web-ui/)有整理清單，但都不是官方維護的。因為跑在容器裡，指令前面都要加 `docker exec headscale`：
