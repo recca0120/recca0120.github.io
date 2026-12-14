@@ -15,11 +15,11 @@ tags:
 draft: false
 ---
 
-On November 25, this project's CI took 9 minutes. By December 1, every run was cancelled at around the 30-minute mark, and none of them finished. Over that stretch the number of tests grew 1.6x, while the machine time CI burned grew 4.8x.
+I recently joined a project whose CI no longer finished. Digging through the history, I found that on November 25 it took only 9 minutes. By December 1, every run was cancelled at around the 30-minute mark, and none of them finished. Over that stretch the number of tests grew 1.6x, while the machine time CI burned grew 4.8x.
 
 Almost all of the code in this project was written by AI. The people driving it asked for "TDD", but never told it which layer a test belongs in or how much a test is allowed to cost. That gap is how the cost of AI-written tests got out of hand.
 
-> Scope: I didn't start this project; I came across it later. Everything below about how it was built is reconstructed from git log, pull requests, and GitHub Actions run history. The project name and business details are removed. The numbers are real.
+> Scope: I didn't start this project; I joined it recently, and analyzing the current state was the first thing I did. Everything below about how it was built is reconstructed from git log, pull requests, and GitHub Actions run history. The project name and business details are removed. The numbers are real.
 
 ## The project
 
