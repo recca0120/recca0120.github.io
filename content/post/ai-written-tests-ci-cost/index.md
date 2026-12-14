@@ -1,6 +1,6 @@
 ---
 title: 'AI 寫的測試讓 CI 從 9 分鐘變成跑不完：從 commit 紀錄還原三週的失控'
-description: '一個 82% commit 由 AI 寫的 .NET 專案，測試只多了 1.6 倍，CI 機器時間卻變成 4.8 倍。從 git 和 GitHub Actions 紀錄還原原因，整理給 AI 的測試成本原則。'
+description: '一個 82% commit 由 AI 寫的 .NET 專案，測試只多了 1.6 倍，CI 機器時間卻變成 4.8 倍。從 git 和 GitHub Actions 紀錄還原成本失控的原因。'
 slug: ai-written-tests-ci-cost
 date: '2026-12-14T21:30:00+08:00'
 image: featured.jpg
@@ -203,24 +203,6 @@ public sealed class ReportMenuEndToEndTests(TenantHostFixture tenant) : IClassFi
 ```
 
 這一版 Host 只啟動一次，資料庫測試不需要 Host，也不搶鎖，純邏輯的部分毫秒級就跑完。驗收條件一條都沒少，而且還多了一支純邏輯的測試。這裡用到的 `BeginRollbackAsync`、`QuerySingleAsync` 是示意用的夾具方法，原專案已經有類似的 `RollbackTx`，只是被包在 Host 裡用。
-
-## 要寫進 CLAUDE.md 的測試原則
-
-叫 AI 寫測試時，除了「要 TDD」，還要給它這些規則。我會直接放進專案的 CLAUDE.md：
-
-```markdown
-## 測試成本規則
-
-- 先選最低的那一層：純邏輯 → 單元測試；SQL／migration → 共用資料庫容器 + transaction rollback；
-  只有「必須經過 HTTP／WebSocket 才看得到」的行為才寫端對端測試。
-- 端對端測試一個功能只留主流程一支，邊界條件往下層寫。
-- 不准在測試方法裡啟動新的 Host。需要不同設定時，用 class fixture 共用，或把設定改成可注入。
-- 不准用 Task.Delay / Thread.Sleep / wait_for_timeout 等時間。等條件成立，或注入 TimeProvider。
-- 不准用全域鎖隔離測試，用 transaction rollback 或獨立資料。
-- 新增測試後，回報整套（或該分片）時間的變化；變慢超過 10% 要說明原因。
-```
-
-最後一條最重要。AI 之所以一路往貴的方向寫，就是因為成本不在它的回饋迴圈裡。要求它回報時間，等於把整體成本變成它看得到的訊號。
 
 這也是我在 [AI Agent 時代為什麼更需要好測試]({{< ref "/post/agent-friendly-testing" >}}) 提過的觀點：測試的回饋要快、要可信，AI 才用得上。用 [DI + Fake + in-memory]({{< ref "/post/di-fake-in-memory-testing" >}}) 把外部依賴換掉，就能把大部分測試從「啟動整台伺服器」降成毫秒級。
 

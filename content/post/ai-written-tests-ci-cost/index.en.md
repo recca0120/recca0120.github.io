@@ -1,6 +1,6 @@
 ---
 title: 'AI-Written Tests Took CI from 9 Minutes to Never Finishing: Three Weeks Rebuilt from Git History'
-description: 'In a .NET project where 82% of commits came from AI, tests grew 1.6x but CI machine time grew 4.8x. Tracing why from git and GitHub Actions logs, plus test-cost rules to give your AI.'
+description: 'In a .NET project where 82% of commits came from AI, tests grew 1.6x but CI machine time grew 4.8x. Tracing why the cost blew up from git and GitHub Actions logs.'
 slug: ai-written-tests-ci-cost
 date: '2026-12-14T21:30:00+08:00'
 image: featured.jpg
@@ -203,24 +203,6 @@ public sealed class ReportMenuEndToEndTests(TenantHostFixture tenant) : IClassFi
 ```
 
 In this version the Host boots once, the database test needs no Host and takes no lock, and the pure-logic part finishes in milliseconds. No acceptance criterion is lost, and there's one extra pure-logic test. `BeginRollbackAsync` and `QuerySingleAsync` are illustrative fixture helpers; the original project already has a similar `RollbackTx`, it's just used from inside a Host.
-
-## Test rules to put in CLAUDE.md
-
-When you ask AI to write tests, "do TDD" isn't enough. Give it these rules too. I'd put them straight into the project's CLAUDE.md:
-
-```markdown
-## Test cost rules
-
-- Pick the lowest layer first: pure logic → unit test; SQL/migrations → shared database container + transaction rollback;
-  only behavior that can only be observed through HTTP/WebSocket gets an end-to-end test.
-- One end-to-end test per feature, for the main flow only. Edge cases go to lower layers.
-- Never start a new Host inside a test method. For different settings, share via a class fixture or make the setting injectable.
-- Never wait with Task.Delay / Thread.Sleep / wait_for_timeout. Wait for a condition, or inject TimeProvider.
-- Never isolate tests with a global lock. Use transaction rollback or independent data.
-- After adding tests, report how the full suite (or the shard) time changed; explain any slowdown over 10%.
-```
-
-The last rule matters most. The AI kept drifting toward expensive tests because cost was outside its feedback loop. Asking it to report time turns overall cost into a signal it can see.
 
 It's the same point I made in [Why the AI Agent Era Needs Better Tests]({{< ref "/post/agent-friendly-testing" >}}): feedback has to be fast and trustworthy for AI to use it. Swapping external dependencies with [DI + Fake + in-memory]({{< ref "/post/di-fake-in-memory-testing" >}}) takes most tests from "boot the whole server" down to milliseconds.
 
