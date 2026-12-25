@@ -7,10 +7,10 @@ image: featured.png
 categories:
 - AI
 tags:
-- claude-code
+- Claude Code
 - prompt-caching
 - ai-agent
-- python
+- Python
 draft: false
 ---
 

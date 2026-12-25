@@ -11,7 +11,7 @@ tags:
 - ssl
 - nginx
 - dnsmasq
-- macos
+- macOS
 draft: false
 ---
 

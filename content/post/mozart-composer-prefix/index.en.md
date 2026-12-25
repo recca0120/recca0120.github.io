@@ -8,9 +8,9 @@ categories:
   - PHP
 tags:
   - mozart
-  - composer
+  - Composer
   - wordpress
-  - php
+  - PHP
   - namespace
 ---
 

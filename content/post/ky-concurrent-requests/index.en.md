@@ -8,8 +8,8 @@ categories:
   - Frontend
 tags:
   - ky
-  - typescript
-  - javascript
+  - TypeScript
+  - JavaScript
   - concurrency
   - p-limit
   - api

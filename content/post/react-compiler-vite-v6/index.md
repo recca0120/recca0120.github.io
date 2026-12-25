@@ -7,10 +7,10 @@ image: featured.jpg
 categories:
 - Frontend
 tags:
-- react
-- react-compiler
-- vite
-- performance
+- React
+- React Compiler
+- Vite
+- Performance
 draft: false
 ---
 

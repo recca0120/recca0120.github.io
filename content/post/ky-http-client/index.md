@@ -10,8 +10,8 @@ tags:
   - ky
   - fetch
   - http
-  - typescript
-  - javascript
+  - TypeScript
+  - JavaScript
 ---
 
 用 `fetch` 發請求，每次都要手動 `if (!response.ok) throw new Error(...)`。

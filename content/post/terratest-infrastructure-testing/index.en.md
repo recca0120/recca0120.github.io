@@ -9,9 +9,9 @@ categories:
 tags:
   - terratest
   - terraform
-  - go
-  - testing
-  - aws
+  - Go
+  - Testing
+  - AWS
   - infrastructure
 ---
 

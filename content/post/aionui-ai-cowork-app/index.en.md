@@ -9,7 +9,7 @@ categories:
 tags:
 - ai-agent
 - electron
-- claude-code
+- Claude Code
 - MCP
 draft: false
 ---

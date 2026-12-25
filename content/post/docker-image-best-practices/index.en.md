@@ -7,7 +7,7 @@ description: "Don't guess why your Docker image is large — use docker image hi
 categories:
   - DevOps
 tags:
-  - docker
+  - Docker
   - dockerfile
   - devops
   - dive

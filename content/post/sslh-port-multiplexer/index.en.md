@@ -11,7 +11,7 @@ tags:
   - ssh
   - networking
   - security
-  - linux
+  - Linux
 ---
 
 The corporate or university network only allows ports 80 and 443 out. SSH on 22 is blocked.

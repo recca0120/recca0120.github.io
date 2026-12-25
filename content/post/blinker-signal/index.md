@@ -9,7 +9,7 @@ categories:
 tags:
   - blinker
   - signal
-  - python
+  - Python
   - flask
   - event
 ---

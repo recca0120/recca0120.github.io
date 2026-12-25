@@ -10,8 +10,8 @@ categories:
 tags:
   - polyfactory
   - pytest
-  - testing
-  - python
+  - Testing
+  - Python
   - pydantic
   - dataclass
   - factory

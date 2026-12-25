@@ -9,7 +9,7 @@ categories:
 tags:
   - yazi
   - terminal
-  - rust
+  - Rust
   - file-manager
   - alacritty
 ---

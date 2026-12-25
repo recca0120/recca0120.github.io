@@ -7,7 +7,7 @@ image: featured.png
 categories:
 - DevTools
 tags:
-- claude-code
+- Claude Code
 - AI
 - open-source
 - web-ui

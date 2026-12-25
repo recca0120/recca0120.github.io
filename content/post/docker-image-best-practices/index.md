@@ -7,7 +7,7 @@ description: '不要猜 Docker image 為什麼大，用 docker image history 和
 categories:
   - DevOps
 tags:
-  - docker
+  - Docker
   - dockerfile
   - devops
   - dive

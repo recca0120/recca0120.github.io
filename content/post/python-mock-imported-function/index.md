@@ -8,8 +8,8 @@ categories:
   - Python
   - Testing
 tags:
-  - python
-  - testing
+  - Python
+  - Testing
   - mock
   - unittest
   - patch

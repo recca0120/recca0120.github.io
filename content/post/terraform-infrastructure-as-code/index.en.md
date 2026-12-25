@@ -9,9 +9,9 @@ categories:
 tags:
   - terraform
   - infrastructure-as-code
-  - aws
+  - AWS
   - devops
-  - cloudflare
+  - Cloudflare
 ---
 
 Every time you set up a new environment, you click through the cloud console one resource at a time. Three months later a colleague asks how it was built — and you've forgotten yourself.

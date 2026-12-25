@@ -8,10 +8,10 @@ categories:
   - Frontend
 tags:
   - zustand
-  - react
+  - React
   - state-management
-  - typescript
-  - javascript
+  - TypeScript
+  - JavaScript
 ---
 
 Redux 要寫 action type、action creator、reducer，還要包 `<Provider>`，加一個 counter 要改四個地方。

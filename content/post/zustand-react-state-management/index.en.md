@@ -8,10 +8,10 @@ categories:
   - Frontend
 tags:
   - zustand
-  - react
+  - React
   - state-management
-  - typescript
-  - javascript
+  - TypeScript
+  - JavaScript
 ---
 
 Redux needs action types, action creators, reducers, and a `<Provider>` wrap — adding a counter touches four files.

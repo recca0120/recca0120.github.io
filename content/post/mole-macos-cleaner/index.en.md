@@ -7,7 +7,7 @@ description: 'Mole is a 38K-star macOS cleaner. mo clean removes caches deep in 
 categories:
   - Tools
 tags:
-  - macos
+  - macOS
   - mole
   - developer-tools
   - productivity

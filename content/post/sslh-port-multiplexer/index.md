@@ -11,7 +11,7 @@ tags:
   - ssh
   - networking
   - security
-  - linux
+  - Linux
 ---
 
 公司或學校的網路只開放 80 和 443 對外，SSH 的 22 port 被擋死。

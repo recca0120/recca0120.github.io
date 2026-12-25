@@ -10,8 +10,8 @@ tags:
   - ky
   - fetch
   - http
-  - typescript
-  - javascript
+  - TypeScript
+  - JavaScript
 ---
 
 Every project using `fetch` ends up with the same boilerplate: `if (!response.ok) throw new Error(...)`.

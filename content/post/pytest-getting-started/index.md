@@ -9,8 +9,8 @@ categories:
   - Testing
 tags:
   - pytest
-  - testing
-  - python
+  - Testing
+  - Python
   - fixture
   - unit-testing
   - parametrize

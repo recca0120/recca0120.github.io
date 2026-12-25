@@ -7,7 +7,7 @@ image: featured.png
 categories:
 - Frontend
 tags:
-- claude-code
+- Claude Code
 - ai-agent
 - Design
 - oklch

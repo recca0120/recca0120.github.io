@@ -8,9 +8,9 @@ categories:
   - Frontend
 tags:
   - zod
-  - typescript
-  - validation
-  - javascript
+  - TypeScript
+  - Validation
+  - JavaScript
 ---
 
 Do you validate the data your backend API returns?

@@ -8,7 +8,7 @@ categories:
   - Tools
 tags:
   - reptyr
-  - linux
+  - Linux
   - terminal
   - tmux
   - ssh

@@ -8,9 +8,9 @@ categories:
   - Frontend
 tags:
   - zod
-  - typescript
-  - validation
-  - javascript
+  - TypeScript
+  - Validation
+  - JavaScript
 ---
 
 後端 API 回傳的資料，你有驗證嗎？

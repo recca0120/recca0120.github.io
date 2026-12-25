@@ -9,9 +9,9 @@ categories:
   - DevOps
 tags:
   - openspec
-  - ai
+  - AI
   - sdd
-  - claude-code
+  - Claude Code
   - cursor
   - developer-tools
   - workflow

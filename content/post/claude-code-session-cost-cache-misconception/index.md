@@ -7,7 +7,7 @@ image: featured.jpg
 categories:
 - AI
 tags:
-- claude-code
+- Claude Code
 - prompt-caching
 - ai-agent
 - cost-optimization

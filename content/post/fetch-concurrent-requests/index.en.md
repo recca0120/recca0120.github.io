@@ -8,8 +8,8 @@ categories:
   - Frontend
 tags:
   - fetch
-  - javascript
-  - typescript
+  - JavaScript
+  - TypeScript
   - concurrency
   - p-limit
   - api

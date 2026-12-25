@@ -7,7 +7,7 @@ description: 'Mole 是 38K stars 的 macOS 清理工具，mo clean 深度清除�
 categories:
   - Tools
 tags:
-  - macos
+  - macOS
   - mole
   - developer-tools
   - productivity

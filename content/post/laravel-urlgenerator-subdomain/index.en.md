@@ -8,9 +8,9 @@ categories:
   - Laravel
   - PHP
 tags:
-  - laravel
-  - php
-  - testing
+  - Laravel
+  - PHP
+  - Testing
   - routing
 ---
 

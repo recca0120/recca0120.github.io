@@ -9,10 +9,10 @@ categories:
   - Tools
 tags:
   - fish
-  - laravel
+  - Laravel
   - valet
-  - php
-  - composer
+  - PHP
+  - Composer
   - shell
   - version-manager
 ---

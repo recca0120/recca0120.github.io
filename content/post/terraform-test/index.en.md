@@ -8,7 +8,7 @@ categories:
   - DevOps
 tags:
   - terraform
-  - testing
+  - Testing
   - infrastructure-as-code
   - devops
 ---

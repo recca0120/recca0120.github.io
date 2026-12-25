@@ -8,7 +8,7 @@ categories:
 - AI
 tags:
 - ai-agent
-- claude-code
+- Claude Code
 - MCP
 - Python
 draft: false

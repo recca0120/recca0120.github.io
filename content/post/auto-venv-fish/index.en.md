@@ -9,7 +9,7 @@ categories:
   - Tools
 tags:
   - fish
-  - python
+  - Python
   - venv
   - automation
   - shell

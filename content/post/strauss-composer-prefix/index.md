@@ -8,9 +8,9 @@ categories:
   - PHP
 tags:
   - strauss
-  - composer
+  - Composer
   - wordpress
-  - php
+  - PHP
   - namespace
 ---
 

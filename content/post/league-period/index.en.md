@@ -7,7 +7,7 @@ description: "Comparing two time intervals for overlap with raw DateTime means w
 categories:
   - PHP
 tags:
-  - php
+  - PHP
   - period
   - datetime
   - league

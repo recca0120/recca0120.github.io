@@ -7,7 +7,7 @@ image: featured.jpg
 categories:
 - DevOps
 tags:
-- cloudflare
+- Cloudflare
 - tunnel
 - zero-trust
 - networking

@@ -11,7 +11,7 @@ tags:
   - biome
   - eslint
   - prettier
-  - typescript
+  - TypeScript
   - developer-tools
 ---
 

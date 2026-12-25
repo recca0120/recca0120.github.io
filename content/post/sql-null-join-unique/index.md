@@ -9,9 +9,9 @@ categories:
 tags:
   - sql
   - null
-  - mysql
+  - MySQL
   - postgresql
-  - sqlite
+  - SQLite
   - database
 ---
 

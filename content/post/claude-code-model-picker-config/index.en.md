@@ -7,7 +7,7 @@ image: featured.png
 categories:
 - AI
 tags:
-- claude-code
+- Claude Code
 - cost-optimization
 draft: false
 ---

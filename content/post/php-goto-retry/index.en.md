@@ -7,7 +7,7 @@ description: 'PHP goto makes retry logic more readable than while loops: one les
 categories:
   - PHP
 tags:
-  - php
+  - PHP
   - goto
   - retry
   - pattern

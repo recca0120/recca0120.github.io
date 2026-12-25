@@ -7,7 +7,7 @@ image: cover.jpg
 categories:
 - AI
 tags:
-- claude-code
+- Claude Code
 - ai-agent
 - cli
 - automation

@@ -9,7 +9,7 @@ categories:
 tags:
   - typer
   - cli
-  - python
+  - Python
   - click
   - argparse
   - automation

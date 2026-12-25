@@ -10,8 +10,8 @@ categories:
 tags:
   - pytest
   - mock
-  - testing
-  - python
+  - Testing
+  - Python
   - spy
   - stub
   - unittest

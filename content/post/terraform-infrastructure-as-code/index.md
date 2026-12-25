@@ -9,9 +9,9 @@ categories:
 tags:
   - terraform
   - infrastructure-as-code
-  - aws
+  - AWS
   - devops
-  - cloudflare
+  - Cloudflare
 ---
 
 每次部署新環境，要在 console 一個一個點設定。三個月後同事問你怎麼建的，你自己也忘了。
