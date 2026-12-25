@@ -202,8 +202,8 @@ def expects(source):
     found = []
     for match in re.finditer(r'\bexpect\(', source):
         end, depth = match.end(), 1
-        # Read up to the semicolon that ends the statement, ignoring those inside brackets
-        while end < len(source) and not (source[end] == ';' and depth == 0):
+        # Read up to the semicolon that ends the statement, or the end of the bracket around it
+        while end < len(source) and depth >= 0 and not (source[end] == ';' and depth == 0):
             depth += {'(': 1, '{': 1, '[': 1, ')': -1, '}': -1, ']': -1}.get(source[end], 0)
             end += 1
         found.append(re.sub(r'[\s,]+', '', source[match.start():end]))
