@@ -3,7 +3,7 @@ title: 'Why AI Agents Need Good Tests More Than Humans Do: The Agent-Friendly Pr
 description: 'The three-article series on Fake + MSW + shared test infrastructure helps AI agents like Claude Code even more than humans. Five concrete benefits: fast feedback, trustworthy signals, imitable patterns, safe refactors, and context efficiency.'
 slug: agent-friendly-testing
 date: '2026-04-20T08:00:00+08:00'
-image: featured.png
+image: featured.jpg
 categories:
 - Testing
 tags:

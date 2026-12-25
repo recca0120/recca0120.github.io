@@ -3,7 +3,7 @@ title: 'vitest-fail-on-console: Stop Ignoring console.error in Your Tests'
 description: 'Introducing vitest-fail-on-console — why console.warn/error appearing silently in tests is a code smell, and how this package forces you to deal with it.'
 slug: vitest-fail-on-console
 date: '2026-05-02T08:18:00+08:00'
-image: featured.png
+image: featured.jpg
 categories:
 - Testing
 tags:

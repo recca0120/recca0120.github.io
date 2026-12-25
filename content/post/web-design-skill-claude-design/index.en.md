@@ -3,7 +3,7 @@ title: 'From "Functional" to "Stunning": A Walkthrough of web-design-skill'
 description: 'A walkthrough of ConardLi/web-design-skill: anti-cliché blocklist, oklch colors, declared design systems, and a v0 draft workflow that rescues AI-generated pages from generic aesthetics.'
 slug: web-design-skill-claude-design
 date: '2026-04-25T15:05:00+08:00'
-image: featured.png
+image: featured.jpg
 categories:
 - Frontend
 tags:

@@ -3,7 +3,7 @@ title: 'DI + Fake + in-memory: Writing Frontend Tests That Survive Refactors'
 description: 'A three-part testing approach combining dependency injection, Fakes, and in-memory implementations. Learn why Fakes beat Mocks for maintenance and how to write reusable, trustworthy in-memory Fakes with FakeStorageService as a worked example.'
 slug: di-fake-in-memory-testing
 date: '2026-04-20T07:00:00+08:00'
-image: featured.png
+image: featured.jpg
 categories:
 - Testing
 tags:

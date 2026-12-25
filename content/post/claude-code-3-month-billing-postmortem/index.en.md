@@ -3,7 +3,7 @@ title: 'I Audited 3 Months of Claude Code Billing — Most Community Cost-Saving
 description: '$127K equivalent cost, 127K turns, four models, three months. After turning myself into a dataset, "long sessions are the culprit" and "too many skills" were debunked by data. Only two levers actually worked.'
 slug: claude-code-3-month-billing-postmortem
 date: '2026-04-26T07:55:00+08:00'
-image: featured.png
+image: featured.jpg
 categories:
 - AI
 tags:

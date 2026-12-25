@@ -3,7 +3,7 @@ title: 'MinerU in Practice: Turning PDFs into RAG-Ready Markdown'
 description: 'Feeding PDFs to LLMs breaks formulas, tables, and multi-column layouts. I ran MinerU 2.5 on an academic PDF — formulas became LaTeX, tables became HTML, reading order preserved, and it runs on CPU.'
 slug: mineru-pdf-to-markdown
 date: '2026-04-24T21:00:00+08:00'
-image: featured.png
+image: featured.jpg
 categories:
   - AI
 tags:

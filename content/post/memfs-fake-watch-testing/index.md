@@ -3,7 +3,7 @@ title: '用 memfs + FakeWatchService 測試檔案系統：不碰磁碟的 Node.j
 description: '實際拆解一個 FileService 的測試，說明如何用 memfs 替換 fs、手寫 Fake 替換 chokidar，讓檔案系統測試跑得快、結果穩、安全性有保障。'
 slug: memfs-fake-watch-testing
 date: '2026-04-28T12:36:00+08:00'
-image: featured.png
+image: featured.jpg
 categories:
 - Testing
 tags:

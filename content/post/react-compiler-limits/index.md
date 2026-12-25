@@ -3,7 +3,7 @@ title: 'React Compiler 不自動做的 3 件事：從 512ms 降到 6ms 的實戰
 description: '我以為開了 React Compiler 就不用手動 memo，結果切 tab 卡 512ms。用 Profiler 抓出 3 個 compiler 邊界：子 component 邊界、prop capture 的 identity 意圖、setInterval 動畫 state，附更多日常會遇到的範例。'
 slug: react-compiler-limits
 date: '2026-04-21T22:30:00+08:00'
-image: featured.png
+image: featured.jpg
 categories:
   - Frontend
 tags:

@@ -3,7 +3,7 @@ title: 'MinerU 實測：把 PDF 論文變成 RAG 吃得下的 Markdown'
 description: '餵 PDF 給 LLM 最痛的就是公式、表格、雙欄排版被拆爛。我用 MinerU 2.5 把一份多欄學術 PDF 轉成 Markdown，公式變 LaTeX、表格變 HTML、閱讀順序也對，CPU 模式就跑得動。'
 slug: mineru-pdf-to-markdown
 date: '2026-04-24T21:00:00+08:00'
-image: featured.png
+image: featured.jpg
 categories:
   - AI
 tags:

@@ -3,7 +3,7 @@ title: 'vitest-fail-on-console：讓 console.error 不再默默被忽略'
 description: '介紹 vitest-fail-on-console 套件，說明為什麼 console.warn/error 出現在測試裡是壞味道，以及怎麼用這個套件強制讓測試失敗、保持輸出乾淨。'
 slug: vitest-fail-on-console
 date: '2026-05-02T08:18:00+08:00'
-image: featured.png
+image: featured.jpg
 categories:
 - Testing
 tags:

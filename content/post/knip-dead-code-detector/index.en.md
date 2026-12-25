@@ -3,7 +3,7 @@ title: 'Find Dead Code with Knip: The Blind Spots ESLint and depcheck Miss'
 description: 'Introducing Knip, a dead code detection tool for JavaScript/TypeScript projects. Learn why ESLint and depcheck each have blind spots, and how Knip uses a full module graph to find unused files, exports, and dependencies in one pass.'
 slug: knip-dead-code-detector
 date: '2026-05-02T16:06:00+08:00'
-image: featured.png
+image: featured.jpg
 categories:
 - Testing
 tags:

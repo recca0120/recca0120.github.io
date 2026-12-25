@@ -3,7 +3,7 @@ title: 'Monorepo 跨層共用 HTTP Mock：外部 API 不適合用 Fake 時的方
 description: '前兩篇講了用 Fake 處理內部 service，但外部 HTTP API 不適用這套。介紹怎麼在 monorepo 裡用 MSW / msw-fetch-mock 做同一份 HTTP mock 從前端測到後端，與 Fake 互補。'
 slug: monorepo-shared-http-mock
 date: '2026-04-20T07:45:00+08:00'
-image: featured.png
+image: featured.jpg
 categories:
 - Testing
 tags:

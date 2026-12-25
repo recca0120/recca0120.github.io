@@ -3,7 +3,7 @@ title: '用 Knip 找出專案裡的死碼：ESLint 和 depcheck 都看不到的�
 description: '介紹 Knip 這個 JavaScript/TypeScript 死碼偵測工具，說明 ESLint 和 depcheck 各自的盲點，以及 Knip 怎麼用完整 module graph 一次找出未使用的檔案、export 和依賴。'
 slug: knip-dead-code-detector
 date: '2026-05-02T16:06:00+08:00'
-image: featured.png
+image: featured.jpg
 categories:
 - Testing
 tags:

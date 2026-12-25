@@ -3,7 +3,7 @@ title: 'AI 幫你加了快取，但它悄悄污染了商業邏輯——用裝飾
 description: '分析 AI 寫程式時把快取邏輯嵌入 production code 的常見模式，以及為什麼「另開一個 class」不夠，用裝飾者模式才能真正把快取與商業邏輯切乾淨。'
 slug: decorator-pattern-cache
 date: '2026-06-09T10:00:00+08:00'
-image: featured.png
+image: featured.jpg
 categories:
 - DevTools
 tags:

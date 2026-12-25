@@ -3,7 +3,7 @@ title: 'Monorepo 跨層共用 Fake：一份測試替身從前端用到後端'
 description: '在 monorepo 裡，前端、後端、業務邏輯各寫一套 mock 是重複勞動且容易行為不一致。這篇示範怎麼設計共用的 Fake，讓同一份測試替身從 React component 測到 API route 再到 service layer。'
 slug: monorepo-shared-fake-testing
 date: '2026-04-20T07:30:00+08:00'
-image: featured.png
+image: featured.jpg
 categories:
 - Testing
 tags:

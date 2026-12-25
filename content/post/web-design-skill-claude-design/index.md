@@ -3,7 +3,7 @@ title: '把 AI 生的網頁從「能用」升級到「有設計感」：web-desi
 description: '導讀 ConardLi/web-design-skill：用反陳腔濫調清單、oklch 色彩、預先宣告 design system、v0 草稿等規則，把 AI 生網頁從同質化美學救出來。'
 slug: web-design-skill-claude-design
 date: '2026-04-25T15:05:00+08:00'
-image: featured.png
+image: featured.jpg
 categories:
 - Frontend
 tags:

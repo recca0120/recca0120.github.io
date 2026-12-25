@@ -3,7 +3,7 @@ title: 'AI Added Caching to Your Code — And Quietly Polluted Your Business Log
 description: 'Why AI-generated caching logic tends to leak into production code even when you ask for separation of concerns, and how the Decorator pattern actually solves it.'
 slug: decorator-pattern-cache
 date: '2026-06-09T10:00:00+08:00'
-image: featured.png
+image: featured.jpg
 categories:
 - DevTools
 tags:

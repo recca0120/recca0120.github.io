@@ -3,7 +3,7 @@ title: 'Overmind: Managing Multiple Local Services Better Than foreman'
 description: 'Overmind is a Procfile process manager that integrates tmux, letting you connect to and restart individual processes. It solves foreman log buffering and color stripping issues — ideal for Rails and full-stack local development.'
 slug: overmind-procfile-process-manager
 date: '2026-04-16T18:45:00+08:00'
-image: featured.png
+image: featured.jpg
 categories:
 - DevOps
 tags:

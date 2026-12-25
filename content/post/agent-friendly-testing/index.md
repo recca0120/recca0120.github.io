@@ -3,7 +3,7 @@ title: 'AI Agent 時代為什麼更需要好測試：Fake + MSW 的 agent-friend
 description: '前三篇系列文講的 Fake + MSW + 共用測試 infra，對 Claude Code 這類 AI agent 幫助特別大。整理五個具體優勢：快速回饋、訊號可信、範本可學、refactor 安全、context 省用。'
 slug: agent-friendly-testing
 date: '2026-04-20T08:00:00+08:00'
-image: featured.png
+image: featured.jpg
 categories:
 - Testing
 tags:

@@ -3,7 +3,7 @@ title: 'Testing a Filesystem Service with memfs + FakeWatchService: No Disk Requ
 description: 'A deep dive into testing a filesystem service using memfs to replace fs and a hand-written Fake to replace chokidar, making filesystem tests fast, deterministic, and security-aware.'
 slug: memfs-fake-watch-testing
 date: '2026-04-28T12:36:00+08:00'
-image: featured.png
+image: featured.jpg
 categories:
 - Testing
 tags:

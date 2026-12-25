@@ -3,7 +3,7 @@ title: '再掃 12 天，Claude Code sub-agent cache TTL 已連續 17 天 100% 5m
 description: '4/14 我報告 5 連天 sub-agent 100% 5m，結論留在「持續觀察」。今天 4/26 再掃，連續變 17 天、15,727 個 API call、0 個 1h 寫入。Anthropic 把主 issue 關了沒解決，社群一片火。'
 slug: claude-code-cache-ttl-17-days
 date: '2026-04-26T05:55:00+08:00'
-image: featured.png
+image: featured.jpg
 categories:
 - AI
 tags:

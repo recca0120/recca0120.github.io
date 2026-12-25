@@ -3,7 +3,7 @@ title: 'How to Add Old Models to Claude Code /model Picker: 3 Methods Tested'
 description: 'After Opus 4.7 auto-upgrade, the old version vanished from /model. Tested availableModels, modelOverrides, and ANTHROPIC_CUSTOM_MODEL_OPTION — with pitfalls and GitHub community discussion.'
 slug: claude-code-model-picker-config
 date: '2026-04-27T01:07:00+08:00'
-image: featured.png
+image: featured.jpg
 categories:
 - AI
 tags:

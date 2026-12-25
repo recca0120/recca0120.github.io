@@ -3,7 +3,7 @@ title: 'Node.js spawn 子行程 stdout 被截斷：六個方案比過，只有�
 description: 'Node.js spawn 大量輸出的 CLI，最後幾 KB 在 process.exit() 時消失。比較 6 種解法後，唯一可靠的純 stdlib 跨平台方案是把 stdout fd 直接接到檔案。'
 slug: nodejs-spawn-stdout-truncated
 date: '2026-04-26T04:55:00+08:00'
-image: featured.png
+image: featured.jpg
 categories:
 - DevOps
 tags:

@@ -3,7 +3,7 @@ title: '12 More Days Scanned: Claude Code Sub-Agent Cache TTL Has Been 100% 5m f
 description: 'On 4/14 I reported 5 days of sub-agent 100% 5m and left it at "monitoring." Today 4/26 it''s 17 straight days, 15,727 API calls, 0 1h writes. Anthropic closed the main issue without resolution. The community is on fire.'
 slug: claude-code-cache-ttl-17-days
 date: '2026-04-26T05:55:00+08:00'
-image: featured.png
+image: featured.jpg
 categories:
 - AI
 tags:

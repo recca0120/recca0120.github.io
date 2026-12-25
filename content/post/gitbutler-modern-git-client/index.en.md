@@ -3,7 +3,7 @@ title: 'GitButler: A Modern Git Client That Redesigns How You Work with Branches
 description: 'GitButler is a Git-based version control client with parallel branches, stacked branches, unlimited undo, and AI integration. Work on multiple branches simultaneously without switching, manage commits by dragging and dropping — built for modern development workflows.'
 slug: gitbutler-modern-git-client
 date: '2026-04-17T17:00:00+08:00'
-image: featured.png
+image: featured.jpg
 categories:
 - DevOps
 tags:

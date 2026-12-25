@@ -3,7 +3,7 @@ title: 'DI + Fake + in-memory：寫出能長期維護的前端測試'
 description: '介紹依賴注入、Fake 和 in-memory 實作三位一體的測試設計。用 FakeStorageService 的實例說明為什麼 Fake 比 Mock 好維護，以及怎麼寫一個可重用、可信賴的 in-memory Fake。'
 slug: di-fake-in-memory-testing
 date: '2026-04-20T07:00:00+08:00'
-image: featured.png
+image: featured.jpg
 categories:
 - Testing
 tags:

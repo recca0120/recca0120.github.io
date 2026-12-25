@@ -3,7 +3,7 @@ title: "3 Things React Compiler Won't Auto-Memo: From 512ms Down to 6ms"
 description: "I thought React Compiler meant no more manual memo. Then tab-switch took 512ms. Three compiler blind spots — child component boundaries, prop identity intent, and setInterval animation state — with extra everyday examples."
 slug: react-compiler-limits
 date: '2026-04-21T22:30:00+08:00'
-image: featured.png
+image: featured.jpg
 categories:
   - Frontend
 tags:

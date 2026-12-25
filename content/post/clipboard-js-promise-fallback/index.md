@@ -3,7 +3,7 @@ title: 'clipboard.js 包成 Promise：一個 function 搞定瀏覽器相容問�
 description: 'navigator.clipboard 在本機開發（非 HTTPS）和 iOS Safari 上常常失效。用 clipboard.js 包裝成統一的 Promise 介面，讓 fallback 對呼叫端透明，接到任何框架都一樣用法。'
 slug: clipboard-js-promise-fallback
 date: '2026-04-16T23:00:00+08:00'
-image: featured.png
+image: featured.jpg
 categories:
 - Frontend
 tags:

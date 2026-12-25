@@ -3,7 +3,7 @@ title: '掃完三個月 Claude Code 帳單，社群在傳的省錢建議大多�
 description: '$127K 等價成本、127K turns、四個模型、三個月。把自己當資料集驗證後，「長 session 是元兇」「skill 太多」這些常見直覺被數據打臉，真正能省的只有兩條。'
 slug: claude-code-3-month-billing-postmortem
 date: '2026-04-26T07:55:00+08:00'
-image: featured.png
+image: featured.jpg
 categories:
 - AI
 tags:

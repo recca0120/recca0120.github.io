@@ -3,7 +3,7 @@ title: 'Shared HTTP Mocks Across a Monorepo: When Fakes Aren''t the Right Tool'
 description: 'The previous two posts covered Fakes for internal services — but external HTTP APIs don''t fit that pattern. This post shows how to share HTTP mocks across frontend and backend in a monorepo using MSW / msw-fetch-mock, complementing the Fake approach.'
 slug: monorepo-shared-http-mock
 date: '2026-04-20T07:45:00+08:00'
-image: featured.png
+image: featured.jpg
 categories:
 - Testing
 tags:

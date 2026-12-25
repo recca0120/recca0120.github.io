@@ -3,7 +3,7 @@ title: 'GitButler：重新設計 Git 操作體驗的現代版本控制工具'
 description: 'GitButler 是一個基於 Git 的版本控制介面，支援平行分支、疊加分支、無限復原和 AI 整合。不用切換分支就能同時處理多個任務，拖拉就能完成 commit 管理，專為現代開發工作流程設計。'
 slug: gitbutler-modern-git-client
 date: '2026-04-17T17:00:00+08:00'
-image: featured.png
+image: featured.jpg
 categories:
 - DevOps
 tags:

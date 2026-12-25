@@ -3,7 +3,7 @@ title: 'Claude Code /model 選單怎麼加舊版 model？3 種方法實測與踩
 description: 'Opus 4.7 自動升級後想切回 4.6，但 /model 選單沒選項。實測 availableModels、modelOverrides、ANTHROPIC_CUSTOM_MODEL_OPTION 三種設定，整理 GitHub 社群討論與推薦配置。'
 slug: claude-code-model-picker-config
 date: '2026-04-27T01:07:00+08:00'
-image: featured.png
+image: featured.jpg
 categories:
 - AI
 tags:

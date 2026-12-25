@@ -3,7 +3,7 @@ title: 'Wrapping clipboard.js as a Promise: One Function for All Browser Compati
 description: 'navigator.clipboard fails on non-HTTPS local dev and iOS Safari. Wrap clipboard.js into a unified Promise interface so the fallback is transparent to callers and works with any framework.'
 slug: clipboard-js-promise-fallback
 date: '2026-04-16T23:00:00+08:00'
-image: featured.png
+image: featured.jpg
 categories:
 - Frontend
 tags:

@@ -3,7 +3,7 @@ title: 'Node.js spawn stdout Gets Truncated: Compared 6 Fixes, Only the File Tri
 description: 'When spawning a high-output CLI in Node.js, the last few KB vanish on process.exit(). After comparing 6 solutions, the only reliable cross-platform stdlib fix is piping the child stdout fd to a file.'
 slug: nodejs-spawn-stdout-truncated
 date: '2026-04-26T04:55:00+08:00'
-image: featured.png
+image: featured.jpg
 categories:
 - DevOps
 tags:

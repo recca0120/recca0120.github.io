@@ -3,7 +3,7 @@ title: '用 Overmind 管理本機多服務：比 foreman 好用在哪'
 description: '介紹 Overmind 這個 Procfile 流程管理器，整合 tmux 讓每個 process 可以獨立連線、單獨重啟，解決 foreman 的 log 截斷和顏色問題，適合 Rails、全端開發的本機開發環境。'
 slug: overmind-procfile-process-manager
 date: '2026-04-16T18:45:00+08:00'
-image: featured.png
+image: featured.jpg
 categories:
 - DevOps
 tags:

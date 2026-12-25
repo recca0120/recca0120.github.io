@@ -3,7 +3,7 @@ title: 'Shared Fakes Across a Monorepo: One Test Double from Frontend to Backend
 description: 'Writing separate mocks for frontend, backend, and business logic in a monorepo is duplicated effort and produces inconsistent behavior. This post shows how to design shared Fakes so one test double works from React components to API routes to services.'
 slug: monorepo-shared-fake-testing
 date: '2026-04-20T07:30:00+08:00'
-image: featured.png
+image: featured.jpg
 categories:
 - Testing
 tags:
