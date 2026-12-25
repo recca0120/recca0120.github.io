@@ -1,0 +1,521 @@
+{
+ "total": 126,
+ "firstYear": "2017",
+ "lastYear": "2026",
+ "categories": [
+  [
+   "PHP",
+   31
+  ],
+  [
+   "Testing",
+   27
+  ],
+  [
+   "Laravel",
+   24
+  ],
+  [
+   "DevOps",
+   23
+  ],
+  [
+   "Frontend",
+   20
+  ],
+  [
+   "Database",
+   13
+  ],
+  [
+   "AI",
+   12
+  ],
+  [
+   "Tools",
+   10
+  ],
+  [
+   "Python",
+   7
+  ],
+  [
+   "DevTools",
+   5
+  ],
+  [
+   "macOS",
+   4
+  ],
+  [
+   "Windows",
+   3
+  ]
+ ],
+ "topTags": [
+  [
+   "testing",
+   30
+  ],
+  [
+   "php",
+   26
+  ],
+  [
+   "laravel",
+   25
+  ],
+  [
+   "typescript",
+   16
+  ],
+  [
+   "claude-code",
+   14
+  ],
+  [
+   "ai-agent",
+   12
+  ],
+  [
+   "javascript",
+   12
+  ],
+  [
+   "phpunit",
+   11
+  ],
+  [
+   "python",
+   11
+  ],
+  [
+   "sqlite",
+   9
+  ],
+  [
+   "ai",
+   7
+  ],
+  [
+   "composer",
+   7
+  ],
+  [
+   "docker",
+   6
+  ],
+  [
+   "mysql",
+   5
+  ],
+  [
+   "macos",
+   5
+  ],
+  [
+   "git",
+   5
+  ],
+  [
+   "prompt-caching",
+   5
+  ],
+  [
+   "vitest",
+   5
+  ],
+  [
+   "linux",
+   5
+  ],
+  [
+   "claude code",
+   4
+  ]
+ ],
+ "posts": [
+  {
+   "slug": "claude-code-refactor-vscode-extension-lsp",
+   "title": "用 Claude Code 把 VS Code 擴充套件重構成 LSP：303 個 expect 一個都沒改",
+   "description": "用 Claude Code 把 26 萬安裝的 VS Code 擴充套件重構成 LSP：先守住 expect、修好邊界，再用 fake 接起 client、server 和核心，最後才換成獨立程序。",
+   "date": "2026-12-26",
+   "categories": [
+    "Testing"
+   ],
+   "tags": [
+    "Claude Code",
+    "LSP",
+    "VS Code",
+    "TypeScript",
+    "Testing"
+   ],
+   "cover": "featured.jpg"
+  },
+  {
+   "slug": "ai-refactor-table-per-type",
+   "title": "AI 重構舊系統會連壞設計一起複製：從一個類型一張表到 N×M 的測試矩陣",
+   "description": "舊系統每個通路一張同結構的表，AI 重構時會照抄，測試也跟著寫成通路 × 頁面的矩陣。整理正確的資料模型、partition 與統計表，以及先收斂入口再換表的重構順序。",
+   "date": "2026-12-16",
+   "categories": [
+    "Testing",
+    "Database"
+   ],
+   "tags": [
+    "Testing",
+    "PHPUnit",
+    "MySQL",
+    "AI",
+    "Claude Code"
+   ],
+   "cover": "featured.jpg"
+  },
+  {
+   "slug": "ai-written-tests-ci-cost",
+   "title": "AI 寫的測試讓 CI 從 9 分鐘變成跑不完：從 commit 紀錄還原三週的失控",
+   "description": "一個 82% commit 由 AI 寫的 .NET 專案，測試只多了 1.6 倍，CI 機器時間卻變成 4.8 倍。從 git 和 GitHub Actions 紀錄還原成本失控的原因。",
+   "date": "2026-12-14",
+   "categories": [
+    "Testing"
+   ],
+   "tags": [
+    "Testing",
+    "AI",
+    "Claude Code",
+    "xUnit",
+    "Testcontainers"
+   ],
+   "cover": "featured.jpg"
+  },
+  {
+   "slug": "synology-tailscale-docker-subnet-router",
+   "title": "群暉 NAS 用 Docker 跑 Tailscale 當跳板：從外面連回家裡的 Mac，順便解決休眠",
+   "description": "在群暉 Container Manager 用 tailscale/tailscale 架 subnet router，不開 port 就能從外面 SSH、螢幕共享連回內網 Mac，再用網路喚醒和 UpSnap 解決 Mac 休眠連不到的問題。",
+   "date": "2026-12-10",
+   "categories": [
+    "DevOps"
+   ],
+   "tags": [
+    "Tailscale",
+    "Synology",
+    "Docker",
+    "macOS"
+   ],
+   "cover": "featured.jpg"
+  },
+  {
+   "slug": "headscale-self-hosted-tailscale",
+   "title": "Headscale 自架 Tailscale 控制伺服器：從安裝到 iPhone 經群暉連回家裡的 Mac",
+   "description": "用 Docker 加 Caddy 安裝 Headscale v0.29，接著讓 iPhone 登入、把群暉設成 subnet router，最後從外面用 iPhone 連回家裡的 Mac。附上每一步用到的指令，以及不能放在 Cloudflare 代理後面的原因。",
+   "date": "2026-12-10",
+   "categories": [
+    "DevOps"
+   ],
+   "tags": [
+    "Headscale",
+    "Tailscale",
+    "Docker",
+    "Synology"
+   ],
+   "cover": "featured.jpg"
+  },
+  {
+   "slug": "git-worktree-composer-linked-vendor",
+   "title": "git worktree 共用 Composer vendor：省掉每次 composer install 的空間和時間",
+   "description": "每開一個 git worktree 就要重跑 composer install？把第三方套件 symlink 到主 checkout，用 post-checkout hook 自動建立，省空間又省時間。",
+   "date": "2026-11-26",
+   "categories": [
+    "PHP"
+   ],
+   "tags": [
+    "PHP",
+    "Composer",
+    "git",
+    "worktree"
+   ],
+   "cover": "featured.jpg"
+  },
+  {
+   "slug": "decorator-pattern-cache",
+   "title": "AI 幫你加了快取，但它悄悄污染了商業邏輯——用裝飾者模式根治這個問題",
+   "description": "分析 AI 寫程式時把快取邏輯嵌入 production code 的常見模式，以及為什麼「另開一個 class」不夠，用裝飾者模式才能真正把快取與商業邏輯切乾淨。",
+   "date": "2026-06-09",
+   "categories": [
+    "DevTools"
+   ],
+   "tags": [
+    "design-patterns",
+    "cache",
+    "TypeScript",
+    "clean-architecture"
+   ],
+   "cover": "featured.png"
+  },
+  {
+   "slug": "code-quest-claude-code-web-ui",
+   "title": "Code Quest：用互動模式跑 Claude Code 的 Web UI，6/15 收費新制剛好避開",
+   "description": "介紹 code-quest 這個開源專案——直接 spawn Claude Code CLI 並完整解析 NDJSON protocol，支援 session fork/resume/worktree、Split deployment、File explorer 與 Git 整合。分析為何互動模式在 6/15 新制後比 SDK / claude -p 更划算，以及架構上的核心差異。",
+   "date": "2026-05-16",
+   "categories": [
+    "DevTools"
+   ],
+   "tags": [
+    "claude-code",
+    "AI",
+    "open-source",
+    "web-ui"
+   ],
+   "cover": "featured.png"
+  },
+  {
+   "slug": "git-clone-different-ssh-key",
+   "title": "用不同 SSH Key Clone GitHub 專案的三種方法",
+   "description": "當你有多個 GitHub 帳號或需要用特定 SSH key clone 某個 repo 時，介紹三種解法：GIT_SSH_COMMAND 一次性用法、git config core.sshCommand 設定單一 repo、以及 ~/.ssh/config Host 別名搭配 url.insteadOf 的多帳號管理。",
+   "date": "2026-05-16",
+   "categories": [
+    "DevTools"
+   ],
+   "tags": [
+    "git",
+    "ssh",
+    "github"
+   ],
+   "cover": "featured.png"
+  },
+  {
+   "slug": "free-claude-code-proxy",
+   "title": "Free Claude Code：把 Claude Code 的 API 請求轉到其他免費服務",
+   "description": "介紹 free-claude-code 這個開源 proxy，讓你可以繼續用 Claude Code 的 CLI、VS Code、JetBrains 介面，但後端換成 NVIDIA NIM、OpenRouter、DeepSeek、本機模型等免費或便宜的替代方案。",
+   "date": "2026-05-15",
+   "categories": [
+    "DevTools"
+   ],
+   "tags": [
+    "claude-code",
+    "AI",
+    "proxy",
+    "open-source"
+   ],
+   "cover": "featured.png"
+  },
+  {
+   "slug": "claude-code-model-cost-efficiency",
+   "title": "掃了 36 天 Claude Code 日誌：model 被靜默切換，效率差 11.5 倍",
+   "description": "延續前兩篇 cache TTL audit，這次拆 model 維度。發現 server 端三次靜默切換 main agent model（Opus 4.6 → Sonnet 4.6 → Opus 4.7 → Sonnet 4.6），加上 sub-agent model 由 Claude Code 自主分配。跨 7 個時期比較「每百萬 main output 的總費用」，最有效率和最沒效率差 11.5 倍。",
+   "date": "2026-05-09",
+   "categories": [
+    "AI"
+   ],
+   "tags": [
+    "claude-code",
+    "prompt-caching",
+    "ai-agent",
+    "python"
+   ],
+   "cover": "featured.png"
+  },
+  {
+   "slug": "jetbrains-air-agentic-ide",
+   "title": "JetBrains Air：讓多個 AI Agent 同時幫你寫程式的 Agentic IDE",
+   "description": "介紹 JetBrains Air 這個 agentic 開發環境，說明它如何讓 Claude、Codex、Gemini、Junie 四個 agent 並行處理任務，以及 Local / Git Worktree / Docker 三種執行環境的差異。",
+   "date": "2026-05-06",
+   "categories": [
+    "DevTools"
+   ],
+   "tags": [
+    "AI",
+    "IDE",
+    "JetBrains"
+   ],
+   "cover": "featured.png"
+  },
+  {
+   "slug": "vitest-fail-on-console",
+   "title": "vitest-fail-on-console：讓 console.error 不再默默被忽略",
+   "description": "介紹 vitest-fail-on-console 套件，說明為什麼 console.warn/error 出現在測試裡是壞味道，以及怎麼用這個套件強制讓測試失敗、保持輸出乾淨。",
+   "date": "2026-05-02",
+   "categories": [
+    "Testing"
+   ],
+   "tags": [
+    "Testing",
+    "Vitest",
+    "Node.js"
+   ],
+   "cover": "featured.png"
+  },
+  {
+   "slug": "knip-dead-code-detector",
+   "title": "用 Knip 找出專案裡的死碼：ESLint 和 depcheck 都看不到的盲點",
+   "description": "介紹 Knip 這個 JavaScript/TypeScript 死碼偵測工具，說明 ESLint 和 depcheck 各自的盲點，以及 Knip 怎麼用完整 module graph 一次找出未使用的檔案、export 和依賴。",
+   "date": "2026-05-02",
+   "categories": [
+    "Testing"
+   ],
+   "tags": [
+    "Node.js",
+    "TypeScript"
+   ],
+   "cover": "featured.png"
+  },
+  {
+   "slug": "memfs-fake-watch-testing",
+   "title": "用 memfs + FakeWatchService 測試檔案系統：不碰磁碟的 Node.js 測試策略",
+   "description": "實際拆解一個 FileService 的測試，說明如何用 memfs 替換 fs、手寫 Fake 替換 chokidar，讓檔案系統測試跑得快、結果穩、安全性有保障。",
+   "date": "2026-04-28",
+   "categories": [
+    "Testing"
+   ],
+   "tags": [
+    "Testing",
+    "Vitest",
+    "Node.js"
+   ],
+   "cover": "featured.png"
+  },
+  {
+   "slug": "claude-code-model-picker-config",
+   "title": "Claude Code /model 選單怎麼加舊版 model？3 種方法實測與踩坑紀錄",
+   "description": "Opus 4.7 自動升級後想切回 4.6，但 /model 選單沒選項。實測 availableModels、modelOverrides、ANTHROPIC_CUSTOM_MODEL_OPTION 三種設定，整理 GitHub 社群討論與推薦配置。",
+   "date": "2026-04-27",
+   "categories": [
+    "AI"
+   ],
+   "tags": [
+    "claude-code",
+    "cost-optimization"
+   ],
+   "cover": "featured.png"
+  },
+  {
+   "slug": "claude-code-cache-ttl-17-days",
+   "title": "再掃 12 天，Claude Code sub-agent cache TTL 已連續 17 天 100% 5m——這不是 regression，是新預設值",
+   "description": "4/14 我報告 5 連天 sub-agent 100% 5m，結論留在「持續觀察」。今天 4/26 再掃，連續變 17 天、15,727 個 API call、0 個 1h 寫入。Anthropic 把主 issue 關了沒解決，社群一片火。",
+   "date": "2026-04-26",
+   "categories": [
+    "AI"
+   ],
+   "tags": [
+    "claude-code",
+    "prompt-caching",
+    "ai-agent",
+    "python"
+   ],
+   "cover": "featured.png"
+  },
+  {
+   "slug": "nodejs-spawn-stdout-truncated",
+   "title": "Node.js spawn 子行程 stdout 被截斷：六個方案比過，只有寫檔有用",
+   "description": "Node.js spawn 大量輸出的 CLI，最後幾 KB 在 process.exit() 時消失。比較 6 種解法後，唯一可靠的純 stdlib 跨平台方案是把 stdout fd 直接接到檔案。",
+   "date": "2026-04-26",
+   "categories": [
+    "DevOps"
+   ],
+   "tags": [
+    "Node.js",
+    "stdio",
+    "spawn"
+   ],
+   "cover": "featured.png"
+  },
+  {
+   "slug": "claude-code-3-month-billing-postmortem",
+   "title": "掃完三個月 Claude Code 帳單，社群在傳的省錢建議大多沒效",
+   "description": "$127K 等價成本、127K turns、四個模型、三個月。把自己當資料集驗證後，「長 session 是元兇」「skill 太多」這些常見直覺被數據打臉，真正能省的只有兩條。",
+   "date": "2026-04-26",
+   "categories": [
+    "AI"
+   ],
+   "tags": [
+    "claude-code",
+    "prompt-caching",
+    "ai-agent",
+    "cost-optimization"
+   ],
+   "cover": "featured.png"
+  },
+  {
+   "slug": "web-design-skill-claude-design",
+   "title": "把 AI 生的網頁從「能用」升級到「有設計感」：web-design-skill 導讀",
+   "description": "導讀 ConardLi/web-design-skill：用反陳腔濫調清單、oklch 色彩、預先宣告 design system、v0 草稿等規則，把 AI 生網頁從同質化美學救出來。",
+   "date": "2026-04-25",
+   "categories": [
+    "Frontend"
+   ],
+   "tags": [
+    "claude-code",
+    "ai-agent",
+    "Design",
+    "oklch"
+   ],
+   "cover": "featured.png"
+  },
+  {
+   "slug": "mineru-pdf-to-markdown",
+   "title": "MinerU 實測：把 PDF 論文變成 RAG 吃得下的 Markdown",
+   "description": "餵 PDF 給 LLM 最痛的就是公式、表格、雙欄排版被拆爛。我用 MinerU 2.5 把一份多欄學術 PDF 轉成 Markdown，公式變 LaTeX、表格變 HTML、閱讀順序也對，CPU 模式就跑得動。",
+   "date": "2026-04-24",
+   "categories": [
+    "AI"
+   ],
+   "tags": [
+    "MinerU",
+    "PDF",
+    "RAG",
+    "OCR",
+    "LLM"
+   ],
+   "cover": "featured.png"
+  },
+  {
+   "slug": "react-compiler-limits",
+   "title": "React Compiler 不自動做的 3 件事：從 512ms 降到 6ms 的實戰",
+   "description": "我以為開了 React Compiler 就不用手動 memo，結果切 tab 卡 512ms。用 Profiler 抓出 3 個 compiler 邊界：子 component 邊界、prop capture 的 identity 意圖、setInterval 動畫 state，附更多日常會遇到的範例。",
+   "date": "2026-04-21",
+   "categories": [
+    "Frontend"
+   ],
+   "tags": [
+    "React",
+    "React Compiler",
+    "Performance",
+    "Profiler",
+    "TypeScript"
+   ],
+   "cover": "featured.png"
+  },
+  {
+   "slug": "monorepo-shared-http-mock",
+   "title": "Monorepo 跨層共用 HTTP Mock：外部 API 不適合用 Fake 時的方案",
+   "description": "前兩篇講了用 Fake 處理內部 service，但外部 HTTP API 不適用這套。介紹怎麼在 monorepo 裡用 MSW / msw-fetch-mock 做同一份 HTTP mock 從前端測到後端，與 Fake 互補。",
+   "date": "2026-04-20",
+   "categories": [
+    "Testing"
+   ],
+   "tags": [
+    "Testing",
+    "MSW",
+    "Vitest",
+    "TypeScript",
+    "monorepo"
+   ],
+   "cover": "featured.png"
+  },
+  {
+   "slug": "monorepo-shared-fake-testing",
+   "title": "Monorepo 跨層共用 Fake：一份測試替身從前端用到後端",
+   "description": "在 monorepo 裡，前端、後端、業務邏輯各寫一套 mock 是重複勞動且容易行為不一致。這篇示範怎麼設計共用的 Fake，讓同一份測試替身從 React component 測到 API route 再到 service layer。",
+   "date": "2026-04-20",
+   "categories": [
+    "Testing"
+   ],
+   "tags": [
+    "Testing",
+    "Vitest",
+    "TypeScript",
+    "monorepo"
+   ],
+   "cover": "featured.png"
+  }
+ ]
+}

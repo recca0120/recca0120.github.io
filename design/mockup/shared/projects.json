@@ -1,0 +1,146 @@
+[
+ {
+  "description": "Runs artisan command in web application",
+  "lang": "PHP",
+  "name": "laravel-terminal",
+  "stars": 876,
+  "topics": [
+   "artisan",
+   "laravel",
+   "terminal",
+   "web"
+  ],
+  "url": "https://github.com/recca0120/laravel-terminal"
+ },
+ {
+  "description": "A Laravel Package to integrate Nette Tracy Debugger",
+  "lang": "PHP",
+  "name": "laravel-tracy",
+  "stars": 376,
+  "topics": [
+   "debugger",
+   "laravel",
+   "laravel-tracy",
+   "nette-tracy",
+   "php",
+   "tracy"
+  ],
+  "url": "https://github.com/recca0120/laravel-tracy"
+ },
+ {
+  "description": "Laravel ERD automatically generates Entity-Relationship Diagrams from your Laravel models and displays them using erd-editor.",
+  "lang": "PHP",
+  "name": "laravel-erd",
+  "stars": 362,
+  "topics": [],
+  "url": "https://github.com/recca0120/laravel-erd"
+ },
+ {
+  "description": "Run PHPUnit and Pest tests in VS Code with the native Test Explorer. Supports Docker, SSH, Laravel Sail, ParaTest, and Xdebug step-debugging.",
+  "lang": "TypeScript",
+  "name": "vscode-phpunit",
+  "stars": 170,
+  "topics": [
+   "pest",
+   "pestphp",
+   "php",
+   "phpunit",
+   "test",
+   "test-explorer",
+   "testing",
+   "vscode",
+   "vscode-extension"
+  ],
+  "url": "https://github.com/recca0120/vscode-phpunit"
+ },
+ {
+  "description": "正規化台灣地址，並取得縣市、鄉鎮、區碼",
+  "lang": "PHP",
+  "name": "twzipcode",
+  "stars": 135,
+  "topics": [
+   "php",
+   "taiwan",
+   "zip",
+   "zip3",
+   "zip5",
+   "zipcode"
+  ],
+  "url": "https://github.com/recca0120/twzipcode"
+ },
+ {
+  "description": "Repository Design Pattern for Laravel with Eloquent or Collection",
+  "lang": "PHP",
+  "name": "laravel-repository",
+  "stars": 130,
+  "topics": [
+   "eloquent",
+   "laravel",
+   "orm",
+   "repository",
+   "sql"
+  ],
+  "url": "https://github.com/recca0120/laravel-repository"
+ },
+ {
+  "description": "Ajax Upload Large File Support jQuery-File-Upload, FileApi, Plupload, Dropzone, Filepond for Laravel",
+  "lang": "PHP",
+  "name": "upload",
+  "stars": 80,
+  "topics": [
+   "ajax-upload",
+   "dropzone",
+   "fileapi",
+   "filepond",
+   "laravel",
+   "php",
+   "plupload",
+   "upload"
+  ],
+  "url": "https://github.com/recca0120/upload"
+ },
+ {
+  "description": "Rich payment solutions for Laravel framework. Paypal, payex, authorize.net, be2bill, omnipay, recurring paymens, instant notifications and many more",
+  "lang": "PHP",
+  "name": "laravel-payum",
+  "stars": 74,
+  "topics": [
+   "laravel",
+   "payment-gateway",
+   "payum"
+  ],
+  "url": "https://github.com/recca0120/laravel-payum"
+ },
+ {
+  "description": "Laravel parallel",
+  "lang": "PHP",
+  "name": "laravel-parallel",
+  "stars": 63,
+  "topics": [
+   "async",
+   "eloquent",
+   "laravel",
+   "library",
+   "parallel",
+   "testing"
+  ],
+  "url": "https://github.com/recca0120/laravel-parallel"
+ },
+ {
+  "description": "tester runner for phpunit on atom editor",
+  "lang": "JavaScript",
+  "name": "tester-phpunit",
+  "stars": 34,
+  "topics": [
+   "apm",
+   "atom",
+   "php",
+   "phpunit",
+   "tester",
+   "tester-phpunit",
+   "testing",
+   "wallabyjs"
+  ],
+  "url": "https://github.com/recca0120/tester-phpunit"
+ }
+]
