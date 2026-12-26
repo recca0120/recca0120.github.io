@@ -5,6 +5,11 @@ on:
     branches: [main]
     paths: ['content/post/**/index.en.md']
   workflow_dispatch:
+    inputs:
+      paths:
+        description: 'Space-separated content/post/*/index.en.md paths to re-sync (default: files changed in the last commit)'
+        required: false
+        default: ''
 
 jobs:
   cross-post:
@@ -19,8 +24,13 @@ jobs:
         env:
           DEVTO_API_KEY: ${{ secrets.DEVTO_API_KEY }}
           SITE_URL: https://recca0120.github.io
+          INPUT_PATHS: ${{ github.event.inputs.paths }}
         run: |
-          changed=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'content/post/*/index.en.md' || true)
+          if [ -n "$INPUT_PATHS" ]; then
+            changed=$(printf '%s\n' $INPUT_PATHS)
+          else
+            changed=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'content/post/*/index.en.md' || true)
+          fi
           if [ -z "$changed" ]; then
             echo "No changed English articles found."
             exit 0
@@ -74,6 +84,17 @@ jobs:
               if current_key and list_values:
                   fm[current_key] = list_values
               return fm, body
+
+          def post_url(slug_dir):
+              # Resolve a Hugo page bundle to its English permalink (/en/:year/:month/:day/:slug/)
+              fm, _ = parse_frontmatter(f"content/post/{slug_dir}/index.en.md")
+              dt = datetime.fromisoformat(fm["date"])
+              return f"{SITE_URL}/en/{dt:%Y/%m/%d}/{fm.get('slug', slug_dir)}/"
+
+          def resolve_refs(text):
+              # dev.to can't render Hugo shortcodes: turn {{< ref "/post/x" >}} into absolute URLs
+              return re.sub(r'\{\{<\s*ref\s+"/post/([^"#]+)(#[^"]*)?"\s*>\}\}',
+                            lambda m: post_url(m.group(1).strip("/")) + (m.group(2) or ""), text)
 
           with open("/tmp/changed_files.txt") as f:
               files = [l.strip() for l in f if l.strip()]
@@ -143,6 +164,10 @@ jobs:
                   tag = re.sub(r'[^a-z0-9]', '', t.lower())
                   if tag: devto_tags.append(tag)
 
+              body = resolve_refs(body)
+              if "{{<" in body:
+                  print(f"SKIP (unresolved shortcode): {title}")
+                  continue
               md = f"*Originally published at [recca0120.github.io]({canonical_url})*\n\n{body}"
 
               article_payload = {
