@@ -39,7 +39,7 @@ export function initPost() {
     } else {
       await vt.finished.catch(() => {});
     }
-    tl.fromTo('.post-head [data-in]', { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 1, stagger: 0.09 }, vt ? 0 : 0.7);
+    tl.fromTo('.post-head [data-in]:not(.post-dek)', { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 1, stagger: 0.09 }, vt ? 0 : 0.7);
     if ($('.toc')) tl.fromTo('.toc', { opacity: 0, x: wide.matches ? 24 : 0, y: wide.matches ? 0 : 16 }, { opacity: 1, x: 0, y: 0, duration: 1 }, '<.1');
     if ($('.series-box')) tl.fromTo('.series-box', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 1 }, '<.1');
   })();

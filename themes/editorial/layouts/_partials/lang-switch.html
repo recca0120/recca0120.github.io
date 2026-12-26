@@ -6,8 +6,8 @@
     {{- $target := . -}}
     {{- range $p.Translations }}{{ if eq .Lang $target.Lang }}{{ $target = . }}{{ end }}{{ end -}}
     {{- $lang := .Site.Params.htmlLang | default .Lang -}}
-    <a class="{{ $opts.class }}" href="{{ $target.RelPermalink }}" hreflang="{{ $lang }}" lang="{{ $lang }}"{{ if not $opts.long }} aria-label="{{ i18n "switchLanguage" }}"{{ end }} data-lang-switch>
-      {{- if $opts.long }}{{ .Language.Label }}{{ else }}{{ i18n "langShort" }}{{ end -}}
+    <a class="{{ $opts.class }}" href="{{ $target.RelPermalink }}" hreflang="{{ $lang }}" lang="{{ $lang }}"{{ if not $opts.long }} title="{{ i18n "switchLanguage" }}"{{ end }} data-lang-switch>
+      {{- if $opts.long }}{{ .Language.Label }}{{ else }}<span aria-hidden="true">{{ i18n "langShort" }}</span><span class="sr-only">{{ i18n "switchLanguage" }}</span>{{ end -}}
     </a>
   {{- end -}}
 {{- end -}}

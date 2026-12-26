@@ -35,8 +35,7 @@ export function initHome() {
     chars.forEach((cs, i) => {
       tl.fromTo(cs, { yPercent: 115, rotate: 7, opacity: 1 }, { yPercent: 0, rotate: 0, opacity: 1, duration: 1.25, stagger: 0.045 }, 0.35 + i * 0.22);
     });
-    tl.fromTo('.statement', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1 }, 1.15)
-      .fromTo(term, { opacity: 0, clipPath: 'inset(0 100% 0 0 round 14px)' }, { opacity: 1, clipPath: 'inset(0 0% 0 0 round 14px)', duration: 1.1, ease: 'power4.inOut' }, 1.2)
+    tl.fromTo(term, { opacity: 0, clipPath: 'inset(0 100% 0 0 round 14px)' }, { opacity: 1, clipPath: 'inset(0 0% 0 0 round 14px)', duration: 1.1, ease: 'power4.inOut' }, 1.2)
       .fromTo('.scroll-cue', { opacity: 0 }, { opacity: 1, duration: 0.8 }, 2.2);
     let at = 2.1;
     typed.forEach((t, i) => {

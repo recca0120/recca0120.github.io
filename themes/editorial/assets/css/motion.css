@@ -6,11 +6,16 @@
    ========================================================= */
 .motion .hero .hl-inner:not([data-split-done]),
 .motion .hero .ch,
-.motion .hero [data-in] { opacity: 0; }
+.motion .hero [data-in]:not(.statement) { opacity: 0; }
 .motion .term [data-type] { visibility: hidden; }
 .motion .term [data-out] { opacity: 0; }
 
-.motion .post-head [data-in], .motion .toc, .motion .series-box { opacity: 0; }
+.motion .post-head [data-in]:not(.post-dek), .motion .toc, .motion .series-box { opacity: 0; }
+
+/* The intro paragraph is usually the LCP element: it paints in the first
+   frame and only rises into place (CSS, no JS wait, no opacity fade). */
+.motion .statement, .motion .post-dek { animation: rise-in 1.1s cubic-bezier(.16, 1, .3, 1) .15s both; }
+@keyframes rise-in { from { translate: 0 18px; } to { translate: 0 0; } }
 .motion:not(.via-vt) .post-title { opacity: 0; }
 .motion:not(.via-vt) .post-cover { clip-path: inset(0 0 100% 0 round 14px); }
 .motion .page-head .page-title:not([data-split-done]) { opacity: 0; }
