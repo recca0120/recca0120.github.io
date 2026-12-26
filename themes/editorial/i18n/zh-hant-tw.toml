@@ -16,6 +16,8 @@ allPosts = "全部文章"
 titleSeparator = "｜"
 
 # ---- footer ----
+footBrowse = "瀏覽"
+footTopics = "熱門分類"
 footerAbout = "recca0120 的技術筆記，{{ .Count }} 年寫到現在。主要用繁體中文寫，部分文章有英文版。內容是自己踩過、量過的東西，數字都附來源。"
 poweredBy = "以 Hugo 建置"
 

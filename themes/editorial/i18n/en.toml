@@ -17,6 +17,8 @@ allPosts = "All posts"
 titleSeparator = " | "
 
 # ---- footer ----
+footBrowse = "Browse"
+footTopics = "Top categories"
 footerAbout = "Tech notes by recca0120, written since {{ .Count }}. Most posts are in Traditional Chinese, many with an English version. Everything here is something I ran into or measured myself, and the numbers come with sources."
 poweredBy = "Built with Hugo"
 

@@ -5,18 +5,38 @@
 <footer class="site-foot">
   <div class="wrap">
     <p class="foot-big" aria-hidden="true">{{ site.Params.author.name }}</p>
-    <div class="foot-row">
-      <p>{{ i18n "footerAbout" $first }}</p>
-      <div class="foot-links">
+    <div class="foot-grid">
+      <div class="foot-about">
+        <p>{{ i18n "footerAbout" $first }}</p>
         {{ partial "social.html" (dict "class" "foot-social") }}
-        <ul class="foot-nav">
-          {{- with site.GetPage "/page/archives" }}<li><a href="{{ .RelPermalink }}">{{ i18n "allPosts" }}</a></li>{{ end }}
-          <li><a href="#top" data-top>{{ i18n "backToTop" }}</a></li>
-        </ul>
       </div>
-      <p class="foot-meta">© {{ $since }}–{{ now.Year }} {{ site.Params.author.name }}
-        {{- with site.Params.article.license }}{{ if .enabled }}<br><a href="{{ .url }}" rel="license noopener">{{ .name }}</a>{{ end }}{{ end }}
-        <br>{{ i18n "poweredBy" }}</p>
+      <nav class="foot-col" aria-labelledby="foot-browse">
+        <h2 class="foot-h" id="foot-browse">{{ i18n "footBrowse" }}</h2>
+        <ul>
+          {{- range site.Menus.main }}{{ if not (in (slice "home" "search") .Identifier) }}
+          <li><a href="{{ .URL }}">{{ .Name }}</a></li>
+          {{- end }}{{ end }}
+        </ul>
+      </nav>
+      <nav class="foot-col" aria-labelledby="foot-topics">
+        <h2 class="foot-h" id="foot-topics">{{ i18n "footTopics" }}</h2>
+        <ul class="foot-topics">
+          {{- range first 6 site.Taxonomies.categories.ByCount }}
+          <li><a href="{{ .Page.RelPermalink }}">{{ .Page.LinkTitle }}</a><span class="foot-count">{{ .Count }}</span></li>
+          {{- end }}
+        </ul>
+      </nav>
+    </div>
+    <div class="foot-bottom">
+      <p class="foot-meta">
+        <span>© {{ $since }}–{{ now.Year }} {{ site.Params.author.name }}</span>
+        {{- with site.Params.article.license }}{{ if .enabled }}<a href="{{ .url }}" rel="license noopener">{{ .name }}</a>{{ end }}{{ end }}
+        <span>{{ i18n "poweredBy" }}</span>
+      </p>
+      <div class="foot-actions">
+        {{ partial "lang-switch.html" (dict "page" . "class" "foot-lang" "long" true) }}
+        <a href="#top" class="foot-top" data-top>{{ i18n "backToTop" }}<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div>
     </div>
   </div>
 </footer>
