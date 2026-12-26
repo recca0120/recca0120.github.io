@@ -1,0 +1,7 @@
+# Theme defaults (site config wins).
+[module.hugoVersion]
+  min = "0.158.0"
+  extended = false
+
+[params.colorScheme]
+  default = "auto"

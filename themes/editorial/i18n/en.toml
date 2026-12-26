@@ -1,0 +1,134 @@
+# ---- chrome ----
+skipToContent = "Skip to main content"
+skipToArticle = "Skip to article"
+brandSub = "Tech Notes"
+backHome = "home"
+mainMenu = "Main menu"
+menu = "Menu"
+closeMenu = "Close menu"
+toggleTheme = "Toggle dark mode"
+toggleMotion = "Animations (on/off)"
+search = "Search"
+searchShortcut = "Search (⌘K)"
+switchLanguage = "切換到正體中文"
+langShort = "中"
+backToTop = "Back to top"
+allPosts = "All posts"
+titleSeparator = " | "
+
+# ---- footer ----
+footerAbout = "Tech notes by recca0120, written since {{ .Count }}. Most posts are in Traditional Chinese, many with an English version. Everything here is something I ran into or measured myself, and the numbers come with sources."
+poweredBy = "Built with Hugo"
+
+# ---- home ----
+homeTitle = "recca0120 Tech Notes: Testing, Laravel, and AI Tools"
+lastUpdated = "Last updated"
+# | = line break, [..] = emerald marker, {..} = scroll-scrubbed strike
+heroHeadline = "Tests should|[clear the way],|not {block it}."
+heroStatement = "I'm <strong>recca0120</strong>, a Laravel and PHP backend engineer in Taiwan. Since {{ .Count }} I've been writing down how to build tests that survive a refactor untouched, how to make AI tools like Claude Code genuinely useful, and conclusions I only publish after scanning the logs and measuring the numbers myself."
+termLabel = "Terminal illustration: after a Claude Code refactor, every test passes without a single line changed"
+termPath = "~/legacy-orders"
+termCmd1 = "claude \"refactor the orders module, leave the tests alone\""
+termOut1 = "  14 files changed, nothing under tests/ touched"
+termCmd2 = "php artisan test --parallel"
+termOut2 = "  ✓ all green — not one test edited, same behavior as before"
+scrollCue = "Read on"
+coloTitle = "Colophon"
+coloDek = "Since {{ .Count }}, the topics have narrowed to three: testing, Laravel, and writing code alongside AI. Here's what this notebook looks like so far."
+coloUnit = "posts and counting"
+coloNote = "PHP and Laravel are the day job; testing is the topic I write about most and revisit most. The past year added a lot of hands-on AI tool reviews, each with numbers I measured myself."
+coloCatsLabel = "Posts per category"
+coloTagsLabel = "Most-used tags"
+seriesTitle = "Series"
+seriesDek = "Three long-running threads. Every post stands alone; read them in a row and you'll watch one problem get taken apart layer by layer."
+ossTitle = "Open Source"
+ossDek = "Mostly Laravel packages, plus a VS Code extension for running PHPUnit and Pest. Star counts are from GitHub."
+stars = "stars"
+latestTitle = "Latest"
+latestDek = "The {{ .Count }} most recent posts. Each cover is the post's title art — click through for the full text."
+viewAll = "See all {{ .Count }} posts"
+showcaseLink = "See the showcase"
+
+pagination = "Pagination"
+prevPage = "Previous page"
+nextPage = "Next page"
+categories = "Categories"
+tags = "Tags"
+category = "Category"
+tag = "Tag"
+archivesDek = "{{ .Count }} posts, {{ .From }} to {{ .To }}."
+
+# ---- post ----
+toc = "Contents"
+publishedOn = "Published"
+updatedOn = "Updated"
+by = "By"
+seriesPart = "Part {{ .N }} of {{ .Total }} in the series “{{ .Title }}”"
+seriesBoxLabel = "Series"
+seriesMore = "More in this series"
+related = "Related posts"
+prevPost = "Previous"
+nextPost = "Next"
+share = "Share this post"
+shareOn = "Share on {{ . }}"
+copyLink = "Copy link"
+copied = "Copied"
+copyCode = "Copy code"
+code = "Code"
+table = "Table (scrolls horizontally)"
+comments = "Comments"
+commentsNoscript = "Comments need JavaScript (powered by Giscus, sign in with GitHub)."
+licenseText = "Licensed under <a href=\"{{ .URL }}\" rel=\"license noopener\">{{ .Name }}</a>. Please credit the source when sharing."
+headingAnchor = "Link to this section"
+coverAlt = "Cover image for “{{ . }}”"
+translationAvailable = "This post is also available in Chinese"
+
+# ---- search ----
+searchPlaceholder = "Search titles, tags, or full text…"
+searchLabel = "Search posts"
+searchHint = "Type to search. Multiple words (space-separated) narrow the results."
+searchLoading = "Loading index…"
+searchNoResults = "No posts match"
+searchResults = "{n} results"
+searchError = "Couldn't load the search index. Please reload and try again."
+searchClose = "Close search"
+searchNav = "↑↓ to select   ↵ to open   esc to close"
+searchNoscript = "Search needs JavaScript. You can also browse the archives, categories, or tags."
+
+# ---- 404 ----
+notFoundTitle = "Page not found"
+notFoundDek = "There's nothing at this address — the link may be mistyped, or the post has moved. Try searching, or start with the latest posts."
+notFoundSearch = "Search posts"
+
+# ---- showcase ----
+showcaseSites = "Work"
+showcaseSitesDek = "Sites and tools that are live right now."
+showcaseOss = "Open source"
+showcaseOssDek = "My most-starred repositories on GitHub. Star counts as of {{ . }}."
+visitSite = "Visit site"
+
+# ---- plural-aware strings ----
+[postsCount]
+one = "{{ .Count }} post"
+other = "{{ .Count }} posts"
+
+[pageN]
+other = "Page {{ .Count }}"
+
+[listDekSection]
+other = "All {{ .Count }} posts, newest first."
+
+[listDekTerm]
+one = "{{ .Count }} post"
+other = "{{ .Count }} posts"
+
+[yearCount]
+one = "{{ .Count }} post"
+other = "{{ .Count }} posts"
+
+[readingTime]
+one = "{{ .Count }} min read"
+other = "{{ .Count }} min read"
+
+[termsDek]
+other = "{{ .Count }} {{ .Kind }}"

@@ -1,0 +1,12 @@
+Vendored third-party code (no npm step at build time; Hugo bundles these).
+
+gsap/            GSAP 3.15.1 (gsap.min.js, ScrollTrigger.min.js) - https://gsap.com/standard-license
+lenis/           Lenis 1.3.32 (lenis.mjs) - MIT, see lenis/LICENSE
+mermaid/         Mermaid 13.0.0 (mermaid.min.js) - MIT, see mermaid/LICENSE
+                 loaded only on pages that contain a mermaid code block
+katex/           KaTeX 0.19.2 (katex.min.css + woff2 fonts) - MIT, see katex/LICENSE
+                 math HTML is rendered at build time by transform.ToMath; this is
+                 only the stylesheet, loaded only on pages that contain math.
+                 woff/ttf fallbacks were removed from the @font-face src lists.
+
+To update: `npm pack <name>@<version>` in a temp dir and copy the same files.
