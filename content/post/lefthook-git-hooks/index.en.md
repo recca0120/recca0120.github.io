@@ -181,6 +181,8 @@ pre-commit:
       skip: true    # Temporarily disabled locally
 ```
 
+For the merge rules, wrapping commands in Docker with `{cmd}`, and more, see [6 Ways to Use lefthook-local.yml]({{< ref "/post/lefthook-local-config" >}}).
+
 ## Interactive Hooks
 
 For tools that require user input (like commitizen), add `interactive: true`:

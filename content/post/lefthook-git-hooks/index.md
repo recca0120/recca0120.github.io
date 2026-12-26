@@ -181,6 +181,8 @@ pre-commit:
       skip: true    # 本地暫時關掉
 ```
 
+合併規則、用 `{cmd}` 包進 Docker 等更多用法，寫在 [lefthook-local.yml 的 6 種用法]({{< ref "/post/lefthook-local-config" >}})。
+
 ## 互動式 Hook
 
 需要使用者輸入的工具（例如 commitizen），可以加 `interactive: true`：
