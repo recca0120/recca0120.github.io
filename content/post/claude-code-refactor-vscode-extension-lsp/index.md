@@ -202,8 +202,8 @@ def expects(source):
     found = []
     for match in re.finditer(r'\bexpect\(', source):
         end, depth = match.end(), 1
-        # 一路讀到這個敘述結尾的分號，括號裡的分號不算
-        while end < len(source) and not (source[end] == ';' and depth == 0):
+        # 一路讀到這個敘述結尾的分號，或外層括號的結尾；括號裡的分號不算
+        while end < len(source) and depth >= 0 and not (source[end] == ';' and depth == 0):
             depth += {'(': 1, '{': 1, '[': 1, ')': -1, '}': -1, ']': -1}.get(source[end], 0)
             end += 1
         found.append(re.sub(r'[\s,]+', '', source[match.start():end]))
