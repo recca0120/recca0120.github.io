@@ -13,6 +13,10 @@ capitalizeListTitles = false
   # Loaded by the theme in production builds only (hugo.IsProduction).
   id = "G-7M40ZWYK6S"
 
+[services.rss]
+  # feeds carry full post bodies; 30 items keeps each feed around 1 MB
+  limit = 30
+
 [sitemap]
   changefreq = "weekly"
   priority = 0.5
