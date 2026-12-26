@@ -1,0 +1,42 @@
+# Featured series ("專題") shown on the home page and as a "part of series"
+# box on member posts. `posts` are post slugs; the first one is the lead
+# story on the home page. tone: night | paper | signal
+- id: ai-testing
+  tone: night
+  title:
+    zh-hant-tw: AI 時代的測試
+    en: Testing in the AI Era
+  dek:
+    zh-hant-tw: AI 寫程式很快，寫測試也很快，快到 CI 跑不完、快到把舊系統的壞設計一起複製進測試。這組文章談的是：<b>怎麼讓測試守住行為，而不是守住實作。</b>
+    en: AI writes code fast, and tests even faster — fast enough to swamp CI and to copy a legacy system's bad design straight into the test suite. This series is about one thing — <b>tests that pin down behavior, not implementation.</b>
+  posts:
+    - ai-refactor-table-per-type
+    - ai-written-tests-ci-cost
+    - claude-code-refactor-vscode-extension-lsp
+    - decorator-pattern-cache
+
+- id: claude-code-measured
+  tone: paper
+  title:
+    zh-hant-tw: Claude Code 實測
+    en: Claude Code, Measured
+  dek:
+    zh-hant-tw: 不轉述社群傳言，直接掃自己的日誌和帳單。36 天的 model 切換紀錄、連續 17 天的 cache TTL、三個月的帳單，<b>結論都從數字來。</b>
+    en: No community hearsay — just my own logs and bills. 36 days of model switches, 17 straight days of cache TTL, three months of invoices. <b>Every conclusion comes from the numbers.</b>
+  posts:
+    - claude-code-model-cost-efficiency
+    - claude-code-cache-ttl-17-days
+    - claude-code-3-month-billing-postmortem
+    - claude-code-model-picker-config
+
+- id: self-hosted-network
+  tone: signal
+  title:
+    zh-hant-tw: 自架網路
+    en: Self-Hosted Network
+  dek:
+    zh-hant-tw: Headscale 當控制伺服器、群暉 NAS 當跳板，在家裡架一套自己的 Tailscale。<b>人在外面，iPhone 也能連回家裡那台 Mac。</b>
+    en: Headscale as the control server and a Synology NAS as the relay — my own Tailscale, running at home. <b>Out of the house, my iPhone still reaches the Mac on my desk.</b>
+  posts:
+    - headscale-self-hosted-tailscale
+    - synology-tailscale-docker-subnet-router

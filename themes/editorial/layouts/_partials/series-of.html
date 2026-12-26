@@ -1,0 +1,7 @@
+{{- /* Resolve a series entry from data/series.yaml to pages in the current language. */ -}}
+{{- $pages := slice -}}
+{{- $all := where site.RegularPages "Section" "in" site.Params.mainSections -}}
+{{- range .posts -}}
+  {{- with index (where $all "Slug" .) 0 }}{{ $pages = $pages | append . }}{{ end -}}
+{{- end -}}
+{{- return $pages -}}

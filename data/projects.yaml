@@ -1,0 +1,98 @@
+# Portfolio data for the home page ("開源" section, first home.projectsCount
+# entries of `oss`) and the /showcase/ page (all `sites` + all `oss`).
+# Star counts are a snapshot; update `starsAsOf` when refreshing them.
+starsAsOf: "2026-12-26"
+
+# Live sites. `image` is a file in the content/page/showcase/ bundle.
+sites:
+  - name: Rubik's Cube
+    url: https://recca0120.github.io/rubik-cube/
+    image: rubik-cube.jpg
+    description:
+      zh-hant-tw: 魔方教學與互動解題工具，從初學者到進階玩家都能找到適合的學習路徑。
+      en: Rubik's Cube tutorials and an interactive solver, with learning paths from first solve to advanced methods.
+  - name: CodeAtlas
+    url: https://recca0120.github.io/codeatlas/
+    image: codeatlas.jpg
+    description:
+      zh-hant-tw: 全球開發者排名平台，比較並追蹤自己在全球開發社群中的程式實力排名。
+      en: A global developer ranking — compare and track where you stand in the worldwide developer community.
+  - name: 干苑
+    url: https://www.ganyuanbuy.com/
+    image: ganyuanbuy.jpg
+    description:
+      zh-hant-tw: 台灣滷味電商，專售健康無添加滷製食品，面向注重食品安全的家庭消費者。
+      en: A Taiwanese braised-food shop online, selling additive-free lu wei to families who care about food safety.
+
+# Open-source repositories, most-starred first.
+oss:
+  - name: laravel-terminal
+    url: https://github.com/recca0120/laravel-terminal
+    lang: PHP
+    stars: 876
+    description:
+      zh-hant-tw: 在網頁介面直接執行 artisan 指令
+      en: Runs artisan commands in a web application
+  - name: laravel-tracy
+    url: https://github.com/recca0120/laravel-tracy
+    lang: PHP
+    stars: 376
+    description:
+      zh-hant-tw: 把 Nette Tracy Debugger 整合進 Laravel
+      en: A Laravel package to integrate Nette Tracy Debugger
+  - name: laravel-erd
+    url: https://github.com/recca0120/laravel-erd
+    lang: PHP
+    stars: 362
+    description:
+      zh-hant-tw: 從 Laravel Model 自動產生 ER Diagram，用 erd-editor 顯示
+      en: Generates Entity-Relationship Diagrams from your Laravel models and shows them in erd-editor
+  - name: vscode-phpunit
+    url: https://github.com/recca0120/vscode-phpunit
+    lang: TypeScript
+    stars: 170
+    description:
+      zh-hant-tw: 在 VS Code 原生 Test Explorer 跑 PHPUnit 與 Pest，支援 Docker、SSH、Laravel Sail、ParaTest、Xdebug
+      en: Run PHPUnit and Pest in VS Code's native Test Explorer, with Docker, SSH, Laravel Sail, ParaTest, and Xdebug support
+  - name: twzipcode
+    url: https://github.com/recca0120/twzipcode
+    lang: PHP
+    stars: 135
+    description:
+      zh-hant-tw: 正規化台灣地址，並取得縣市、鄉鎮、區碼
+      en: Normalizes Taiwanese addresses and extracts city, district, and zip codes
+  - name: laravel-repository
+    url: https://github.com/recca0120/laravel-repository
+    lang: PHP
+    stars: 130
+    description:
+      zh-hant-tw: Laravel 的 Repository Design Pattern，支援 Eloquent 與 Collection
+      en: Repository design pattern for Laravel, backed by Eloquent or Collection
+  - name: upload
+    url: https://github.com/recca0120/upload
+    lang: PHP
+    stars: 80
+    description:
+      zh-hant-tw: Laravel 大檔上傳，支援 jQuery-File-Upload、FileApi、Plupload、Dropzone、FilePond
+      en: Large-file Ajax uploads for Laravel — jQuery-File-Upload, FileApi, Plupload, Dropzone, FilePond
+  - name: laravel-payum
+    url: https://github.com/recca0120/laravel-payum
+    lang: PHP
+    stars: 74
+    description:
+      zh-hant-tw: Laravel 金流整合框架，支援 PayPal、Payex、Authorize.net 與定期扣款
+      en: Payment integration for Laravel — PayPal, Payex, Authorize.net, recurring payments, and more
+  - name: laravel-parallel
+    url: https://github.com/recca0120/laravel-parallel
+    lang: PHP
+    stars: 63
+    description:
+      zh-hant-tw: Laravel 平行處理
+      en: Parallel processing for Laravel
+  - name: tester-phpunit
+    url: https://github.com/recca0120/tester-phpunit
+    lang: JavaScript
+    stars: 34
+    description:
+      zh-hant-tw: Atom 編輯器上的 PHPUnit 測試執行器
+      en: A PHPUnit test runner for the Atom editor

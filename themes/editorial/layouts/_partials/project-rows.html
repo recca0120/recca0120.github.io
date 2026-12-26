@@ -1,0 +1,5 @@
+<ol class="proj-list">
+  {{- range . }}
+  <li><a class="proj-row" href="{{ .url }}" rel="noopener"><span class="proj-name">{{ .name }}</span><span class="proj-desc">{{ index .description site.Language.Lang | default (index .description "en") }}</span><span class="proj-lang">{{ .lang }}</span><span class="proj-stars">{{ partial "icon.html" "star" }}<span data-count="{{ .stars }}">{{ .stars }}</span><span class="sr-only"> {{ i18n "stars" }}</span></span></a></li>
+  {{- end }}
+</ol>

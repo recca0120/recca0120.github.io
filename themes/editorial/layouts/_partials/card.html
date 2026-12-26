@@ -1,0 +1,20 @@
+{{- /* Post card. dict: page, kind ("" | card--lead | card--side), h (heading level, default 3),
+       desc (bool, default true), sizes */ -}}
+{{- $p := .page -}}
+{{- $h := .h | default 3 -}}
+{{- $sizes := .sizes | default "(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw" -}}
+<article class="card{{ with .kind }} {{ . }}{{ end }}">
+  <a href="{{ $p.RelPermalink }}" data-vt>
+    <figure class="card-cover">
+      {{- with partial "cover.html" $p }}{{ partial "img.html" (dict "res" . "sizes" $sizes "alt" "") }}{{ end -}}
+    </figure>
+    <div class="card-meta">
+      {{- with $p.Params.categories }}<span class="card-cat">{{ index . 0 }}</span>{{ end -}}
+      <time datetime="{{ $p.Date.Format "2006-01-02" }}">{{ $p.Date.Format "2006.01.02" }}</time>
+    </div>
+    <h{{ $h }} class="card-title" data-vt-title>{{ $p.Title }}</h{{ $h }}>
+    {{- if ne .desc false }}
+    <p class="card-desc">{{ partial "func/description.html" $p }}</p>
+    {{- end }}
+  </a>
+</article>

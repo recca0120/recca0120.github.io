@@ -1,0 +1,13 @@
+{{- /* Hero headline from i18n "heroHeadline": "|" breaks lines, [..] gets the
+       emerald marker, {..} gets the scroll-scrubbed strike, final 。/. is accented. */ -}}
+{{- $src := i18n "heroHeadline" -}}
+{{- $label := $src | replaceRE `[|\[\]{}]` "" -}}
+<h1 class="headline" id="hero-title" aria-label="{{ $label }}">
+  {{- range split $src "|" -}}
+    {{- $l := . | htmlEscape -}}
+    {{- $l = $l | replaceRE `\[(.+?)\]` `<span class="hl-open"><span class="marker"></span>$1</span>` -}}
+    {{- $l = $l | replaceRE `\{(.+?)\}` `<span class="hl-block">$1<span class="strike"></span></span>` -}}
+    {{- $l = $l | replaceRE `([。．.！!])$` `<span class="tail">$1</span>` -}}
+    <span class="hl-line" aria-hidden="true"><span class="hl-inner" data-split>{{ $l | safeHTML }}</span></span>
+  {{- end -}}
+</h1>
