@@ -21,7 +21,7 @@ Before that, I spent four weeks on other things: fixing bugs, renaming, sorting 
 
 The acceptance suite had 48 files and 303 `expect`s. After the move all 303 are still there, and not one expected answer was changed. This post covers the decisions and the order of the refactor, including the things Claude got wrong and the ones I tripped over myself.
 
-> Scope: at the time of writing, the LSP version is still a draft PR and hasn't been released. Times and numbers come from git log, GitHub, and my conversation logs with Claude Code.
+> Scope: the LSP version was still a draft PR when I wrote this. It has since been released as [3.13.0](https://github.com/recca0120/vscode-phpunit/releases/tag/v3.13.0) on December 26, 2026. Times and numbers come from git log, GitHub, and my conversation logs with Claude Code.
 
 ## At first it advised against it
 
@@ -261,7 +261,7 @@ Commit 3 is the whole refactor in miniature. There's no real server process yet,
 
 VS Code users alone will barely notice. The cost is concrete, though: one more Node process, taking about 95 MB for a small project and 104 to 140 MB for one with 2,000 test files, where listing the tests takes 1.9 to 4.3 seconds (measured on a heavily loaded dev machine).
 
-If I had no plans to support other editors, I'd stop at fixing the boundaries. We merged 292 PRs that month. The bug fixes and the faster reloads didn't need LSP. They have already reached users or are lined up for the next release.
+If I had no plans to support other editors, I'd stop at fixing the boundaries. We merged 292 PRs that month. The bug fixes and the faster reloads didn't need LSP. They have already reached users.
 
 ## References
 
