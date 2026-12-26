@@ -1,0 +1,26 @@
+{{- /* Post end: rest of the series (if any), then related posts. */ -}}
+{{- $p := .page -}}
+{{- $exclude := slice $p -}}
+{{- with .series }}
+{{- $others := slice -}}
+{{- range partial "series-of.html" . }}{{ if ne . $p }}{{ $others = $others | append . }}{{ end }}{{ end -}}
+{{- with first 3 $others }}
+{{- $exclude = $exclude | append . -}}
+<section class="post-end" aria-labelledby="series-more-title">
+  <h2 id="series-more-title">{{ i18n "seriesMore" }}</h2>
+  <div class="post-grid post-grid--three">
+    {{- range . }}{{ partial "card.html" (dict "page" . "desc" false) }}{{ end }}
+  </div>
+</section>
+{{- end }}
+{{- end }}
+{{- $related := slice -}}
+{{- range site.RegularPages.Related $p }}{{ if and (not (in $exclude .)) (in site.Params.mainSections .Section) }}{{ $related = $related | append . }}{{ end }}{{ end -}}
+{{- with first (site.Params.article.relatedCount | default 3) $related }}
+<section class="post-end" aria-labelledby="related-title">
+  <h2 id="related-title">{{ i18n "related" }}</h2>
+  <div class="post-grid post-grid--three">
+    {{- range . }}{{ partial "card.html" (dict "page" . "desc" false) }}{{ end }}
+  </div>
+</section>
+{{- end }}

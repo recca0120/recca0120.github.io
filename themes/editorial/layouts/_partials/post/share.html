@@ -1,0 +1,22 @@
+{{- $url := .Permalink -}}
+{{- $title := .Title -}}
+{{- $u := $url | urlquery -}}
+{{- $t := $title | urlquery -}}
+{{- $links := dict
+  "threads" (dict "name" "Threads" "href" (printf "https://www.threads.net/intent/post?text=%s" (printf "%s %s" $title $url | urlquery)))
+  "facebook" (dict "name" "Facebook" "href" (printf "https://www.facebook.com/sharer/sharer.php?u=%s" $u))
+  "line" (dict "name" "LINE" "href" (printf "https://social-plugins.line.me/lineit/share?url=%s" $u))
+  "x" (dict "name" "X" "href" (printf "https://x.com/intent/post?url=%s&text=%s" $u $t))
+  "linkedin" (dict "name" "LinkedIn" "href" (printf "https://www.linkedin.com/sharing/share-offsite/?url=%s" $u))
+-}}
+<div class="share">
+  <h2 class="share-title">{{ i18n "share" }}</h2>
+  <ul class="share-list">
+    {{- range $k := site.Params.article.share | default (slice "threads" "facebook" "line" "x" "linkedin") }}
+    {{- with index $links $k }}
+    <li><a class="share-btn" href="{{ .href }}" target="_blank" rel="noopener noreferrer" aria-label="{{ i18n "shareOn" .name }}" title="{{ i18n "shareOn" .name }}">{{ partial "icon.html" $k }}</a></li>
+    {{- end }}
+    {{- end }}
+    <li><button class="share-btn" type="button" data-copy-link="{{ $url }}" aria-label="{{ i18n "copyLink" }}" title="{{ i18n "copyLink" }}" data-copied="{{ i18n "copied" }}" hidden>{{ partial "icon.html" "link" }}</button></li>
+  </ul>
+</div>

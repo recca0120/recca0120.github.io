@@ -1,0 +1,12 @@
+{{- /* Math rendered at build time (KaTeX via transform.ToMath); the page then
+       loads only katex.min.css. Delimiters: \( \) inline, \[ \] and $$ $$ block. */ -}}
+{{- $opts := dict "output" "htmlAndMathml" "displayMode" (eq .Type "block") "throwOnError" false -}}
+{{- with try (transform.ToMath .Inner $opts) -}}
+  {{- with .Err -}}
+    {{- warnf "math in %s: %s" $.Page.File.Path . -}}
+    <code>{{ $.Inner }}</code>
+  {{- else -}}
+    {{- $.Page.Store.Set "hasMath" true -}}
+    {{- if eq $.Type "block" }}<div class="math-block" tabindex="0">{{ .Value }}</div>{{ else }}{{ .Value }}{{ end -}}
+  {{- end -}}
+{{- end -}}

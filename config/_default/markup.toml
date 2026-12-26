@@ -1,6 +1,16 @@
 [goldmark]
   [goldmark.renderer]
     unsafe = true
+  [goldmark.parser]
+    # lets the theme's render-image hook emit <figure> for images on their own line
+    wrapStandAloneImageWithinParagraph = false
+  [goldmark.extensions.passthrough]
+    # math is rendered at build time by the theme (transform.ToMath, no client JS).
+    # Single "$" is deliberately not a delimiter: posts use "$" for prices and shell vars.
+    enable = true
+    [goldmark.extensions.passthrough.delimiters]
+      block = [['\[', '\]'], ['$$', '$$']]
+      inline = [['\(', '\)']]
 
 [tableOfContents]
   endLevel = 4
@@ -12,4 +22,5 @@
   codeFences = true
   guessSyntax = true
   lineNos = true
+  lineNumbersInTable = true
   tabWidth = 4

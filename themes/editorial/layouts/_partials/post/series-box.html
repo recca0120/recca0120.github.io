@@ -1,0 +1,18 @@
+{{- $p := .page -}}
+{{- $s := .series -}}
+{{- $pages := sort (partial "series-of.html" $s) "Date" -}}
+{{- $title := index $s.title site.Language.Lang | default (index $s.title hugo.Sites.Default.Language.Lang) -}}
+{{- $n := 0 }}{{ range $i, $e := $pages }}{{ if eq $e $p }}{{ $n = add $i 1 }}{{ end }}{{ end -}}
+<details class="series-box" data-in>
+  <summary>
+    <span class="series-tag">{{ i18n "seriesBoxLabel" }}</span>
+    <span>{{ i18n "seriesPart" (dict "Title" $title "N" $n "Total" (len $pages)) }}</span>
+    <span class="chev" aria-hidden="true"></span>
+  </summary>
+  <ol>
+    {{- range $pages }}
+    <li>{{ if eq . $p }}<span aria-current="page">{{ .Title }}</span>{{ else }}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}</li>
+    {{- end }}
+  </ol>
+  <a class="series-all" href="{{ site.Home.RelPermalink }}#series-{{ $s.id }}">{{ $title }} →</a>
+</details>

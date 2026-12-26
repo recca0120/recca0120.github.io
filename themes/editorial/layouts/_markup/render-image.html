@@ -1,0 +1,13 @@
+{{- /* Page-bundle images become responsive WebP with intrinsic size; images on
+       their own line become <figure> (title -> figcaption). */ -}}
+{{- $u := urls.Parse .Destination -}}
+{{- $res := "" -}}
+{{- if not $u.IsAbs }}{{ $res = .Page.Resources.Get $u.Path }}{{ end -}}
+{{- if .IsBlock }}<figure class="fig" data-reveal>{{ end -}}
+{{- if $res -}}
+  {{- partial "img.html" (dict "res" $res "widths" (slice 640 960 1280 1600) "sizes" "(min-width: 1280px) 58rem, (min-width: 640px) 50rem, 100vw" "alt" .PlainText) -}}
+{{- else -}}
+  <img src="{{ .Destination | safeURL }}" alt="{{ .PlainText }}"{{ with .Title }} title="{{ . }}"{{ end }} loading="lazy" decoding="async">
+{{- end -}}
+{{- if .IsBlock }}{{ with .Title }}<figcaption>{{ . }}</figcaption>{{ end }}</figure>{{ end -}}
+{{- /**/ -}}

@@ -1,0 +1,20 @@
+{{- define "main" -}}
+{{- if in site.Params.mainSections .Section -}}
+  {{ partial "post/article.html" . }}
+{{- else -}}
+<article class="std-page wrap">
+  <header class="page-head">
+    <h1 class="page-title">{{ .Title }}</h1>
+    {{- with .Description }}<p class="page-dek">{{ . }}</p>{{ end }}
+  </header>
+  {{- if eq .Slug "about" }}
+  {{- with resources.Get site.Params.author.avatar }}{{ with .Resize "240x webp q80" }}
+  <img class="about-avatar" src="{{ .RelPermalink }}" alt="{{ site.Params.author.fullName }}" width="120" height="120">
+  {{- end }}{{ end }}
+  {{- end }}
+  <div class="prose" id="article">
+    {{ .Content }}
+  </div>
+</article>
+{{- end -}}
+{{- end -}}

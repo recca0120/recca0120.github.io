@@ -1,0 +1,25 @@
+{{- $p := . -}}
+<footer class="post-foot">
+  {{- with .Params.tags }}
+  <ul class="post-tags" aria-label="{{ i18n "tags" }}">
+    {{- range . }}{{ with site.GetPage (printf "/tags/%s" (urlize .)) }}<li><a href="{{ .RelPermalink }}">#{{ .Title }}</a></li>{{ end }}{{ end }}
+  </ul>
+  {{- end }}
+  {{ partial "post/share.html" . }}
+  {{- with site.Params.article.license }}{{ if .enabled }}
+  <p class="post-license">{{ i18n "licenseText" (dict "URL" ($p.Params.licenseURL | default .url) "Name" ($p.Params.license | default .name)) | safeHTML }}</p>
+  {{- end }}{{ end }}
+  {{- /* sections sort newest first, so PrevInSection is the older post */ -}}
+  {{- $older := .PrevInSection -}}
+  {{- $newer := .NextInSection -}}
+  {{- if or $older $newer }}
+  <nav class="post-nav" aria-label="{{ i18n "prevPost" }} / {{ i18n "nextPost" }}">
+    {{- with $older }}
+    <a class="post-nav-prev" href="{{ .RelPermalink }}" rel="prev"><span class="lbl">{{ partial "icon.html" "arrow-left" }}{{ i18n "prevPost" }}</span><span class="t">{{ .Title }}</span></a>
+    {{- end }}
+    {{- with $newer }}
+    <a class="post-nav-next" href="{{ .RelPermalink }}" rel="next"><span class="lbl">{{ i18n "nextPost" }}{{ partial "icon.html" "arrow" }}</span><span class="t">{{ .Title }}</span></a>
+    {{- end }}
+  </nav>
+  {{- end }}
+</footer>

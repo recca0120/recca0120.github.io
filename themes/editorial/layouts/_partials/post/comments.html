@@ -1,0 +1,15 @@
+{{- with site.Params.comments }}{{ if and .enabled (eq .provider "giscus") (ne $.Params.comments false) }}
+{{- $g := .giscus -}}
+<section class="comments" id="comments" aria-labelledby="comments-title">
+  <h2 id="comments-title">{{ i18n "comments" }}</h2>
+  <div class="giscus-mount" data-giscus
+    data-repo="{{ $g.repo }}" data-repo-id="{{ $g.repoID }}"
+    data-category="{{ $g.category }}" data-category-id="{{ $g.categoryID }}"
+    data-mapping="{{ $g.mapping | default "pathname" }}" data-strict="{{ $g.strict | default 0 }}"
+    data-reactions-enabled="{{ $g.reactionsEnabled | default 1 }}" data-emit-metadata="{{ $g.emitMetadata | default 0 }}"
+    data-input-position="{{ $g.inputPosition | default "top" }}"
+    data-theme-light="{{ $g.lightTheme | default "light" }}" data-theme-dark="{{ $g.darkTheme | default "dark" }}"
+    data-lang="{{ site.Params.giscusLang | default $g.lang | default "en" }}"></div>
+  <noscript><p class="comments-note">{{ i18n "commentsNoscript" }}</p></noscript>
+</section>
+{{- end }}{{ end }}

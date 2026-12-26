@@ -1,0 +1,14 @@
+{{- /* Highlighted code with language label, optional title (```go {title="main.go"})
+       and a copy button (shown by JS). Valid, balanced markup only. */ -}}
+{{- $lang := .Type -}}
+{{- $title := .Attributes.title -}}
+{{- $r := transform.HighlightCodeBlock . -}}
+<div class="code{{ with $title }} has-title{{ end }}" data-reveal>
+  {{- with $title }}<div class="code-title">{{ . }}</div>{{ end }}
+  <div class="code-tools">
+    {{- with $lang }}<span class="code-lang">{{ . }}</span>{{ end -}}
+    <button class="code-copy" type="button" aria-label="{{ i18n "copyCode" }}" title="{{ i18n "copyCode" }}" data-copied="{{ i18n "copied" }}" hidden>{{ partial "icon.html" "copy" }}{{ partial "icon.html" "check" }}</button>
+  </div>
+  {{ $r.Wrapped }}
+</div>
+{{- /**/ -}}

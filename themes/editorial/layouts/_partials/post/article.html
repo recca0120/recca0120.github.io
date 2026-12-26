@@ -1,0 +1,58 @@
+{{- $p := . -}}
+{{- $cover := partial "cover.html" . -}}
+{{- $cats := .Params.categories | default slice -}}
+{{- $tags := .Params.tags | default slice -}}
+{{- $showToc := and (ne .Params.toc false) site.Params.article.toc (ge (len .Fragments.Headings) 1) -}}
+{{- if $showToc }}{{ $showToc = gt (len (findRE `<li>` .TableOfContents)) 1 }}{{ end -}}
+{{- $series := false -}}
+{{- range hugo.Data.series }}{{ if in .posts $p.Slug }}{{ $series = . }}{{ end }}{{ end -}}
+<article class="post" aria-labelledby="post-title">
+  <header class="post-head wrap">
+    {{- with $cover }}
+    <figure class="post-cover">
+      {{ partial "img.html" (dict "res" . "eager" true "widths" (slice 640 1024 1440) "sizes" "(min-width: 1280px) 76rem, 100vw" "alt" (i18n "coverAlt" $p.Title)) }}
+    </figure>
+    {{- end }}
+    <ul class="post-kicker" data-in>
+      {{- range $cats }}{{ with site.GetPage (printf "/categories/%s" (urlize .)) }}<li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>{{ end }}{{ end -}}
+      {{- $n := 0 }}{{ range $tags }}{{ if and (lt $n 3) (not (in $cats .)) }}{{ $n = add $n 1 }}{{ with site.GetPage (printf "/tags/%s" (urlize .)) }}<li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>{{ end }}{{ end }}{{ end -}}
+    </ul>
+    <h1 class="post-title" id="post-title">{{ .Title }}</h1>
+    {{- with .Description }}
+    <p class="post-dek" data-in>{{ . }}</p>
+    {{- end }}
+    <div class="byline" data-in>
+      {{- with resources.Get site.Params.author.avatar }}{{ with .Resize "80x webp q80" }}<img src="{{ .RelPermalink }}" alt="" width="40" height="40">{{ end }}{{ end }}
+      <a class="who" href="{{ with site.GetPage "/page/about" }}{{ .RelPermalink }}{{ end }}" rel="author">{{ site.Params.author.name }}</a>
+      <span class="facts">
+        <time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}"><span class="sr-only">{{ i18n "publishedOn" }} </span>{{ .Date.Format "2006.01.02" }}</time>
+        {{- if gt (.Lastmod.Sub .Date).Hours 24 }}
+        <span>{{ i18n "updatedOn" }} <time datetime="{{ .Lastmod.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Lastmod.Format "2006.01.02" }}</time></span>
+        {{- end }}
+        {{- if site.Params.article.readingTime }}<span>{{ i18n "readingTime" .ReadingTime }}</span>{{ end }}
+      </span>
+    </div>
+  </header>
+
+  <div class="post-layout wrap{{ if $showToc }} has-toc{{ end }}">
+    {{- if $showToc }}
+    <aside class="toc" aria-labelledby="toc-title">
+      <div class="toc-sticky" data-lenis-prevent>
+        <details>
+          <summary><span id="toc-title">{{ i18n "toc" }}</span><span class="pct" aria-hidden="true">0%</span><span class="chev" aria-hidden="true"></span></summary>
+          <div class="toc-nav"><span class="toc-ind" aria-hidden="true"></span>{{ .TableOfContents }}</div>
+        </details>
+      </div>
+    </aside>
+    {{- end }}
+
+    <div class="prose" id="article" tabindex="-1">
+      {{- with $series }}{{ partial "post/series-box.html" (dict "page" $p "series" .) }}{{ end }}
+      {{ .Content }}
+    </div>
+
+    {{ partial "post/foot.html" . }}
+    {{ partial "post/more.html" (dict "page" $p "series" $series) }}
+    {{ partial "post/comments.html" . }}
+  </div>
+</article>
