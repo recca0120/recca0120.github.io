@@ -1,0 +1,11 @@
+{{- $p := .page -}}
+{{- $opts := dict "target" "es2020" "format" "iife" "minify" hugo.IsProduction "sourceMap" (cond hugo.IsDevelopment "inline" "") -}}
+{{- $js := resources.Get "js/main.js" | js.Build $opts | fingerprint "sha384" -}}
+<script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" crossorigin="anonymous" defer></script>
+{{- if $p.Store.Get "hasMermaid" }}
+{{- $m := site.Params.article.mermaid -}}
+{{- with resources.Get "vendor/mermaid/mermaid.min.js" | fingerprint "sha384" }}
+<script id="mermaid-js" src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous" defer
+  data-look="{{ $m.look | default "classic" }}" data-light="{{ $m.lightTheme | default "default" }}" data-dark="{{ $m.darkTheme | default "dark" }}" data-security="{{ $m.securityLevel | default "strict" }}"></script>
+{{- end }}
+{{- end }}

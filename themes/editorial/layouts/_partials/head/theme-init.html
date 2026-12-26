@@ -1,0 +1,58 @@
+{{- /* Runs before first paint: theme (stored choice > system), motion opt-out,
+       and view-transition direction. Inline on purpose (no flash). */ -}}
+<script>
+(function () {
+  var d = document.documentElement, t = null;
+  try { t = localStorage.getItem('theme'); } catch (e) {}
+  if (t !== 'light' && t !== 'dark') {
+    var def = d.getAttribute('data-theme-default');
+    t = def === 'light' || def === 'dark' ? def : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  }
+  d.dataset.theme = t;
+  /* Motion is on for everyone (even with prefers-reduced-motion) unless the
+     reader opts out: ?motion=off or the nav toggle, persisted in localStorage. */
+  var off = false;
+  try {
+    var q = new URLSearchParams(location.search).get('motion');
+    if (q === 'off') localStorage.setItem('motion', 'off');
+    if (q === 'on') localStorage.removeItem('motion');
+    off = localStorage.getItem('motion') === 'off';
+  } catch (e) {}
+  window.__reduced = off;
+  if (off) {
+    d.classList.add('no-motion');
+  } else {
+    d.classList.add('motion');
+    /* if the motion bundle never boots, show everything */
+    setTimeout(function () { if (!window.__motion) d.classList.remove('motion'); }, 3500);
+  }
+  addEventListener('pagereveal', function (ev) {
+    if (!ev.viewTransition) return;
+    var a = window.navigation && navigation.activation, back = false;
+    if (a && a.from && a.entry && a.navigationType === 'traverse') back = a.entry.index < a.from.index;
+    ev.viewTransition.types.add(back ? 'back' : 'forward');
+    window.__vt = ev.viewTransition;
+    d.classList.add('via-vt');
+    /* coming back from a post: give its card the morph names */
+    if (a && a.from) {
+      try {
+        var from = new URL(a.from.url).pathname;
+        var pick = null, vh = innerHeight;
+        document.querySelectorAll('a[data-vt]').forEach(function (l) {
+          if (new URL(l.href).pathname !== from) return;
+          var r = l.getBoundingClientRect();
+          if (!pick || (r.bottom > 0 && r.top < vh && !(pick.v))) pick = { l: l, v: r.bottom > 0 && r.top < vh };
+        });
+        if (pick) {
+          var img = pick.l.querySelector('img'), tt = pick.l.querySelector('[data-vt-title]');
+          if (img) img.style.viewTransitionName = 'post-cover';
+          if (tt) tt.style.viewTransitionName = 'post-title';
+        }
+        ev.viewTransition.finished.finally(function () {
+          document.querySelectorAll('a[data-vt] [style*="view-transition-name"]').forEach(function (n) { n.style.viewTransitionName = ''; });
+        });
+      } catch (e) {}
+    }
+  });
+})();
+</script>

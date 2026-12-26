@@ -1,0 +1,51 @@
+/* =========================================================
+   recca0120 技術筆記 — Editorial theme
+   Paper + ink, one accent: 綠燈 emerald (passing tests).
+   ========================================================= */
+
+@view-transition { navigation: auto; }
+
+:root {
+  --paper: #F3F4F1;
+  --paper-2: #E7EAE5;
+  --paper-3: #DCE0DA;
+  --ink: #0C0F0D;
+  --ink-2: #353B38;
+  --muted: #5F6762;          /* #69716C nudged for 4.5:1 on --paper-2 */
+  --rule: #CDD2CB;
+  --accent: #00A86B;         /* fills, large type */
+  --accent-ink: #00754A;     /* small text on paper (AA) */
+  --accent-on-dark: #34E39A;
+  --code-bg: #E9ECE7;
+  --night: #0B0D0C;          /* always-dark surfaces */
+  --night-2: #151917;
+  --mark-bg: color-mix(in oklab, var(--accent) 26%, transparent);
+
+  --f-display: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  --f-sans: "Noto Sans TC", "PingFang TC", "Heiti TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --gutter: 16px;
+  --wrap-max: 90rem;
+  --nav-h: 60px;
+  --fs: 17px;                 /* body text: 17 / 18 / 19 / 20 */
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-io: cubic-bezier(.7, 0, .2, 1);
+  color-scheme: light;
+}
+html[data-theme="dark"] {
+  --paper: #0B0D0C;
+  --paper-2: #141816;
+  --paper-3: #1C211E;
+  --ink: #ECEFEA;
+  --ink-2: #BAC1BC;
+  --muted: #8E9691;
+  --rule: #29302C;
+  --accent: #2BD98B;
+  --accent-ink: #45E39E;
+  --code-bg: #121614;
+  color-scheme: dark;
+}
+@media (min-width: 640px) { :root { --gutter: 32px; --fs: 18px; } }
+@media (min-width: 1280px) { :root { --gutter: 48px; --nav-h: 68px; --fs: 19px; } }
+@media (min-width: 1600px) { :root { --fs: 20px; } }

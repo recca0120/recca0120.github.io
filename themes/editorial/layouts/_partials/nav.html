@@ -1,0 +1,41 @@
+{{- $p := .page -}}
+{{- $search := site.GetPage "/page/search" -}}
+<header class="nav" id="top">
+  <div class="wrap nav-inner">
+    <a class="brand" href="{{ site.Home.RelPermalink }}" rel="home" aria-label="{{ site.Title }}，{{ i18n "backHome" }}">
+      <span class="brand-mark">{{ site.Params.brand.mark }}<i>{{ site.Params.brand.accent }}</i></span><span class="brand-sub">{{ i18n "brandSub" }}</span>
+    </a>
+    <nav class="nav-main" aria-label="{{ i18n "mainMenu" }}">
+      <ul class="nav-links">
+        {{- range site.Menus.main }}{{ if not (in (slice "home" "search") .Identifier) }}
+        <li><a href="{{ .URL }}"{{ if or ($p.IsMenuCurrent "main" .) ($p.HasMenuCurrent "main" .) }} aria-current="page"{{ end }}>{{ .Name }}</a></li>
+        {{- end }}{{ end }}
+      </ul>
+    </nav>
+    <div class="nav-tools">
+      {{- with $search }}
+      <a class="icon-btn search-btn" href="{{ .RelPermalink }}" data-search-open aria-label="{{ i18n "searchShortcut" }}" aria-keyshortcuts="Meta+K Control+K">{{ partial "icon.html" "search" }}<kbd class="kbd" data-kbd>⌘K</kbd></a>
+      {{- end }}
+      {{ partial "lang-switch.html" (dict "page" $p "class" "icon-btn lang-btn") }}
+      <button class="icon-btn motion-btn" type="button" aria-label="{{ i18n "toggleMotion" }}" title="{{ i18n "toggleMotion" }}" aria-pressed="true">{{ partial "icon.html" "motion" }}</button>
+      <button class="icon-btn theme-btn" type="button" aria-label="{{ i18n "toggleTheme" }}" aria-pressed="false">{{ partial "icon.html" "sun" }}{{ partial "icon.html" "moon" }}</button>
+      <details class="nav-menu">
+        <summary class="icon-btn" aria-label="{{ i18n "menu" }}">{{ partial "icon.html" "menu" }}{{ partial "icon.html" "close" }}</summary>
+        <div class="nav-drawer">
+          <ul class="drawer-links">
+            {{- range site.Menus.main }}
+            <li><a href="{{ .URL }}"{{ if $p.IsMenuCurrent "main" . }} aria-current="page"{{ end }}>{{ .Name }}</a></li>
+            {{- end }}
+          </ul>
+          <div class="drawer-foot">
+            {{ partial "lang-switch.html" (dict "page" $p "class" "drawer-lang" "long" true) }}
+            {{ partial "social.html" (dict "class" "drawer-social") }}
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+  {{- if eq .kind "post" }}
+  <span class="progress" aria-hidden="true"></span>
+  {{- end }}
+</header>

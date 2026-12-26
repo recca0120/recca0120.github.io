@@ -1,74 +1,75 @@
+# Parameters for themes/editorial. Per-language values (description, htmlLang,
+# ogLocale, giscusLang) live in languages.toml; UI strings live in the theme's i18n/.
+
 mainSections = ["post"]
+# Fallback description; languages.toml overrides it per language.
 description = "recca0120 的技術筆記，記錄 Laravel、PHP、Testing、DevOps 等開發經驗與解決方案。"
+# RSS feeds carry the full post body (content:encoded).
 rssFullContent = true
-favicon = "/favicon.ico"
 
-[footer]
-  since = 2020
-  customText = '<a href="https://github.com/recca0120" target="_blank" rel="noopener">recca0120</a> on GitHub'
-
-[dateFormat]
-  published   = "2006 年 1 月 2 日"
-  lastUpdated = "2006 年 1 月 2 日"
-
-[imageProcessing.cover]
-  enabled = true
-[imageProcessing.content]
-  enabled = true
-
-[sidebar]
-  subtitle = "Software Developer / 技術筆記"
+[author]
+  name = "recca0120"
+  fullName = "Recca Tsai"
+  # page resource under assets/ (processed to WebP at the sizes the theme needs)
   avatar = "img/avatar.png"
-  emoji = "💻"
+  url = "https://github.com/recca0120"
+  # used in JSON-LD Person.sameAs
+  sameAs = ["https://github.com/recca0120", "https://www.threads.com/@tsairecca", "https://medium.com/@reccatsai"]
+
+[brand]
+  # nav wordmark: <mark><accent>, e.g. recca + 0120
+  mark = "recca"
+  accent = "0120"
+
+[colorScheme]
+  # "auto" follows prefers-color-scheme until the reader picks one (stored in localStorage)
+  default = "auto"
+  # <meta name="theme-color"> per scheme
+  lightColor = "#F3F4F1"
+  darkColor = "#0B0D0C"
+
+[home]
+  latestCount = 12      # cards in the "latest posts" section
+  projectsCount = 8     # rows from data/projects.yaml (oss)
+  categoriesCount = 8   # bars in the colophon
+  tagsCount = 16        # words in the colophon tag cloud
 
 [article]
-  headingAnchor = true
-  [article.list]
-    showTags = true
+  toc = true            # per-post override: toc: false
   readingTime = true
-  math = true
-  toc = true
+  # post-end share links, in display order (threads, facebook, line, x, linkedin)
+  share = ["threads", "facebook", "line", "x", "linkedin"]
+  relatedCount = 3
   [article.license]
     enabled = true
-    default = "Licensed under CC BY-SA 4.0"
+    name = "CC BY-SA 4.0"
+    url = "https://creativecommons.org/licenses/by-sa/4.0/"
   [article.mermaid]
+    # mermaid.min.js is only loaded on pages that contain a ```mermaid block
     look = "classic"
     lightTheme = "default"
     darkTheme = "dark"
     securityLevel = "strict"
 
-[widgets]
-  homepage = [
-    { type = "search" },
-    { type = "archives", params = { limit = 5 } },
-    { type = "categories", params = { limit = 10 } },
-    { type = "tag-cloud", params = { limit = 20 } },
-  ]
-  page = [{ type = "toc" }]
-
-[colorScheme]
-  toggle = true
-  default = "dark"
-
 [comments]
   enabled = true
   provider = "giscus"
-
-[comments.giscus]
-  repo = "recca0120/recca0120.github.io"
-  repoID = "MDEwOlJlcG9zaXRvcnk4MDE5MjAyMg=="
-  category = "General"
-  categoryID = "DIC_kwDOBMeiFs4C3jU4"
-  mapping = "pathname"
-  reactionsEnabled = 1
-  emitMetadata = 0
-  lightTheme = "light"
-  darkTheme = "dark_tritanopia"
-  lang = "zh-TW"
-  inputPosition = "top"
-  strict = 0
-  loading = "lazy"
+  [comments.giscus]
+    repo = "recca0120/recca0120.github.io"
+    repoID = "MDEwOlJlcG9zaXRvcnk4MDE5MjAyMg=="
+    category = "General"
+    categoryID = "DIC_kwDOBMeiFs4C3jU4"
+    mapping = "pathname"
+    reactionsEnabled = 1
+    emitMetadata = 0
+    inputPosition = "top"
+    strict = 0
+    # follows the site theme; switched live on toggle
+    lightTheme = "light"
+    darkTheme = "dark_tritanopia"
+    # lang comes from languages.toml (giscusLang)
 
 [opengraph]
   [opengraph.twitter]
     card = "summary_large_image"
+    # site = "handle"   # adds twitter:site / twitter:creator when set

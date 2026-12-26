@@ -1,0 +1,86 @@
+{{- /* Structured data, built as maps and serialized with jsonify so every
+       value is escaped correctly. */ -}}
+{{- $a := site.Params.author -}}
+{{- $avatar := resources.Get $a.avatar -}}
+{{- $person := dict
+  "@type" "Person"
+  "@id" (printf "%s#person" ("/" | absURL))
+  "name" ($a.fullName | default $a.name)
+  "alternateName" $a.name
+  "url" ($a.url | default site.Home.Permalink)
+  "sameAs" ($a.sameAs | default slice)
+-}}
+{{- with $avatar }}{{ $person = merge $person (dict "image" (.Permalink | absURL)) }}{{ end -}}
+{{- $lang := site.Params.htmlLang | default site.Language.Lang -}}
+{{- $graph := slice -}}
+
+{{- if .IsHome -}}
+  {{- $search := site.GetPage "/page/search" -}}
+  {{- $website := dict
+    "@type" "WebSite"
+    "@id" (printf "%s#website" site.Home.Permalink)
+    "name" site.Title
+    "url" site.Home.Permalink
+    "description" site.Params.description
+    "inLanguage" $lang
+    "publisher" (dict "@id" (index $person "@id"))
+  -}}
+  {{- with $search -}}
+    {{- $website = merge $website (dict "potentialAction" (dict
+      "@type" "SearchAction"
+      "target" (dict "@type" "EntryPoint" "urlTemplate" (printf "%s?q={search_term_string}" .Permalink))
+      "query-input" "required name=search_term_string")) -}}
+  {{- end -}}
+  {{- $graph = $graph | append $website $person -}}
+
+{{- else if .IsPage -}}
+  {{- $crumbs := slice (dict "@type" "ListItem" "position" 1 "name" site.Title "item" site.Home.Permalink) -}}
+  {{- $isPost := in site.Params.mainSections .Section -}}
+  {{- if $isPost -}}
+    {{- with .Params.categories -}}
+      {{- with site.GetPage (printf "/categories/%s" (index . 0 | urlize)) -}}
+        {{- $crumbs = $crumbs | append (dict "@type" "ListItem" "position" 2 "name" .Title "item" .Permalink) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $crumbs = $crumbs | append (dict "@type" "ListItem" "position" (add (len $crumbs) 1) "name" .Title "item" .Permalink) -}}
+  {{- $graph = $graph | append (dict "@type" "BreadcrumbList" "itemListElement" $crumbs) -}}
+
+  {{- if $isPost -}}
+    {{- $art := dict
+      "@type" "BlogPosting"
+      "headline" .Title
+      "description" (partial "func/description.html" .)
+      "url" .Permalink
+      "mainEntityOfPage" (dict "@type" "WebPage" "@id" .Permalink)
+      "datePublished" (.Date.Format "2006-01-02T15:04:05Z07:00")
+      "dateModified" (.Lastmod.Format "2006-01-02T15:04:05Z07:00")
+      "inLanguage" $lang
+      "author" $person
+      "publisher" $person
+      "wordCount" .WordCount
+      "isPartOf" (dict "@type" "Blog" "name" site.Title "url" site.Home.Permalink)
+    -}}
+    {{- with partial "cover.html" . -}}
+      {{- $art = merge $art (dict "image" (dict "@type" "ImageObject" "url" (.Permalink | absURL) "width" .Width "height" .Height)) -}}
+    {{- end -}}
+    {{- with .Params.tags }}{{ $art = merge $art (dict "keywords" .) }}{{ end -}}
+    {{- with .Params.categories }}{{ $art = merge $art (dict "articleSection" (index . 0)) }}{{ end -}}
+    {{- with site.Params.article.license }}{{ if .enabled }}{{ $art = merge $art (dict "license" .url) }}{{ end }}{{ end -}}
+    {{- $graph = $graph | append $art -}}
+  {{- else if eq .Slug "about" -}}
+    {{- $graph = $graph | append (dict "@type" "ProfilePage" "url" .Permalink "name" .Title "inLanguage" $lang "mainEntity" $person) -}}
+  {{- end -}}
+
+{{- else if in (slice "section" "taxonomy" "term") .Kind -}}
+  {{- $crumbs := slice (dict "@type" "ListItem" "position" 1 "name" site.Title "item" site.Home.Permalink) -}}
+  {{- if eq .Kind "term" -}}
+    {{- with .Parent }}{{ $crumbs = $crumbs | append (dict "@type" "ListItem" "position" 2 "name" .Title "item" .Permalink) }}{{ end -}}
+  {{- end -}}
+  {{- $crumbs = $crumbs | append (dict "@type" "ListItem" "position" (add (len $crumbs) 1) "name" .Title "item" .Permalink) -}}
+  {{- $graph = $graph | append (dict "@type" "BreadcrumbList" "itemListElement" $crumbs) -}}
+{{- end -}}
+
+{{- with $graph }}
+<script type="application/ld+json">{{ dict "@context" "https://schema.org" "@graph" . | jsonify | safeJS }}</script>
+{{- end }}

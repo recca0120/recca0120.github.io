@@ -1,0 +1,13 @@
+{{- /* Link to the same page in the other language when it exists, else that language's home. */ -}}
+{{- $p := .page -}}
+{{- $opts := . -}}
+{{- range site.Home.AllTranslations -}}
+  {{- if ne .Lang $p.Lang -}}
+    {{- $target := . -}}
+    {{- range $p.Translations }}{{ if eq .Lang $target.Lang }}{{ $target = . }}{{ end }}{{ end -}}
+    {{- $lang := .Site.Params.htmlLang | default .Lang -}}
+    <a class="{{ $opts.class }}" href="{{ $target.RelPermalink }}" hreflang="{{ $lang }}" lang="{{ $lang }}"{{ if not $opts.long }} aria-label="{{ i18n "switchLanguage" }}"{{ end }} data-lang-switch>
+      {{- if $opts.long }}{{ .Language.Label }}{{ else }}{{ i18n "langShort" }}{{ end -}}
+    </a>
+  {{- end -}}
+{{- end -}}

@@ -1,12 +1,17 @@
 baseURL = "https://recca0120.github.io/"
 title = "recca0120 技術筆記"
-theme = "hugo-theme-stack"
+theme = "editorial"
 locale = "zh-TW"
 defaultContentLanguage = "zh-hant-tw"
 hasCJKLanguage = true
-googleAnalytics = "G-7M40ZWYK6S"
 timeZone = "Asia/Taipei"
 enableRobotsTXT = true
+# keep term titles as written (Claude Code, macOS, ai-agent) instead of Title Casing them
+capitalizeListTitles = false
+
+[services.googleAnalytics]
+  # Loaded by the theme in production builds only (hugo.IsProduction).
+  id = "G-7M40ZWYK6S"
 
 [sitemap]
   changefreq = "weekly"
@@ -24,4 +29,5 @@ enableRobotsTXT = true
   category = "categories"
 
 [outputs]
+  # JSON = full-text search index at /index.json (and /en/index.json)
   home = ["HTML", "RSS", "JSON"]

@@ -1,0 +1,10 @@
+{{- $d := "" -}}
+{{- if .Description -}}
+  {{- $d = .Description -}}
+{{- else if and .IsPage (not .IsHome) -}}
+  {{- $d = .Summary | plainify | htmlUnescape | strings.TrimSpace | truncate 160 -}}
+{{- else if eq .Kind "term" -}}
+  {{- $d = printf "%s — %s" .Title (i18n "listDekTerm" (len .Pages)) -}}
+{{- end -}}
+{{- if not $d }}{{ $d = site.Params.description }}{{ end -}}
+{{- return ($d | plainify | strings.TrimSpace) -}}

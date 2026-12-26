@@ -1,61 +1,51 @@
 # English menu
+# pageRef resolves to the page in the current language, so one path works for both menus.
+# About (60) and Showcase (55) add themselves via their front matter.
+
 [[main]]
   identifier = "home"
   name = "Home"
-  url = "/"
+  pageRef = "/"
   weight = 10
-
-  [main.params]
-    icon = "home"
 
 [[main]]
   identifier = "archives"
   name = "Archives"
-  url = "/archives/"
+  pageRef = "/page/archives"
   weight = 20
-
-  [main.params]
-    icon = "archives"
 
 [[main]]
   identifier = "categories"
   name = "Categories"
-  url = "/categories/"
+  pageRef = "/categories"
   weight = 30
-
-  [main.params]
-    icon = "categories"
 
 [[main]]
   identifier = "tags"
   name = "Tags"
-  url = "/tags/"
+  pageRef = "/tags"
   weight = 40
-
-  [main.params]
-    icon = "tag"
 
 [[main]]
   identifier = "search"
   name = "Search"
-  url = "/search/"
+  pageRef = "/page/search"
   weight = 50
 
-  [main.params]
-    icon = "search"
-
+# Footer / author links
 [[social]]
   identifier = "github"
   name = "GitHub"
   url = "https://github.com/recca0120"
 
-  [social.params]
-    icon = "brand-github"
+[[social]]
+  identifier = "threads"
+  name = "Threads"
+  url = "https://www.threads.com/@tsairecca"
 
 [[social]]
   identifier = "rss"
   name = "RSS"
-  url = "/index.xml"
-
+  pageRef = "/"
   [social.params]
-    icon = "rss"
+    rss = true

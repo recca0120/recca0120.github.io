@@ -1,0 +1,32 @@
+{{- /* Responsive <img> from an image resource.
+       dict: res (required), widths, sizes, alt, class, eager (bool), attrs (string)
+       Emits WebP srcset (never upscaled), intrinsic width/height (no CLS),
+       lazy loading by default, eager + fetchpriority=high when .eager. */ -}}
+{{- $r := .res -}}
+{{- $widths := .widths | default (slice 480 768 1024) -}}
+{{- $set := slice -}}
+{{- $largest := false -}}
+{{- if and (in (slice "jpeg" "png" "webp" "gif" "bmp" "tiff") $r.MediaType.SubType) (gt $r.Width 0) -}}
+  {{- range $widths -}}
+    {{- if le . $r.Width -}}
+      {{- $i := $r.Resize (printf "%dx webp q78 photo" .) -}}
+      {{- $set = $set | append (printf "%s %dw" $i.RelPermalink $i.Width) -}}
+      {{- $largest = $i -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if or (not $largest) (lt $largest.Width $r.Width) -}}
+    {{- $w := cond (gt $r.Width (index (last 1 $widths) 0)) (index (last 1 $widths) 0) $r.Width -}}
+    {{- if or (not $largest) (gt $w $largest.Width) -}}
+      {{- $i := $r.Resize (printf "%dx webp q78 photo" $w) -}}
+      {{- $set = $set | append (printf "%s %dw" $i.RelPermalink $i.Width) -}}
+      {{- $largest = $i -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if $largest -}}
+<img src="{{ $largest.RelPermalink }}" srcset="{{ delimit $set ", " }}" sizes="{{ .sizes | default "100vw" }}" width="{{ $largest.Width }}" height="{{ $largest.Height }}" alt="{{ .alt }}"
+  {{- with .class }} class="{{ . }}"{{ end }}
+  {{- if .eager }} loading="eager" fetchpriority="high"{{ else }} loading="lazy"{{ end }} decoding="async"{{ with .attrs }} {{ . | safeHTMLAttr }}{{ end }}>
+{{- else -}}
+<img src="{{ $r.RelPermalink }}" alt="{{ .alt }}"{{ with $r.Width }} width="{{ . }}" height="{{ $r.Height }}"{{ end }}{{ with .class }} class="{{ . }}"{{ end }}{{ if not .eager }} loading="lazy"{{ end }} decoding="async">
+{{- end -}}

@@ -1,0 +1,21 @@
+{{- /* Paginate before <head> so canonical/title can see the pager and the
+       list templates reuse the same one (.Paginate is cached per page). */ -}}
+{{- $_ := partial "pager.html" . -}}
+{{- $kind := partial "page-kind.html" . -}}
+<!doctype html>
+<html lang="{{ site.Params.htmlLang | default site.Language.Lang }}" data-theme-default="{{ site.Params.colorScheme.default | default "auto" }}">
+<head>
+{{ partial "head.html" . }}
+</head>
+<body class="is-{{ $kind }}">
+<a class="skip" href="#{{ if eq $kind "post" }}article{{ else }}main{{ end }}">{{ if eq $kind "post" }}{{ i18n "skipToArticle" }}{{ else }}{{ i18n "skipToContent" }}{{ end }}</a>
+{{ partial "nav.html" (dict "page" . "kind" $kind) }}
+<main id="main" tabindex="-1">
+{{ block "main" . }}{{ end }}
+<span id="main-end"></span>
+</main>
+{{ partial "footer.html" . }}
+{{ partial "search-palette.html" . }}
+{{ partial "scripts.html" (dict "page" . "kind" $kind) }}
+</body>
+</html>

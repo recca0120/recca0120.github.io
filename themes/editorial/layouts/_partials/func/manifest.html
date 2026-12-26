@@ -1,0 +1,23 @@
+{{- /* Web app manifest built from the avatar (icons resized at build time). */ -}}
+{{- $icons := slice -}}
+{{- $src := resources.Get site.Params.author.avatar -}}
+{{- if $src -}}
+  {{- range slice 192 512 -}}
+    {{- $i := $src.Fill (printf "%dx%d png" . .) -}}
+    {{- $icons = $icons | append (dict "src" $i.RelPermalink "sizes" (printf "%dx%d" . .) "type" "image/png" "purpose" "any") -}}
+  {{- end -}}
+{{- end -}}
+{{- $m := dict
+  "name" site.Title
+  "short_name" "recca0120"
+  "description" site.Params.description
+  "start_url" site.Home.RelPermalink
+  "scope" "/"
+  "display" "standalone"
+  "lang" (site.Params.htmlLang | default site.Language.Lang)
+  "background_color" (site.Params.colorScheme.lightColor | default "#F3F4F1")
+  "theme_color" (site.Params.colorScheme.lightColor | default "#F3F4F1")
+  "icons" $icons
+-}}
+{{- $r := resources.FromString "site.webmanifest" ($m | jsonify (dict "indent" "  ")) -}}
+{{- return $r -}}

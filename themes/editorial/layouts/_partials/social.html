@@ -1,0 +1,8 @@
+<ul class="{{ .class }}">
+  {{- range site.Menus.social }}
+  {{- $url := .URL -}}
+  {{- $icon := .Identifier -}}
+  {{- if .Params.rss }}{{ with site.Home.OutputFormats.Get "rss" }}{{ $url = .RelPermalink }}{{ end }}{{ $icon = "rss" }}{{ end }}
+  <li><a href="{{ $url }}"{{ if strings.HasPrefix $url "http" }} rel="me noopener"{{ end }}>{{ partial "icon.html" $icon }}<span>{{ .Name }}</span></a></li>
+  {{- end }}
+</ul>

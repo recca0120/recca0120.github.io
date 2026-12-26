@@ -1,0 +1,29 @@
+/* =========================================================
+   PRINT — article text on white, no chrome
+   ========================================================= */
+@media print {
+  :root, html[data-theme="dark"] {
+    --paper: #fff; --paper-2: #f3f3f3; --paper-3: #e6e6e6; --ink: #000; --ink-2: #222; --muted: #555; --rule: #ccc;
+    --code-bg: #f6f6f6; --accent-ink: #00663f; --fs: 11pt; color-scheme: light;
+  }
+  @page { margin: 18mm 16mm; }
+  body { background: #fff; color: #000; font-size: 11pt; }
+  .nav, .skip, .site-foot, .toc, .share, .post-nav, .post-end, .comments, .palette, .code-copy, .h-anchor,
+  .series-box, .scroll-cue, .pager, .nav-menu, .hero-foot .term, .series-progress { display: none !important; }
+  .motion * { opacity: 1 !important; visibility: visible !important; clip-path: none !important; transform: none !important; }
+  .wrap, .is-post .wrap { width: 100% !important; }
+  .post-layout, .post-layout.has-toc { display: block; }
+  .post-cover { height: auto; max-height: 8cm; break-inside: avoid; }
+  .post-title { font-size: 22pt; }
+  .prose { font-size: 11pt; line-height: 1.7; }
+  .prose p { text-align: left; }
+  .prose a { text-decoration: underline; }
+  .prose a[href^="http"]::after { content: " <" attr(href) ">"; font-size: .8em; color: #555; word-break: break-all; }
+  .prose h2, .prose h3 { break-after: avoid; }
+  .prose .code, .table-wrap, .fig, .mermaid-wrap, blockquote { break-inside: avoid; }
+  .code .highlight, .table-wrap { overflow: visible; }
+  .code pre { white-space: pre-wrap; word-break: break-all; }
+  .code .lntd:first-child { display: none; }
+  html[data-theme="dark"] .chroma, html[data-theme="dark"] .chroma * { color: #000 !important; background: none !important; }
+  .post-license { display: block; }
+}

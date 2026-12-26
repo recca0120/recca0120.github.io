@@ -1,0 +1,10 @@
+{{- /* Coarse page type used for body class, skip link and script switches. */ -}}
+{{- $k := "page" -}}
+{{- if .IsHome -}}
+  {{- $k = cond (gt .Paginator.PageNumber 1) "list" "home" -}}
+{{- else if and .IsPage (in site.Params.mainSections .Section) -}}
+  {{- $k = "post" -}}
+{{- else if not .IsPage -}}
+  {{- $k = "list" -}}
+{{- end -}}
+{{- return $k -}}

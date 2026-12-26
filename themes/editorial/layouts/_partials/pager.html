@@ -1,0 +1,9 @@
+{{- /* Paginated kinds keep the exact URLs of the previous theme:
+       /page/N/ (home), /post/page/N/, /tags/page/N/, /tags/<t>/page/N/ ... */ -}}
+{{- $p := false -}}
+{{- if .IsHome -}}
+  {{- $p = .Paginate (where site.RegularPages "Section" "in" site.Params.mainSections) -}}
+{{- else if in (slice "section" "taxonomy" "term") .Kind -}}
+  {{- $p = .Paginate .Pages -}}
+{{- end -}}
+{{- return $p -}}

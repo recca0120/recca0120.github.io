@@ -1,0 +1,22 @@
+{{- $posts := where site.RegularPages "Section" "in" site.Params.mainSections -}}
+{{- $first := now.Year -}}
+{{- with $posts.ByDate }}{{ $first = (index . 0).Date.Year }}{{ end -}}
+{{- $since := site.Params.footer.since | default $first -}}
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-big" aria-hidden="true">{{ site.Params.author.name }}</p>
+    <div class="foot-row">
+      <p>{{ i18n "footerAbout" $first }}</p>
+      <div class="foot-links">
+        {{ partial "social.html" (dict "class" "foot-social") }}
+        <ul class="foot-nav">
+          {{- with site.GetPage "/page/archives" }}<li><a href="{{ .RelPermalink }}">{{ i18n "allPosts" }}</a></li>{{ end }}
+          <li><a href="#top" data-top>{{ i18n "backToTop" }}</a></li>
+        </ul>
+      </div>
+      <p class="foot-meta">© {{ $since }}–{{ now.Year }} {{ site.Params.author.name }}
+        {{- with site.Params.article.license }}{{ if .enabled }}<br><a href="{{ .url }}" rel="license noopener">{{ .name }}</a>{{ end }}{{ end }}
+        <br>{{ i18n "poweredBy" }}</p>
+    </div>
+  </div>
+</footer>

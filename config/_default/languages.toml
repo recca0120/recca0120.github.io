@@ -3,13 +3,20 @@
   title = "recca0120 技術筆記"
   weight = 1
 
-  [zh-hant-tw.params.sidebar]
-    subtitle = "Software Developer / 技術筆記"
+  [zh-hant-tw.params]
+    description = "recca0120 的技術筆記：Laravel、PHP、測試、DevOps 與 Claude Code 等 AI 工具的實測紀錄。"
+    # BCP 47 tag used for <html lang> and hreflang-friendly metadata
+    htmlLang = "zh-Hant-TW"
+    ogLocale = "zh_TW"
+    giscusLang = "zh-TW"
 
 [en]
   label = "English"
   title = "recca0120 Tech Notes"
   weight = 2
 
-  [en.params.sidebar]
-    subtitle = "Software Developer / Tech Notes"
+  [en.params]
+    description = "Tech notes by recca0120 on Laravel, PHP, testing, DevOps, and measured write-ups of AI tools like Claude Code."
+    htmlLang = "en"
+    ogLocale = "en_US"
+    giscusLang = "en"

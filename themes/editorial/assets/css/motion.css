@@ -1,0 +1,55 @@
+/* =========================================================
+   MOTION — JS-only pre-states, view transitions, reduced motion
+   Motion is on by default. `.motion` is added by the inline head script and
+   removed after 3.5s if the bundle fails, so content is always visible.
+   `.no-motion` replaces it when the reader opts out (toggle / ?motion=off).
+   ========================================================= */
+.motion .hero .hl-inner:not([data-split-done]),
+.motion .hero .ch,
+.motion .hero [data-in] { opacity: 0; }
+.motion .term [data-type] { visibility: hidden; }
+.motion .term [data-out] { opacity: 0; }
+
+.motion .post-head [data-in], .motion .toc, .motion .series-box { opacity: 0; }
+.motion:not(.via-vt) .post-title { opacity: 0; }
+.motion:not(.via-vt) .post-cover { clip-path: inset(0 0 100% 0 round 14px); }
+.motion .page-head .page-title:not([data-split-done]) { opacity: 0; }
+
+/* ---------- cross-document view transitions: page turn on an ink stage ---------- */
+::view-transition { background: var(--night); }
+::view-transition-old(root) { animation: vt-old-fwd .7s var(--ease-io) both; }
+::view-transition-new(root) { animation: vt-new-fwd .8s var(--ease-io) both; }
+@keyframes vt-old-fwd { to { transform: translateY(-6vh) scale(.94); opacity: .25; border-radius: 24px; } }
+@keyframes vt-new-fwd {
+  from { clip-path: inset(100% 0 0 0 round 28px 28px 0 0); transform: translateY(8vh); }
+  to { clip-path: inset(0 0 0 0 round 0); transform: none; }
+}
+html:active-view-transition-type(back)::view-transition-old(root) { animation: vt-old-back .75s var(--ease-io) both; z-index: 2; }
+html:active-view-transition-type(back)::view-transition-new(root) { animation: vt-new-back .8s var(--ease-io) both; z-index: 1; }
+@keyframes vt-old-back { to { clip-path: inset(100% 0 0 0 round 28px 28px 0 0); transform: translateY(10vh); } }
+@keyframes vt-new-back { from { transform: translateY(-5vh) scale(.94); opacity: .3; } }
+
+::view-transition-group(site-nav) { z-index: 5; animation-duration: .6s; }
+::view-transition-group(post-cover),
+::view-transition-group(post-title) { z-index: 4; animation-duration: .8s; animation-timing-function: var(--ease-io); }
+::view-transition-old(post-cover), ::view-transition-new(post-cover) { height: 100%; width: 100%; object-fit: cover; }
+::view-transition-image-pair(post-cover) { overflow: hidden; border-radius: 12px; }
+::view-transition-old(post-title), ::view-transition-new(post-title) { height: 100%; width: auto; object-fit: contain; object-position: left top; }
+
+/* theme toggle: circular wipe from the button */
+html.theme-vt::view-transition { background: none; }
+html.theme-vt::view-transition-old(root) { animation: none; }
+html.theme-vt::view-transition-new(root) { animation: theme-wipe .75s var(--ease-io) both; }
+html.theme-vt::view-transition-group(site-nav) { animation-duration: .3s; }
+@keyframes theme-wipe { from { clip-path: circle(0 at var(--tx) var(--ty)); } to { clip-path: circle(150vmax at var(--tx) var(--ty)); } }
+
+/* reader opted out (nav toggle or ?motion=off): quick fades, no movement */
+html.no-motion::view-transition-group(*),
+html.no-motion::view-transition-old(*),
+html.no-motion::view-transition-new(*) { animation-duration: .2s !important; animation-name: none; }
+html.no-motion::view-transition-old(root) { animation: vt-fade-out .2s both !important; }
+html.no-motion::view-transition-new(root) { animation: vt-fade-in .2s both !important; }
+html.no-motion .cursor, html.no-motion .scroll-cue span, html.no-motion .palette[open] { animation: none; }
+html.no-motion *, html.no-motion *::before, html.no-motion *::after { transition-duration: .01ms !important; scroll-behavior: auto !important; }
+@keyframes vt-fade-out { to { opacity: 0; } }
+@keyframes vt-fade-in { from { opacity: 0; } }

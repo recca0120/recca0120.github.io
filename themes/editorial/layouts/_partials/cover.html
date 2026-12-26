@@ -1,0 +1,8 @@
+{{- /* Cover image resource of a page bundle, or nil.
+       front matter `image:` wins, then featured.* / cover.*. */ -}}
+{{- $img := "" -}}
+{{- with .Params.image -}}
+  {{- if not (strings.HasPrefix . "http") -}}{{- $img = $.Resources.Get . -}}{{- end -}}
+{{- end -}}
+{{- if not $img -}}{{- $img = .Resources.GetMatch "{featured,cover}.{jpg,jpeg,png,webp}" -}}{{- end -}}
+{{- return $img -}}

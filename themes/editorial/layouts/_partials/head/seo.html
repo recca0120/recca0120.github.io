@@ -1,0 +1,46 @@
+{{- $sep := i18n "titleSeparator" -}}
+{{- $pageNo := 1 -}}
+{{- if in (slice "home" "section" "taxonomy" "term") .Kind }}{{ $pageNo = .Paginator.PageNumber }}{{ end -}}
+{{- $title := "" -}}
+{{- if .IsHome -}}
+  {{- $title = i18n "homeTitle" -}}
+  {{- if gt $pageNo 1 }}{{ $title = printf "%s%s%s" (i18n "pageN" $pageNo) $sep site.Title }}{{ end -}}
+{{- else if eq .Kind "404" -}}
+  {{- $title = printf "%s%s%s" (i18n "notFoundTitle") $sep site.Title -}}
+{{- else -}}
+  {{- $title = .Title -}}
+  {{- if gt $pageNo 1 }}{{ $title = printf "%s%s%s" $title $sep (i18n "pageN" $pageNo) }}{{ end -}}
+  {{- $title = printf "%s%s%s" $title $sep site.Title -}}
+{{- end -}}
+<title>{{ $title }}</title>
+<meta name="description" content="{{ partial "func/description.html" . }}">
+{{- /* canonical: paginated lists point at their own pager page, except the
+       taxonomy indexes, whose pager pages all render the same full term list */ -}}
+{{- $canonical := .Permalink -}}
+{{- if and (gt $pageNo 1) (ne .Kind "taxonomy") }}{{ $canonical = .Paginator.URL | absURL }}{{ end -}}
+{{- if ne .Kind "404" }}
+<link rel="canonical" href="{{ $canonical }}">
+{{- else }}
+<meta name="robots" content="noindex">
+{{- end }}
+{{- /* hreflang: every translation incl. self, plus x-default -> default language */ -}}
+{{- if and .IsTranslated (ne .Kind "404") (le $pageNo 1) }}
+{{- range .AllTranslations }}
+<link rel="alternate" hreflang="{{ .Lang }}" href="{{ .Permalink }}">
+{{- end }}
+{{- range .AllTranslations }}{{ if eq .Lang hugo.Sites.Default.Language.Lang }}
+<link rel="alternate" hreflang="x-default" href="{{ .Permalink }}">
+{{- end }}{{ end }}
+{{- end }}
+{{- with .OutputFormats.Get "rss" }}
+<link rel="alternate" type="application/rss+xml" href="{{ .Permalink }}" title="{{ site.Title }}">
+{{- else }}{{ with site.Home.OutputFormats.Get "rss" }}
+<link rel="alternate" type="application/rss+xml" href="{{ .Permalink }}" title="{{ site.Title }}">
+{{- end }}{{ end }}
+<meta name="theme-color" content="{{ site.Params.colorScheme.lightColor | default "#F3F4F1" }}" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="{{ site.Params.colorScheme.darkColor | default "#0B0D0C" }}" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="{{ "favicon.ico" | absURL }}" sizes="any">
+<link rel="apple-touch-icon" href="{{ "apple-touch-icon.png" | absURL }}">
+{{- with partialCached "func/manifest.html" site.Home "manifest" }}
+<link rel="manifest" href="{{ .RelPermalink }}">
+{{- end }}
