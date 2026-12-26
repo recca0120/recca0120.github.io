@@ -1,0 +1,65 @@
+{{- /* Full-content RSS 2.0 for home, sections, taxonomies and terms (per language).
+       Item bodies are XML-escaped (not CDATA) so any content stays well-formed;
+       root-relative links and images are made absolute for feed readers. */ -}}
+{{- $pages := slice -}}
+{{- if .IsHome -}}
+  {{- $pages = where site.RegularPages "Section" "in" site.Params.mainSections -}}
+{{- else if eq .Kind "taxonomy" -}}
+  {{- $pages = .Pages -}}
+{{- else -}}
+  {{- $pages = .RegularPages -}}
+{{- end -}}
+{{- $pages = $pages.ByDate.Reverse -}}
+{{- $limit := site.Config.Services.RSS.Limit -}}
+{{- if ge $limit 1 }}{{ $pages = first $limit $pages }}{{ end -}}
+{{- $base := strings.TrimSuffix "/" ("/" | absURL) -}}
+{{- $author := site.Params.author.name -}}
+{{- printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }} on {{ site.Title }}{{ end }}</title>
+    <link>{{ .Permalink }}</link>
+    <description>{{ if .IsHome }}{{ site.Params.description }}{{ else }}Recent content in {{ .Title }} on {{ site.Title }}{{ end }}</description>
+    <generator>Hugo</generator>
+    <language>{{ site.Params.htmlLang | default site.Language.Lang }}</language>
+    {{- with site.Copyright }}
+    <copyright>{{ . }}</copyright>
+    {{- end }}
+    {{- with $pages }}
+    <lastBuildDate>{{ (index . 0).Lastmod.Format "Mon, 02 Jan 2006 15:04:05 -0700" }}</lastBuildDate>
+    {{- end }}
+    {{- with .OutputFormats.Get "rss" }}
+    {{ printf "<atom:link href=%q rel=\"self\" type=%q />" .Permalink .MediaType | safeHTML }}
+    {{- end }}
+    {{- range $pages }}
+    {{- $img := partial "cover.html" . -}}
+    {{- $imgURL := "" }}{{ with $img }}{{ $imgURL = .Permalink | absURL }}{{ end }}
+    <item>
+      <title>{{ .Title }}</title>
+      <link>{{ .Permalink }}</link>
+      <pubDate>{{ .PublishDate.Format "Mon, 02 Jan 2006 15:04:05 -0700" }}</pubDate>
+      <guid isPermaLink="true">{{ .Permalink }}</guid>
+      <dc:creator>{{ $author }}</dc:creator>
+      <description>{{ partial "func/description.html" . }}</description>
+      {{- if site.Params.rssFullContent }}
+      {{- $body := .Content -}}
+      {{- $body = $body | replaceRE ` srcset="[^"]*"` "" | replaceRE ` sizes="[^"]*"` "" -}}
+      {{- $body = $body | replaceRE `(src|href)="/` (printf `$1="%s/` $base) -}}
+      {{- $body = $body | replaceRE `(?s)<button[^>]*>.*?</button>` "" -}}
+      {{- with $imgURL }}{{ $body = printf "<p><img src=\"%s\" alt=\"\"></p>%s" . $body }}{{ end }}
+      <content:encoded>{{ $body | transform.XMLEscape | safeHTML }}</content:encoded>
+      {{- end }}
+      {{- with $img }}
+      <enclosure url="{{ $imgURL }}" type="{{ .MediaType.Type }}" length="0" />
+      <media:content url="{{ $imgURL }}" medium="image" type="{{ .MediaType.Type }}" width="{{ .Width }}" height="{{ .Height }}" />
+      {{- end }}
+      {{- range .Params.categories }}
+      <category>{{ . }}</category>
+      {{- end }}
+      {{- range .Params.tags }}
+      <category>{{ . }}</category>
+      {{- end }}
+    </item>
+    {{- end }}
+  </channel>
+</rss>

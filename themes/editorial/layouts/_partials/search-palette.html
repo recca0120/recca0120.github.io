@@ -1,0 +1,21 @@
+{{- $search := site.GetPage "/page/search" -}}
+{{- with site.Home.OutputFormats.Get "json" }}
+<dialog class="palette" id="search-palette" aria-labelledby="palette-label"
+  data-index="{{ .RelPermalink }}"
+  data-t-hint="{{ i18n "searchHint" }}" data-t-loading="{{ i18n "searchLoading" }}"
+  data-t-none="{{ i18n "searchNoResults" }}" data-t-count="{{ i18n "searchResults" }}" data-t-error="{{ i18n "searchError" }}">
+  <div class="palette-box" data-lenis-prevent>
+    <form class="palette-form" role="search" action="{{ with $search }}{{ .RelPermalink }}{{ end }}">
+      <label id="palette-label" class="sr-only" for="palette-input">{{ i18n "searchLabel" }}</label>
+      {{ partial "icon.html" "search" }}
+      <input id="palette-input" class="search-input" type="search" name="q" autocomplete="off" spellcheck="false"
+        role="combobox" aria-expanded="false" aria-controls="palette-results" aria-autocomplete="list" aria-describedby="palette-status"
+        placeholder="{{ i18n "searchPlaceholder" }}">
+      <button type="button" class="palette-close" data-search-close aria-label="{{ i18n "searchClose" }}"><kbd>esc</kbd></button>
+    </form>
+    <p class="search-status" id="palette-status" role="status" aria-live="polite">{{ i18n "searchHint" }}</p>
+    <ol class="search-results" id="palette-results" role="listbox" aria-label="{{ i18n "searchLabel" }}"></ol>
+    <p class="palette-foot" aria-hidden="true">{{ i18n "searchNav" }}</p>
+  </div>
+</dialog>
+{{- end }}

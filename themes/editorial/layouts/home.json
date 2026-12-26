@@ -1,0 +1,2 @@
+{{- /* Search index for this language: /index.json, /en/index.json */ -}}
+{{- partialCached "search-index.html" . site.Language.Lang -}}

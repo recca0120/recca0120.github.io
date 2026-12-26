@@ -1,0 +1,15 @@
+{{- define "main" -}}
+<div class="list-page wrap search-page">
+  <header class="page-head">
+    <h1 class="page-title">{{ .Title }}</h1>
+  </header>
+  <form class="search-form" role="search" action="{{ .RelPermalink }}" data-search-page>
+    <label class="sr-only" for="search-page-input">{{ i18n "searchLabel" }}</label>
+    {{ partial "icon.html" "search" }}
+    <input id="search-page-input" class="search-input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="{{ i18n "searchPlaceholder" }}" aria-controls="search-page-results" aria-describedby="search-page-status">
+  </form>
+  <p class="search-status" id="search-page-status" role="status" aria-live="polite">{{ i18n "searchHint" }}</p>
+  <ol class="search-results search-results--page" id="search-page-results"></ol>
+  <noscript><p class="search-status">{{ i18n "searchNoscript" }}</p></noscript>
+</div>
+{{- end -}}

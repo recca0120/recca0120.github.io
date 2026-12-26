@@ -1,0 +1,2 @@
+{{- /* /search/index.json kept for URL parity with the previous theme; same data as /index.json. */ -}}
+{{- partialCached "search-index.html" . site.Language.Lang -}}
