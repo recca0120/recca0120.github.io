@@ -175,6 +175,17 @@ html.menu-open { overflow: hidden; }
 .card-desc { margin: 0; color: var(--ink-2); font-size: .94rem; line-height: 1.75; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .card--lead .card-title { font-size: clamp(1.6rem, 3.2vw, 2.6rem); line-height: 1.3; letter-spacing: -.01em; }
 .card--lead .card-desc { font-size: 1.05rem; -webkit-line-clamp: 3; }
+/* phones: compact list — square thumbnail left, meta + title right, no excerpt */
+@media (max-width: 639.98px) {
+  .post-grid, .post-grid.post-grid--list, .post-end .post-grid { row-gap: 1.25rem; }
+  .card a { grid-template-columns: 6.5rem minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: .9rem; row-gap: .35rem; align-items: start; }
+  .card-cover { grid-row: 1 / span 2; aspect-ratio: 1; border-radius: 8px; }
+  .card-meta { gap: .5rem; font-size: .75rem; }
+  .card-meta time { font-size: .72rem; }
+  .card-title, .card--lead .card-title, .post-end .card-title { font-size: 1.02rem; line-height: 1.45; letter-spacing: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .card-desc { display: none; }
+  .card + .card { padding-top: 1.25rem; border-top: 1px solid var(--rule); }
+}
 @media (min-width: 640px) {
   .post-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .card { grid-column: span 3; }
