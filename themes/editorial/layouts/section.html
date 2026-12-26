@@ -1,0 +1,3 @@
+{{- define "main" -}}
+{{ partial "list-body.html" (dict "page" . "title" .Title "dek" (i18n "listDekSection" (len .Pages))) }}
+{{- end -}}

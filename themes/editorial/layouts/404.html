@@ -1,0 +1,20 @@
+{{- define "main" -}}
+{{- $posts := first 3 (where site.RegularPages "Section" "in" site.Params.mainSections).ByDate.Reverse -}}
+<div class="list-page wrap nf-page">
+  <header class="page-head nf-head">
+    <p class="nf-code" aria-hidden="true">404</p>
+    <h1 class="page-title">{{ i18n "notFoundTitle" }}</h1>
+    <p class="page-dek">{{ i18n "notFoundDek" }}</p>
+    <p class="nf-actions">
+      {{- with site.GetPage "/page/search" }}<a class="more-link" href="{{ .RelPermalink }}" data-search-open>{{ partial "icon.html" "search" }} {{ i18n "notFoundSearch" }}</a>{{ end }}
+      <a class="more-link more-link--ghost" href="{{ site.Home.RelPermalink }}">{{ i18n "backHome" }}</a>
+    </p>
+  </header>
+  <section aria-labelledby="nf-latest">
+    <h2 class="sub-title" id="nf-latest">{{ i18n "latestTitle" }}</h2>
+    <div class="post-grid post-grid--three">
+      {{- range $posts }}{{ partial "card.html" (dict "page" . "desc" false) }}{{ end }}
+    </div>
+  </section>
+</div>
+{{- end -}}

@@ -1,0 +1,25 @@
+{{- /* Numbered pagination with ellipses. Context: a Paginator. */ -}}
+{{- $pg := . -}}
+{{- if gt $pg.TotalPages 1 }}
+{{- $cur := $pg.PageNumber -}}
+<nav class="pager" aria-label="{{ i18n "pagination" }}">
+  {{- if $pg.HasPrev }}
+  <a class="pager-step" href="{{ $pg.Prev.URL }}" rel="prev">{{ partial "icon.html" "arrow-left" }}<span>{{ i18n "prevPage" }}</span></a>
+  {{- else }}<span class="pager-step is-disabled" aria-hidden="true">{{ partial "icon.html" "arrow-left" }}<span>{{ i18n "prevPage" }}</span></span>{{ end }}
+  <ol class="pager-nums">
+    {{- $gap := false -}}
+    {{- range $pg.Pagers }}
+      {{- $n := .PageNumber -}}
+      {{- if or (eq $n 1) (eq $n $pg.TotalPages) (and (ge $n (sub $cur 1)) (le $n (add $cur 1))) }}
+        {{- $gap = false }}
+    <li><a href="{{ .URL }}"{{ if eq $n $cur }} aria-current="page"{{ end }} aria-label="{{ i18n "pageN" $n }}">{{ $n }}</a></li>
+      {{- else if not $gap }}{{ $gap = true }}
+    <li class="pager-gap" aria-hidden="true">…</li>
+      {{- end }}
+    {{- end }}
+  </ol>
+  {{- if $pg.HasNext }}
+  <a class="pager-step" href="{{ $pg.Next.URL }}" rel="next"><span>{{ i18n "nextPage" }}</span>{{ partial "icon.html" "arrow" }}</a>
+  {{- else }}<span class="pager-step is-disabled" aria-hidden="true"><span>{{ i18n "nextPage" }}</span>{{ partial "icon.html" "arrow" }}</span>{{ end }}
+</nav>
+{{- end }}

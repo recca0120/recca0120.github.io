@@ -1,0 +1,38 @@
+{{- define "main" -}}
+{{- $d := hugo.Data.projects -}}
+<div class="list-page wrap showcase-page">
+  <header class="page-head">
+    <h1 class="page-title">{{ .Title }}</h1>
+    {{- with .Content }}<div class="page-dek prose-lite">{{ . }}</div>{{ end }}
+  </header>
+  {{- with $d.sites }}
+  <section class="sec-block" aria-labelledby="sites-title">
+    <header class="sec-head sec-head--sm">
+      <h2 class="sec-title" id="sites-title">{{ i18n "showcaseSites" }}</h2>
+      <p class="sec-dek">{{ i18n "showcaseSitesDek" }}</p>
+    </header>
+    <div class="site-grid">
+      {{- range . }}
+      <article class="site-card">
+        <a href="{{ .url }}" rel="noopener">
+          <figure class="site-shot">{{ with $.Resources.Get .image }}{{ partial "img.html" (dict "res" . "widths" (slice 480 800 1200) "sizes" "(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw" "alt" "") }}{{ end }}</figure>
+          <h3>{{ .name }}</h3>
+          <p>{{ index .description site.Language.Lang | default (index .description "en") }}</p>
+          <span class="site-url">{{ .url | replaceRE `^https?://(www\.)?` "" | strings.TrimSuffix "/" }} →</span>
+        </a>
+      </article>
+      {{- end }}
+    </div>
+  </section>
+  {{- end }}
+  {{- with $d.oss }}
+  <section class="sec-block" aria-labelledby="oss-title">
+    <header class="sec-head sec-head--sm">
+      <h2 class="sec-title" id="oss-title">{{ i18n "showcaseOss" }}</h2>
+      <p class="sec-dek">{{ i18n "showcaseOssDek" $d.starsAsOf }}</p>
+    </header>
+    {{ partial "project-rows.html" . }}
+  </section>
+  {{- end }}
+</div>
+{{- end -}}

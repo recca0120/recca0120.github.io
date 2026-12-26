@@ -1,0 +1,5 @@
+{{- define "main" -}}
+{{- $kicker := "" -}}
+{{- with .Parent }}{{ $kicker = .Title }}{{ end -}}
+{{ partial "list-body.html" (dict "page" . "title" .Title "kicker" $kicker "dek" (i18n "listDekTerm" (len .Pages))) }}
+{{- end -}}

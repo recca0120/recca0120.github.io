@@ -1,0 +1,24 @@
+{{- define "main" -}}
+{{- $posts := where site.RegularPages "Section" "in" site.Params.mainSections -}}
+{{- $groups := $posts.GroupByDate "2006" -}}
+{{- $years := slice }}{{ range $groups }}{{ $years = $years | append .Key }}{{ end -}}
+<div class="list-page wrap archive-page">
+  <header class="page-head">
+    <h1 class="page-title">{{ .Title }}</h1>
+    <p class="page-dek">{{ i18n "archivesDek" (dict "Count" (len $posts) "From" (index (last 1 $years) 0) "To" (index $years 0)) }}</p>
+    <nav class="year-jump" aria-label="{{ .Title }}">
+      <ul>{{ range $groups }}<li><a href="#{{ .Key }}">{{ .Key }}</a></li>{{ end }}</ul>
+    </nav>
+  </header>
+  {{- range $groups }}
+  <section class="arch-year" aria-labelledby="{{ .Key }}">
+    <h2 class="arch-head" id="{{ .Key }}">{{ .Key }}<small>{{ i18n "yearCount" (len .Pages) }}</small></h2>
+    <ol class="arch-list">
+      {{- range .Pages }}
+      <li><a href="{{ .RelPermalink }}"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "01.02" }}</time><span class="t">{{ .Title }}</span>{{ with .Params.categories }}<span class="c">{{ index . 0 }}</span>{{ end }}</a></li>
+      {{- end }}
+    </ol>
+  </section>
+  {{- end }}
+</div>
+{{- end -}}

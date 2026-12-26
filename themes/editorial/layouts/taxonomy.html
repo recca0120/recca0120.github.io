@@ -1,0 +1,26 @@
+{{- define "main" -}}
+{{- /* Every /tags/page/N/ renders the full index (canonical -> page 1); the
+       pager pages only exist so URLs from the previous theme keep working. */ -}}
+{{- $terms := .Data.Terms.ByCount -}}
+{{- $max := (index $terms 0).Count -}}
+{{- $isCat := eq .Data.Plural "categories" -}}
+<div class="list-page wrap">
+  <header class="page-head">
+    <h1 class="page-title">{{ .Title }}</h1>
+    <p class="page-dek">{{ i18n "termsDek" (dict "Count" (len $terms) "Kind" .Title) }}</p>
+  </header>
+  {{- if $isCat }}
+  <ol class="term-rows">
+    {{- range $terms }}
+    <li><a href="{{ .Page.RelPermalink }}"><span class="name">{{ .Page.Title }}</span><span class="bar" aria-hidden="true"><i style="--v:{{ printf "%.3f" (div (float .Count) $max) }}"></i></span><span class="n">{{ i18n "postsCount" .Count }}</span></a></li>
+    {{- end }}
+  </ol>
+  {{- else }}
+  <ul class="term-cloud">
+    {{- range $terms }}
+    <li><a href="{{ .Page.RelPermalink }}" style="--w:{{ printf "%.2f" (math.Pow (div (float .Count) $max) 0.7) }}">{{ .Page.Title }}<sup>{{ .Count }}</sup></a></li>
+    {{- end }}
+  </ul>
+  {{- end }}
+</div>
+{{- end -}}

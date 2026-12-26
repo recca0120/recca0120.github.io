@@ -1,0 +1,16 @@
+{{- /* Shared body for paginated post lists (home /page/N/, sections, terms).
+       dict: page, title, dek, kicker */ -}}
+{{- $p := .page -}}
+<div class="list-page wrap">
+  <header class="page-head">
+    {{- with .kicker }}<p class="page-kicker">{{ . }}</p>{{ end }}
+    <h1 class="page-title">{{ .title }}</h1>
+    {{- with .dek }}<p class="page-dek">{{ . }}</p>{{ end }}
+  </header>
+  <div class="post-grid post-grid--list">
+    {{- range $p.Paginator.Pages }}
+    {{ partial "card.html" (dict "page" . "h" 2) }}
+    {{- end }}
+  </div>
+  {{ partial "pagination.html" $p.Paginator }}
+</div>
