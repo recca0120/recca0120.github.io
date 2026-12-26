@@ -61,8 +61,6 @@ I'll admit first that several parts of my usage prove his point.
 
 **What actually stopped errors was my own understanding.** Once an agent proposed a migration that rebuilt a table. I knew immediately it was wrong: this was going to run against a production database, and rebuilding the table would wipe the data. That judgment didn't come from the AI. It came from already knowing the system. If I'd only half understood it, the mistake would have gone straight through. That's exactly his point that doing something you don't understand is useless.
 
-**I also outsource judgment.** Looking back at my own messages, there are a lot of "go with your suggestion," "dispatch," "fix it," and "progress?". Some I said after reading the plan and confirming it was fine, but not every time. In those moments I really was handing over the thinking.
-
 **Some output really goes unused.** For the blog redesign I had AI build six complete design mockups and used one. The other five live in branches I'll probably never open again.
 
 **"If a program can do it, don't burn tokens" — I actually agree.** I spent this many tokens on a refactoring tool because having AI rename and extract methods by reading files and guessing is slow and inaccurate. An AST tool should do it right in one pass. In other words, I'm spending tokens to turn token work into a program, which points the same way he does.
@@ -74,6 +72,8 @@ Still, I don't think my usage and his examples are the same thing. The differenc
 His three examples were analyzing twenty years of email, analyzing the speaking style in more than a thousand chat rooms, and generating documentation for over 300 projects. In all three, the only consumer of the output is a human. A report has to be read, a document looked at, an insight thought through. Unread, it has no value, so its ceiling is human cognitive load.
 
 Most of my output is code, and its first consumer isn't me. It's the compiler, the tests and CI. Whether a refactor broke behavior is decided by red and green tests, not by me reading every diff line. Whether CI got faster shows up in pipeline seconds. What I need to understand is the spec and the acceptance criteria, not every line of implementation. In the LSP refactor, what I watched was whether any of the 303 expects had been changed, not the thousands of lines that moved.
+
+That's also why my messages are full of "go with your suggestion," "dispatch," and "fix it." It looks like handing judgment to the AI, but it isn't. Every refactor I run starts with regression tests, so what "didn't break anything" means is written down as tests before any code moves. The judgment was moved up front into the tests, and the execution phase doesn't need me to think it through again. Green means accept, red means fix. That's the right division of labor. If I re-reviewed every step, I'd be saying I don't trust my own acceptance criteria, and the tests would lose their point.
 
 That also explains why the token count is so large, and why most of it has nothing to do with outsourcing thought:
 
@@ -123,7 +123,7 @@ Even when the scenario holds, my usage has room to improve:
 
 - **Re-reading context costs too much.** Cache reads at 200 times output mean a lot of tokens go to agents re-understanding the code. Once the refactoring tool is done, renames and method extraction should move to AST tooling, which ought to cut this a lot.
 - **More parallelism isn't always better.** With 10 agents editing at once, conflicts and rework grow too. Some tasks only need 3 to 5.
-- **"Go with your suggestion" needs conditions.** I can accept a suggestion directly when it falls within what I understand and tests can verify it. Outside that, I should ask "why" first, the way I did when I asked "why split this?" and "do these three methods make sense?"
+- **Where tests can't reach, I still have to think.** "Go with your suggestion" only works because tests guard it, and tests only protect behavior. Two kinds of things slip past them. One is data: tests usually run against a clean database, so the table-rebuild migration above fails no test and only wipes data once it hits production. The other is design: as I wrote in the LSP post, tests can protect behavior but not "why it was split this way." For those two, I should ask "why" first, the way I did when I asked "why split this?" and "do these three methods make sense?"
 - **Exploratory output needs a cap.** Six design mockups let me decide quickly, and that was worth it. For ordinary feature work, two or three options are enough.
 
 ## Conclusion
