@@ -1,0 +1,1155 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一週改一百萬行：AI 重構的真正瓶頸｜簡報｜Recca Tsai</title>
+<meta name="description" content="2026-11-22 台中分享的簡報：從一個幾乎沒有測試的舊系統，到用 AI 一週改一百萬行，放手之前準備什麼、放手之後怎麼收回來。">
+<link rel="canonical" href="https://recca0120.github.io/2026/11/22/ai-refactoring-one-million-lines/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#1E4FB5;--ink:#1A1D22;--gray:#4B5361;--mute:#7B8290;--paper:#F6F4EF;--alt:#ECE8DF;--card:#FDFCF9;--line:#DAD5C9;--or:#B4511C;--warnbg:#F8E2D5;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,"Noto Sans TC",monospace}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#111318;color:#e9e7e2;font:15px/1.6 var(--sans)}
+.deck{position:relative;height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr)}
+.stage{position:relative;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;overflow:hidden;padding:clamp(6px,2vw,24px)}
+.slide{display:none;width:100%;min-width:0;max-width:calc((100vh - 64px) * 16 / 9)}
+.slide.on{display:block}
+.frame{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.35);background:var(--paper)}
+
+/* ===== 1280×720 畫布，依外框等比縮放 ===== */
+.cv{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;transform:scale(var(--k,1));background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.6;overflow:hidden;-webkit-font-smoothing:antialiased}
+.cv.alt{background:var(--alt)}
+.cv.blue{background:var(--blue);color:var(--paper)}
+.cv.dark{background:#1E232B;color:var(--paper)}
+.cv p{margin:0}
+.cv a{color:inherit}
+.m{font-family:var(--mono)}
+.blue{color:var(--blue)}.or{color:var(--or)}.ink{color:var(--ink)!important}
+.cv b{font-weight:700}
+.eb{position:absolute;left:85px;top:68px;font:700 16px/20px var(--mono);color:var(--blue);word-spacing:.35em;white-space:nowrap}
+.h{position:absolute;left:85px;right:60px;top:94px;margin:0;font-size:37px;line-height:1.3;font-weight:700;white-space:nowrap}
+.bd{position:absolute;left:85px;right:86px;top:178px;bottom:101px;display:flex;flex-direction:column;gap:20px}
+.end{margin-top:auto!important}
+.ft{position:absolute;left:85px;top:660px;font:400 15px/20px var(--mono);color:var(--mute);white-space:nowrap;display:flex;gap:17px}
+.ft b{font-weight:400;color:var(--cur,var(--blue))}
+.ft .sep{margin:0 -2px}
+.blue .ft b{color:inherit}
+
+/* 卡片 */
+.card{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:22px 24px;min-width:0}
+.card.tb,.card.to{border:0;border-top:6px solid var(--blue);padding-top:20px}
+.card.to{border-top-color:var(--or)}
+.card.warn{background:var(--warnbg);border:1.5px solid var(--or)}
+.card.c{text-align:center}
+.card h4{margin:0 0 4px;font-size:24px;line-height:1.4;font-weight:700;color:var(--ink)}
+.card p{font-size:20px;line-height:1.65;color:var(--gray)}
+.card small,.rl small{display:block;font-size:16px;line-height:1.5;color:var(--mute);margin-top:10px}
+.card.c small{margin-top:2px;font-size:17px}
+.card .n{display:block;font-size:42px;line-height:1.15;color:var(--blue);margin-bottom:6px}
+.card .k{font:700 15px/1.4 var(--mono);color:var(--blue);margin-bottom:6px}
+.card.ln p{line-height:2}
+.chip{display:inline-block;font:700 14px/1 var(--mono);background:var(--blue);color:#fff;border-radius:5px;padding:7px 10px 6px;vertical-align:2px}
+.chip.o{background:var(--or)}
+.chip.ol{background:transparent;color:var(--ink);border:1.5px solid var(--ink);padding:5.5px 9px 4.5px}
+
+.co{background:#DCE6F8;border-left:7px solid var(--blue);border-radius:0 10px 10px 0;padding:19px 26px;font-size:20px;line-height:1.6;color:#2A2E35}
+.co b{color:var(--ink)}
+.ld{font-size:21px;color:var(--gray)}
+.ld b:not(.blue):not(.or){color:var(--ink)}
+.rl{border-top:2px solid var(--line);padding-top:12px;min-width:0}
+.rl h3{margin:0 0 2px;font-size:24px;line-height:1.45;font-weight:700}
+.rl p{font-size:20px;line-height:1.6;color:var(--gray)}
+.rl small{margin:0 0 2px}
+.rl .big{display:block;font-size:38px;line-height:1.3;letter-spacing:-.03em;white-space:nowrap}
+
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:17px}
+.g6{display:grid;grid-template-columns:repeat(6,1fr);gap:11px;height:211px}
+
+.flow{display:flex;align-items:stretch;gap:0}
+.flow>.card{flex:1}
+.flow>s,.loop>s,.mul>s,.case>s{text-decoration:none;color:var(--mute);font-size:24px;display:flex;align-items:center;justify-content:center;width:46px;flex:none}
+
+/* 各頁元件 */
+.rm{padding:18px 16px}
+.rm.tb,.rm.to{padding-top:16px}
+.rm b.m{display:block;font-size:37px;line-height:1.2;color:var(--mute)}
+.rm b.m.blue{color:var(--blue)}.rm b.m.or{color:var(--or)}
+.rm h4{margin:4px 0 6px}
+.rm small{margin:0 0 10px;font-size:17px}
+.rm p{font-size:17px;line-height:1.55}
+
+.bars{display:flex;flex-direction:column;gap:19px;margin-top:22px}
+.bars div{display:flex;align-items:center;height:29px}
+.bars span{width:216px;font-size:20px;color:var(--ink)}
+.bars i{display:block;height:29px;border-radius:4px;background:var(--blue)}
+.bars em{font:700 20px var(--mono);font-style:normal;color:var(--blue);margin-left:16px}
+
+.ctx{display:flex;gap:4px;height:48px;border-radius:7px;overflow:hidden}
+.ctx i{display:block}
+
+.stats b.m{display:block;font-size:42px;line-height:1.35}
+.stats .rl{padding-top:10px}
+.stats6{row-gap:26px;column-gap:22px}
+.stats6 b.m{display:block;font-size:58px;line-height:1.2}
+.stats6 .rl{padding-top:6px}
+
+.code{margin:0;background:#1E232B;border-radius:12px;padding:17px 22px 18px;font:400 15.5px/26px var(--mono);color:#E6E4DF;overflow:hidden;min-width:0}
+.code i{display:block;font-style:normal;white-space:pre}
+.code i.lb{font:700 15px/28px var(--mono);color:#8FB0F0;white-space:pre-wrap}
+.code i.d,.code i.a{margin:0 -7px;padding:0 7px;background:#4A2222}
+.code i.a{background:#1F3E2C}
+.code i.d+i.d,.code i.a+i.a{margin-top:1px}
+.code i.c,.code .c{color:#8E949E}
+.code.dim{background:#373D48;color:#8E949E}
+.code.dim i.lb{color:#C9D0DC}
+
+.tbl{width:100%;border-collapse:collapse;margin-top:-4px}
+.tbl th{text-align:left;font-size:17px;font-weight:400;color:var(--mute);padding:0 0 12px;border-bottom:2px solid var(--ink)}
+.tbl td{padding:13px 0 18px;border-bottom:1px solid var(--line);font-size:20px;color:var(--gray);vertical-align:top}
+.tbl td:first-child{font-size:25px;font-weight:700;color:var(--ink);line-height:1.3}
+.tbl td.or{color:var(--or)}
+
+.tl{position:relative;display:flex;padding-top:0}
+.tl::before{content:"";position:absolute;left:0;right:0;top:0;border-top:3px solid var(--line)}
+.tl>div{position:relative;width:var(--w);padding-top:20px}
+.tl i{position:absolute;left:0;top:-9px;width:18px;height:18px;border-radius:50%;background:var(--mute)}
+.tl .on i{background:var(--blue)}
+.tl span{display:block;font:400 16px/1.5 var(--mono);color:var(--blue)}
+.tl b{display:block;font-size:20px;line-height:1.45;margin-top:4px}
+.tl small{display:block;font-size:16px;color:var(--mute);margin-top:2px}
+
+.where{display:flex;align-items:center;gap:20px}
+.where .chip{width:175px;text-align:center;flex:none;font-size:15px}
+.where .card{flex:1;display:flex;align-items:center;padding:12px 22px;height:66px}
+.where .card h4{width:225px;flex:none;margin:0}
+.where .card p{line-height:1.4;margin-top:-10px}
+
+.loop{display:flex;height:110px}
+.loop>.card{flex:1;padding:16px 20px}
+.loop>.card.tb{padding-top:14px}
+.loop small{font-size:17px;margin-top:4px}
+
+.vbar{position:absolute;display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--ink)}
+.vbar>div{position:relative;width:var(--bw);display:flex;flex-direction:column;align-items:center}
+.vbar em{font:400 16px/1 var(--mono);font-style:normal;color:var(--gray);margin-bottom:10px}
+.vbar i{display:block;width:100%;background:#B9B3A6;border-radius:4px 4px 0 0}
+.vbar span{position:absolute;top:100%;margin-top:14px;font:400 17px/1 var(--mono);color:var(--gray);white-space:nowrap}
+.vbar .on i{background:var(--blue)}
+.vbar .on em,.vbar .on span{color:var(--ink);font-weight:700}
+
+.case{display:flex;align-items:center;padding:16px 26px;height:74px;gap:0}
+.case .chip{margin-right:22px;font-size:15px}
+.case h4{flex:1;margin:0}
+.case>s{width:40px}
+.case p{width:356px;flex:none;line-height:1.4;margin-top:-6px}
+
+.eight .card{padding:12px 18px;height:142px}
+.eight .card.to{padding-top:10px}
+.eight .n{font-size:32px;margin-bottom:2px}
+.eight h4{font-size:21px;margin:0}
+.eight small{margin-top:4px}
+
+.have h4{margin:14px 0 0;line-height:1.4}
+.have .chip{margin-bottom:2px}
+
+.stack3{display:flex;flex-direction:column;gap:22px}
+.stack3 b.m{display:block;font-size:60px;line-height:1.2}
+.stack3 .rl{padding-top:6px}
+
+.mul{display:flex;height:193px}
+.mul .card{padding:24px 26px;flex:none}
+.mul .card small{margin:0;font-size:17px}
+.mul .card b.m{display:block;font-size:42px;line-height:1.5}
+.mul .card.fill{background:var(--blue);border-color:var(--blue);color:#fff}
+.mul .card.fill small{color:#E3E7EC}
+.mul .card.fill b.m{line-height:1.15}
+.mul>s{width:42px;font-size:26px}
+.mul>s:last-of-type{font-size:36px}
+
+.lane{display:grid;grid-template-columns:309px 1fr;gap:12px;align-items:center}
+.lane small.m{display:block;font-size:15px;line-height:1.45;color:var(--mute)}
+.lane small.blue{color:var(--blue)}.lane small.or{color:var(--or)}
+.lane h4{margin:2px 0 0;font-size:24px}
+.lane .card p{font-size:20px}
+
+.kv{display:flex;align-items:center;gap:16px;padding:0 22px;height:66px}
+.kv .chip{font-size:15px}
+
+.why>div{position:absolute;top:0}
+.why b{display:block;font-size:40px;line-height:1.3}
+.why p{font-size:20px;color:var(--ink)}
+.why small{display:block;font-size:16px;color:var(--mute);margin-top:8px}
+
+.drift{display:flex;flex-direction:column;padding:28px 30px}
+.drift h4{margin-bottom:auto}
+.drift .ba{display:flex;align-items:baseline;gap:60px}
+.drift .ba span{font-size:38px;font-weight:700;color:var(--mute)}
+.drift .ba b{font-size:88px;line-height:1}
+.drift .bl{display:flex;gap:18px;font-size:16px;color:var(--mute);margin:-4px 0 14px}
+.drift .bl span:nth-child(2){font-size:22px;line-height:1}
+
+.rounds{display:grid;grid-template-columns:143px repeat(4,1fr);gap:10px}
+.rounds>b{background:var(--blue);color:#fff;border-radius:10px;height:64px;display:flex;align-items:center;justify-content:center;font-size:24px}
+.rounds>h4{margin:0;font-size:24px;display:flex;align-items:center}
+.rounds .card{padding:12px 14px;height:100px;font-size:20px;line-height:1.65;color:var(--ink)}
+.rounds .card.tb,.rounds .card.to{padding-top:10px}
+
+.pyr>div{display:flex;align-items:center;height:56px}
+.pyr i{display:flex;align-items:center;justify-content:center;height:46px;border-radius:7px;font-style:normal;font-size:20px;font-weight:700;color:#fff;margin-left:calc((413px - var(--pw,0px))/2)}
+.pyr>div:nth-child(1) i{--pw:413px}.pyr>div:nth-child(2) i{--pw:333px}.pyr>div:nth-child(3) i{--pw:253px}.pyr>div:nth-child(4) i{--pw:174px}
+.pyr p{position:absolute;left:440px;font-size:20px;color:var(--ink)}
+.pyr>div{position:relative}
+
+.five{list-style:none;margin:0;padding:0;border-top:1.5px solid var(--line)}
+.five li{display:flex;align-items:center;height:70px;border-bottom:1.5px solid var(--line);font-size:24px;font-weight:700}
+.five li b{width:80px;font-size:37px;color:var(--blue)}
+.five li.hl{background:var(--warnbg)}
+.five li.hl b{color:var(--or)}
+
+.lim p{border-top:2px solid var(--line);height:63px;padding-top:14px;font-size:20px;color:var(--ink)}
+
+.refs{display:flex;flex-direction:column;gap:11px}
+.refs .card{padding:14px 22px 16px;height:100px}
+.refs .card.tb{padding-top:12px}
+.refs a{display:block;font-size:26px;font-weight:700;line-height:1.4;color:#1565C0;text-underline-offset:3px;white-space:nowrap}
+.refs h4{font-size:26px;margin:0}
+.refs small{margin-top:4px;font-size:17px}
+
+.sec .no{position:absolute;left:90px;top:228px;font:700 206px/1 var(--mono);color:var(--sn,var(--blue));letter-spacing:-.01em}
+.sec h2{position:absolute;left:362px;top:300px;margin:0;font-size:58px;line-height:1.3;font-weight:900;color:inherit}
+.sec p{position:absolute;left:363px;top:381px;font-size:24px;color:var(--ss,var(--gray))}
+.cv.blue .sec h2{color:#fff}
+.cv.blue a{color:#DCE6F8}
+
+/* ===== 控制列 ===== */
+.bar{display:flex;align-items:center;gap:8px;padding:8px 14px;background:#0c0d11;border-top:1px solid #23262e}
+.bar button,.bar a{appearance:none;border:1px solid #2d313b;background:#171a21;color:#e9e7e2;border-radius:6px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer;text-decoration:none}
+.bar button:hover,.bar a:hover{border-color:var(--blue)}
+.bar button:focus-visible,.bar a:focus-visible{outline:2px solid #6e95ee;outline-offset:2px}
+.count{font:13px var(--mono);color:#a3a7b0;min-width:5.5em;text-align:center}
+.prog{flex:1;height:3px;background:#23262e;border-radius:2px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
+.hint{color:#7b808b;font-size:12px}
+@media (max-width:640px){.hint,.prog,#fsBtn{display:none}.bar{gap:6px;padding:6px 8px;justify-content:center}.bar button,.bar a{padding:5px 9px}}
+@media (prefers-reduced-motion:reduce){.prog i{transition:none}}
+@media print{
+ @page{size:1280px 720px;margin:0}
+ html,body{height:auto;background:none}
+ .bar{display:none}.stage{display:block;padding:0}
+ .slide{display:block!important;max-width:none;width:1280px;break-after:page}
+ .frame{width:1280px;height:720px;border-radius:0;box-shadow:none}
+ .cv{transform:none!important}
+}
+</style>
+</head>
+<body>
+<div class="deck">
+<main class="stage" id="stage">
+<section class="slide" id="s1" aria-label="第 1 頁：AI 重構實戰分享"><div class="frame"><div class="cv blue">
+<div class="eb" style="color:#F6F4EF">AI 重構實戰分享</div>
+<h1 style="position:absolute;left:85px;top:228px;margin:0;font-size:104px;line-height:1.2;font-weight:700;letter-spacing:-.01em">一週改一百萬行</h1>
+<p style="position:absolute;left:85px;top:380px;margin:0;font-size:25px;color:#E3E7EC">AI 重構的真正瓶頸</p>
+<div style="position:absolute;left:85px;right:86px;top:564px;border-top:2px solid #6F8FD6"></div>
+<div style="position:absolute;left:85px;top:580px;display:flex;align-items:baseline;gap:28px"><b style="font-size:26px">Recca Tsai</b><span class="m" style="font-size:20px;color:#E3E7EC;word-spacing:.3em">2026.11.22 · 台中 WensCo 文心會議室</span></div>
+</div></div></section>
+<section class="slide" id="s2" aria-label="第 2 頁：9 天，一個程式庫"><div class="frame"><div class="cv ">
+<div class="eb">開場 · 規模</div>
+<h2 class="h">9 天，一個程式庫</h2>
+<div style="position:absolute;left:85px;top:290px;font-size:158px;line-height:1;font-weight:900;color:#1E4FB5;letter-spacing:-.02em">+119萬</div>
+<p style="position:absolute;left:85px;top:452px;margin:0;font-size:25px;color:#4B5361">新增的程式碼行數</p>
+<div style="position:absolute;left:712px;right:86px;top:280px">
+ <div class="rl"><div class="m or" style="font-size:40px;font-weight:700;line-height:1.2">-36萬</div><p>刪除的行數</p></div>
+ <div class="rl" style="margin-top:22px"><div class="m" style="font-size:40px;font-weight:700;line-height:1.2">6,400</div><p>個 commit，合併約 1,900 個 PR</p></div>
+</div>
+<p style="position:absolute;left:85px;top:588px;margin:0;font-size:17px;color:#7B8290">以下「放手那週」＝10/12–10/20 這 9 天；「放手前／放手後」＝10/11 與 10/21 的程式碼狀態</p>
+<div class="ft">統計：比較 10/12 與 10/21 兩個時間點的實際差異</div>
+</div></div></section>
+<section class="slide" id="s3" aria-label="第 3 頁：這不是加功能，是替換"><div class="frame"><div class="cv ">
+<div class="eb">開場 · 組成</div>
+<h2 class="h">這不是加功能，是替換</h2>
+<div class="bd" style="gap:0">
+ <div style="font-size:17px;color:#7B8290;margin-top:-4px">一週內的行數變化（萬行）</div>
+ <div class="bars" style="width:740px">
+  <div><span>刪除的舊程式碼</span><i style="width:263px;background:#B4511C"></i><em class="or">-26.4</em></div>
+  <div><span>新增的新結構</span><i style="width:125px"></i><em>+12.5</em></div>
+  <div><span>新增的測試程式</span><i style="width:353px"></i><em>+35.4</em></div>
+  <div><span>新增的錄製輸出</span><i style="width:367px"></i><em>+36.8</em></div>
+  <div><span>新增的文件</span><i style="width:255px;background:#B9B3A6"></i><em style="color:#4B5361">+25.6</em></div>
+ </div>
+</div>
+<div style="position:absolute;left:900px;top:168px;width:300px">
+ <div class="m blue" style="font-size:124px;font-weight:700;line-height:1.05">2.8×</div>
+ <p style="margin:10px 0 0;font-size:24px;font-weight:700;line-height:1.4">測試目錄新增（含錄製輸出），是刪掉舊程式的 2.8 倍</p>
+ <p style="margin:12px 0 0;font-size:20px;color:#4B5361">新功能的 commit 只占約 3%</p>
+</div>
+<div class="ft">新結構＝後端程式、樣板、路由、套件四個目錄</div>
+</div></div></section>
+<section class="slide" id="s4" aria-label="第 4 頁：一個問題"><div class="frame"><div class="cv blue">
+<div class="eb" style="color:#F6F4EF">一個問題</div>
+<p style="position:absolute;left:85px;right:48px;top:262px;margin:0;font-size:63px;line-height:1.33;font-weight:700">你敢不敢讓 AI 換掉 26 萬行舊程式，而且不看 diff？</p>
+<p style="position:absolute;left:85px;top:587px;margin:0;font-size:21px;color:#E3E7EC">我們敢。接下來要講的就是：為什麼敢，以及代價是什麼。</p>
+</div></div></section>
+<section class="slide" id="s5" aria-label="第 5 頁：主張"><div class="frame"><div class="cv ">
+<div class="eb">主張</div>
+<p style="position:absolute;left:85px;top:200px;margin:0;font-size:57px;line-height:1.17;font-weight:700">AI 把重構的產出放大 <span class="blue">5–10 倍</span>，<br>靠的是平行。</p>
+<p style="position:absolute;left:85px;top:352px;margin:0;font-size:57px;line-height:1.17;font-weight:700;color:#4B5361">規則沒跟上的部分，<br><span class="or">重做</span>也跟著變多。</p>
+<p style="position:absolute;left:85px;top:587px;margin:0;font-size:20px;color:#4B5361">所以重點不是讓 AI 寫得更快，而是放手之前準備好驗證與規則，放手之後收得回來。</p>
+</div></div></section>
+<section class="slide" id="s6" aria-label="第 6 頁：六個階段，照時間走"><div class="frame"><div class="cv ">
+<div class="eb">開場 · 路線圖</div>
+<h2 class="h">六個階段，照時間走</h2>
+<div class="bd">
+ <div class="g6">
+  <div class="card rm"><b class="m">01</b><h4>基建</h4><small>7/19 起</small><p>測試骨架、ATDD、DI</p></div>
+  <div class="card rm"><b class="m">02</b><h4>規則</h4><small>8/25</small><p>首版 CLAUDE.md、skill</p></div>
+  <div class="card rm"><b class="m">03</b><h4>小規模放大</h4><small>8/24 那週</small><p>第一批頁面，特例冒出來</p></div>
+  <div class="card rm"><b class="m">04</b><h4>再建立規則</h4><small>9/3–10/11</small><p>放大前的測試</p></div>
+  <div class="card rm tb"><b class="m blue">05</b><h4>大規模放大</h4><small>10/12 起</small><p>多 session＋subagent</p></div>
+  <div class="card rm to"><b class="m or">06</b><h4>收斂</h4><small>放手那週</small><p>飄移、比對輸出、守門</p></div>
+ </div>
+ <p class="ld end" style="margin-bottom:8px">每一輪都是同一件事：<b>放大 → 冒出特例 → 寫回規則 → 再放大。</b></p>
+</div>
+<div class="ft">最後留 Q&amp;A，想深入聊的歡迎留到自由交流時間</div>
+</div></div></section>
+<section class="slide" id="s7" aria-label="第 7 頁：先對齊幾個名詞"><div class="frame"><div class="cv alt">
+<div class="sec"><div class="no">00</div><h2>先對齊幾個名詞</h2><p>不限哪一家工具，概念都一樣</p></div>
+</div></div></section>
+<section class="slide" id="s8" aria-label="第 8 頁：Coding agent：會自己讀、改、跑、看結果的迴圈"><div class="frame"><div class="cv ">
+<div class="eb">00 名詞 · agent</div>
+<h2 class="h">Coding agent：會自己讀、改、跑、看結果的迴圈</h2>
+<div class="bd">
+ <div class="flow">
+  <div class="card c"><h4>讀檔</h4><small>找相關程式</small></div><s>→</s>
+  <div class="card c"><h4>改檔</h4><small>寫出修改</small></div><s>→</s>
+  <div class="card c"><h4>跑指令</h4><small>測試、建置</small></div><s>→</s>
+  <div class="card c tb"><h4>看結果</h4><small>紅了再改</small></div>
+ </div>
+ <div style="text-align:center;font-size:32px;font-weight:500;color:#7B8290;margin-top:-6px">↻&ensp;直到測試通過，或判斷做完</div>
+ <div class="co end"><b>它怎麼判斷「做完」？</b>看測試、看規則。沒有測試和規則，它只能憑自己的理解說做完了。</div>
+</div>
+<div class="ft">00 名詞 · agent</div>
+</div></div></section>
+<section class="slide" id="s9" aria-label="第 9 頁：它一次記得的東西有限，太長就會被摘要"><div class="frame"><div class="cv ">
+<div class="eb">00 名詞 · context 與 compact</div>
+<h2 class="h">它一次記得的東西有限，太長就會被摘要</h2>
+<div class="bd" style="flex-direction:row;gap:28px">
+ <div style="width:542px;flex:none">
+  <div style="font-size:17px;color:#7B8290">context window：這一輪對話它看得到的全部</div>
+  <div class="ctx" style="margin-top:18px"><i style="width:96px;background:#1E4FB5"></i><i style="width:145px;background:#4F7ACF"></i><i style="width:192px;background:#8FAAE6"></i><i style="flex:1;background:#DAD5C9"></i></div>
+  <div style="font-size:17px;color:#4B5361;margin-top:12px;word-spacing:.4em">規則檔 讀進來的程式 對話與工具輸出 剩餘</div>
+  <div style="font-size:28px;font-weight:500;color:#7B8290;margin-top:14px">↓&ensp;對話越來越長</div>
+  <div class="ctx" style="margin-top:12px"><i style="width:98px;background:#1E4FB5"></i><i style="flex:1;background:#B4511C"></i></div>
+  <div style="font-size:17px;color:#4B5361;margin-top:12px">compact：前面的對話被壓縮成摘要，細節會掉</div>
+ </div>
+ <div style="flex:1;display:flex;flex-direction:column;gap:18px">
+  <div class="card to" style="height:124px"><h4>會掉的</h4><p>只在對話裡講過的決定、例外、做到哪裡</p></div>
+  <div class="card tb" style="height:124px"><h4>不會掉的</h4><p>寫在檔案裡的規則、記憶、issue</p></div>
+ </div>
+</div>
+<div class="ft">00 名詞 · context 與 compact</div>
+</div></div></section>
+<section class="slide" id="s10" aria-label="第 10 頁：把規則寫進檔案：三種常見的放法"><div class="frame"><div class="cv ">
+<div class="eb">00 名詞 · 規則檔</div>
+<h2 class="h">把規則寫進檔案：三種常見的放法</h2>
+<div class="bd">
+ <div class="g3">
+  <div class="card tb" style="height:247px"><span class="chip">每次都載入</span><h4 style="margin-top:8px">專案規則檔</h4><p>CLAUDE.md、AGENTS.md、各家工具的 rules 檔</p><small>放共通規則：怎麼建置、怎麼測、什麼不能做</small></div>
+  <div class="card tb"><span class="chip">用到才載入</span><h4 style="margin-top:8px">skill</h4><p>一份做法說明，碰到相關任務才讀</p><small>放某類工作的做法與門檻，不塞滿 context</small></div>
+  <div class="card tb"><span class="chip">跨對話保留</span><h4 style="margin-top:8px">memory</h4><p>記住已經定案的決定</p><small>放「這個問題過了、答案是…」，下次不再問</small></div>
+ </div>
+ <div class="co end">還有一個常被忽略的：<b>程式本身</b>。AI 會照著它看到的既有寫法做，寫法也是規則。</div>
+</div>
+<div class="ft">00 名詞 · 規則檔</div>
+</div></div></section>
+<section class="slide" id="s11" aria-label="第 11 頁：一個主 agent 派出多個 subagent，各做各的"><div class="frame"><div class="cv ">
+<div class="eb">00 名詞 · subagent 與平行</div>
+<h2 class="h">一個主 agent 派出多個 subagent，各做各的</h2>
+<div class="bd" style="gap:0">
+ <div class="card tb c" style="width:506px;margin:0 auto;height:106px;padding-top:16px"><h4 style="font-size:26px">主 agent（一個 session）</h4><small style="font-size:17px;margin-top:4px">拆任務、派工、收回報、審查</small></div>
+ <div style="text-align:center;font-size:30px;color:#7B8290;word-spacing:.5em;margin:10px 0 8px">↓ ↓ ↓</div>
+ <div style="display:flex;gap:15px;width:870px;margin:0 auto">
+  <div class="card c" style="flex:1;padding:16px 10px"><h4 style="font-size:26px">subagent A</h4><small style="font-size:17px;margin-top:2px">自己的 context，自己的工作目錄</small></div>
+  <div class="card c" style="flex:1;padding:16px 10px"><h4 style="font-size:26px">subagent B</h4><small style="font-size:17px;margin-top:2px">自己的 context，自己的工作目錄</small></div>
+  <div class="card c" style="flex:1;padding:16px 10px"><h4 style="font-size:26px">subagent C</h4><small style="font-size:17px;margin-top:2px">自己的 context，自己的工作目錄</small></div>
+ </div>
+ <div class="g2 end" style="margin-bottom:-8px">
+  <div class="rl"><h3>好處</h3><p>同時做很多件事；主 agent 的 context 不被細節塞爆</p></div>
+  <div class="rl"><h3>代價</h3><p>subagent 不知道主 agent 知道的事，規則要明確交給它</p></div>
+ </div>
+</div>
+<div class="ft">00 名詞 · subagent 與平行</div>
+</div></div></section>
+<section class="slide" id="s12" aria-label="第 12 頁：基建"><div class="frame"><div class="cv alt">
+<div class="sec"><div class="no">01</div><h2>基建</h2><p>AI 要寫得出、驗得了，靠什麼？</p></div>
+<div class="ft"><b>01 基建</b><span>02 規則</span><span>03 小規模</span><span>04 再建規則</span><span>05 大規模</span><span>06 收斂</span></div>
+</div></div></section>
+<section class="slide" id="s13" aria-label="第 13 頁：起點：沒有設計、幾乎沒有測試"><div class="frame"><div class="cv ">
+<div class="eb">01 基建 · 起點</div>
+<h2 class="h">起點：沒有設計、幾乎沒有測試</h2>
+<div class="bd">
+ <div class="g4 stats">
+  <div class="rl"><b class="m">1.3萬</b><p>個程式檔</p></div>
+  <div class="rl"><b class="m">95MB</b><p>原始碼</p></div>
+  <div class="rl"><b class="m">3,774</b><p>個檔案直接寫 SQL</p></div>
+  <div class="rl" style="border-color:#B4511C"><b class="m or" style="font-size:66px">0</b><p>個測試涵蓋業務行為</p></div>
+ </div>
+ <div class="co end">沒有分層、沒有依賴注入、沒有目標結構。<b>要動它，第一件事是讓它測得起來。</b></div>
+</div>
+<div class="ft"><b>01 基建</b><span>02 規則</span><span>03 小規模</span><span>04 再建規則</span><span>05 大規模</span><span>06 收斂</span><span class="sep">·</span><span>SQL 檔數為文字比對粗估</span></div>
+</div></div></section>
+<section class="slide" id="s14" aria-label="第 14 頁：01　基建"><div class="frame"><div class="cv ">
+<div class="eb">01 基建</div>
+<h2 class="h">基建做了三件事</h2>
+<div class="bd">
+ <div class="g3">
+  <div class="card tb"><b class="n">1</b><h4>補回歸測試</h4><p>從端點寫起的測試骨架，先把舊行為釘住</p><small>測試風格：ATDD</small></div>
+  <div class="card tb"><b class="n">2</b><h4>導入 DI</h4><p>依賴由外面給，外部服務、時間都換得掉</p><small>邊界：只換不是自己的</small></div>
+  <div class="card tb"><b class="n">3</b><h4>收斂散亂的程式</h4><p>raw SQL 收進 Repository，HTML 抽成樣板</p><small>不收斂就沒辦法測、沒辦法換</small></div>
+ </div>
+ <p class="ld end" style="margin-bottom:8px">接下來一件一件講，並用程式碼看差異。</p>
+</div>
+<div class="ft"><b>01 基建</b><span>02 規則</span><span>03 小規模</span><span>04 再建規則</span><span>05 大規模</span><span>06 收斂</span></div>
+</div></div></section>
+<section class="slide" id="s15" aria-label="第 15 頁：為什麼選 ATDD：在重構裡，驗收條件就是「舊行為不能變」"><div class="frame"><div class="cv ">
+<div class="eb">01 基建 · 測試策略</div>
+<h2 class="h">為什麼選 ATDD：在重構裡，驗收條件就是「舊行為不能變」</h2>
+<div class="bd" style="gap:22px">
+ <div class="g2" style="height:226px">
+  <div class="card ln" style="padding:24px 26px"><div class="k">ATDD 的起點：驗收條件</div><p class="ink">①&thinsp;討論需求&emsp;②&thinsp;定義驗收條件</p><p class="ink">③&thinsp;寫成可執行的驗收測試</p><p class="ink">④&thinsp;實作到通過&emsp;⑤&thinsp;持續驗證不被破壞</p><small>重點不是「從哪一層寫」，是先講清楚怎樣才算對</small></div>
+  <div class="card tb ln" style="padding:24px 26px"><div class="k">重構沒有新需求：舊系統現在的行為就是驗收條件</div><p class="ink">・正確帳密 → 登入成功</p><p class="ink">・錯誤密碼 → 拒絕登入</p><p class="ink">・帳號不存在 → 回傳對應錯誤</p><small>這些是使用者看得到的行為，所以測試從最外層的請求進去</small></div>
+ </div>
+ <div class="g2">
+  <div class="rl"><h3>粒度大，補得快</h3><p>一個驗收測試走完請求、邏輯、資料庫、畫面整條路</p></div>
+  <div class="rl"><h3>不必一直補單元測試</h3><p>重構中的物件隔天可能就被推翻，綁著它的單元測試跟著作廢</p></div>
+ </div>
+ <div class="co end" style="padding:14px 24px"><b>測試綁行為，不綁實作</b>：裡面怎麼換都行，只要驗收條件還成立。<small style="display:block;font-size:16px;color:#7B8290;margin-top:4px">本場說的回歸測試、驗收測試、端點測試，都是指這種從最外層請求進去、看輸出與資料庫的測試</small></div>
+</div>
+<div class="ft"><b>01 基建</b><span>02 規則</span><span>03 小規模</span><span>04 再建規則</span><span>05 大規模</span><span>06 收斂</span></div>
+</div></div></section>
+<section class="slide" id="s16" aria-label="第 16 頁：重構隔天，哪一種測試還活著？"><div class="frame"><div class="cv ">
+<div class="eb">01 基建 · 測試策略</div>
+<h2 class="h">重構隔天，哪一種測試還活著？</h2>
+<div class="bd">
+ <div class="g2">
+  <div class="card ln" style="padding:24px 26px"><div class="k" style="color:#7B8290">第 1 天：測試寫好了</div>
+   <p class="ink"><span class="chip">端點測試</span> GET /orders → 看輸出</p>
+   <p class="ink"><span class="chip ol">單元測試</span> OrderHelper.calc()</p>
+   <p class="ink"><span class="chip ol">單元測試</span> OrderHelper.format()</p></div>
+  <div class="card ln" style="padding:24px 26px"><div class="k" style="color:#7B8290">第 2 天：OrderHelper 被拆掉，改成 Service＋Repository</div>
+   <p><span class="chip">端點測試</span> <b class="blue">還在，照樣通過</b></p>
+   <p><span class="chip o">單元測試</span> <b class="or">類別不存在，作廢</b></p>
+   <p><span class="chip o">單元測試</span> <b class="or">類別不存在，作廢</b></p></div>
+ </div>
+ <div class="co end">重構時，<b>端點測試是安全網</b>；單元測試等結構穩定了再補，才不會白寫。</div>
+</div>
+<div class="ft"><b>01 基建</b><span>02 規則</span><span>03 小規模</span><span>04 再建規則</span><span>05 大規模</span><span>06 收斂</span><span class="sep">·</span><span>示意</span></div>
+</div></div></section>
+<section class="slide" id="s17" aria-label="第 17 頁：補測試的同時，也在建立「測試怎麼寫」的規則"><div class="frame"><div class="cv ">
+<div class="eb">01 基建 · 程式也是 prompt</div>
+<h2 class="h">補測試的同時，也在建立「測試怎麼寫」的規則</h2>
+<div class="bd">
+ <div class="g2" style="align-items:start">
+<pre class="code"><i class="lb">沒有共用寫法：每個測試自己湊登入</i><i>test("管理員看得到訂單", async () =&gt; {</i><i class="d">  await post("/login", { user, pass });</i><i class="d">  const s = await cookie("session");</i><i class="d">  await db.insert("roles", { uid, role: 9 });</i><i>  const res = await get("/admin/orders", s);</i><i>  expect(res.status).toBe(200);</i><i>});</i></pre>
+<pre class="code"><i class="lb">定下共用寫法之後</i><i>test("管理員看得到訂單", async () =&gt; {</i><i class="a">  await loginAsAdmin();</i><i>  const res = await get("/admin/orders");</i><i>  expect(res.status).toBe(200);</i><i>});</i></pre>
+ </div>
+ <div class="g2 end">
+  <div class="rl"><h3>AI 寫下一個測試時，照它看到的寫</h3><p>共用寫法就是最直接的範例：程式本身就是 prompt</p></div>
+  <div class="rl"><h3>沒先定下來，寫法就會分岔</h3><p>後面會看到：登入的寫法一週從 20 種變 42 種</p></div>
+ </div>
+</div>
+<div class="ft"><b>01 基建</b><span>02 規則</span><span>03 小規模</span><span>04 再建規則</span><span>05 大規模</span><span>06 收斂</span><span class="sep">·</span><span>示意</span></div>
+</div></div></section>
+<section class="slide" id="s18" aria-label="第 18 頁：raw SQL 收進 Repository：存取只剩一個入口"><div class="frame"><div class="cv ">
+<div class="eb">01 基建 · 收斂 raw SQL</div>
+<h2 class="h">raw SQL 收進 Repository：存取只剩一個入口</h2>
+<div class="bd">
+ <div class="g2" style="align-items:start">
+<pre class="code"><i class="lb">之前：頁面自己組 SQL</i><i class="d">const rows = await db.query(</i><i class="d">  `SELECT * FROM orders</i><i class="d">   WHERE user_id = ${userId}`);</i><i>const total = rows.reduce(</i><i>  (s, r) =&gt; s + r.price * r.qty, 0);</i><i>res.send(renderTable(rows, total));</i></pre>
+<pre class="code"><i class="lb">之後：頁面只依賴介面</i><i class="a">interface OrderRepository {</i><i class="a">  findByUser(id: number): Promise&lt;Order[]&gt;;</i><i class="a">}</i><i class="c">// 頁面</i><i class="a">const orders = await repo.findByUser(userId);</i><i>res.send(view("orders", { orders }));</i></pre>
+ </div>
+ <div class="g3 end">
+  <div class="rl"><h3>測試能造資料</h3><p>資料工廠＋資料庫斷言</p></div>
+  <div class="rl"><h3>能模擬失敗</h3><p>換成假的 Repository 回錯誤</p></div>
+  <div class="rl"><h3>3,774 → 1,387</h3><p>放手前，直接寫 SQL 的檔案</p></div>
+ </div>
+</div>
+<div class="ft"><b>01 基建</b><span>02 規則</span><span>03 小規模</span><span>04 再建規則</span><span>05 大規模</span><span>06 收斂</span><span class="sep">·</span><span>示意程式碼</span></div>
+</div></div></section>
+<section class="slide" id="s19" aria-label="第 19 頁：邊界放在系統外緣，只 mock 不是自己的東西"><div class="frame"><div class="cv ">
+<div class="eb">01 基建 · 測試邊界</div>
+<h2 class="h">邊界放在系統外緣，只 mock 不是自己的東西</h2>
+<div class="bd" style="gap:28px">
+ <div class="flow" style="height:188px;gap:0">
+  <div class="card ln" style="width:292px;flex:none"><div class="k m" style="color:#7B8290">IN</div><h4>真的 HTTP 請求</h4><p>打進本機啟動的伺服器</p></div><s style="width:44px">→</s>
+  <div class="card ln" style="flex:1;border:2px solid #1E4FB5"><div class="k m">REAL</div><h4>自己的系統：真的跑</h4><p>邏輯、資料庫都是真的；看最後的輸出與資料狀態</p></div><s style="width:44px">⇄</s>
+  <div class="card ln" style="width:292px;flex:none;border:2px dashed #B4511C"><div class="k m or">MOCK</div><h4>不是自己的</h4><p>外部服務、時間、隨機數</p></div>
+ </div>
+ <div class="co" style="margin-top:-5px">不是 e2e 和單元測試二選一：<b>像 e2e 一樣貼近行為，又像單元測試一樣穩定。</b>要能 mock，就得有可以替換的位置，這就是 DI 的用途。</div>
+ <div class="g2" style="margin-top:-18px">
+  <div class="rl"><b class="blue" style="font-size:40px;line-height:1.2">76%</b><p>的測試檔是這種從外緣進來的回歸測試（放手後，約 1,940／2,570）</p></div>
+  <div class="rl"><b class="m" style="font-size:40px;line-height:1.2">1,117</b><p>個測試檔打真實 HTTP 伺服器（放手後）</p></div>
+ </div>
+</div>
+<div class="ft"><b>01 基建</b><span>02 規則</span><span>03 小規模</span><span>04 再建規則</span><span>05 大規模</span><span>06 收斂</span></div>
+</div></div></section>
+<section class="slide" id="s20" aria-label="第 20 頁：外部 HTTP 隔離：把 fetch 藏到介面後面"><div class="frame"><div class="cv ">
+<div class="eb">01 基建 · HTTP 隔離</div>
+<h2 class="h">外部 HTTP 隔離：把 fetch 藏到介面後面</h2>
+<div class="bd" style="gap:6px">
+ <div class="g2" style="align-items:start">
+<pre class="code"><i class="lb">之前：直接呼叫，測試換不掉</i><i>async function pay(order: Order) {</i><i class="d">  const res = await fetch(PAY_URL, {</i><i class="d">    method: "POST",</i><i class="d">    body: JSON.stringify(order),</i><i class="d">  });</i><i>  return res.json();</i><i>}</i></pre>
+<pre class="code"><i class="lb">之後：依賴由外面給</i><i class="a">interface HttpClient {</i><i class="a">  post(url: string, body: unknown): Promise&lt;Res&gt;;</i><i class="a">}</i><i>class Checkout {</i><i class="a">  constructor(private http: HttpClient) {}</i><i>  pay(order: Order) {</i><i class="a">    return this.http.post(PAY_URL, order);</i><i>  }</i><i>}</i></pre>
+ </div>
+<pre class="code end" style="margin-top:0"><i class="lb">測試：換成假的 client，回什麼由測試決定</i><i class="a">const http = new FakeHttpClient({ timeout: true });</i><i>await new Checkout(http).pay(order);</i><i>expect(order.status).toBe("pending"); <span class="c">// 逾時要標成待確認</span></i></pre>
+</div>
+<div class="ft"><b>01 基建</b><span>02 規則</span><span>03 小規模</span><span>04 再建規則</span><span>05 大規模</span><span>06 收斂</span><span class="sep">·</span><span>示意程式碼</span></div>
+</div></div></section>
+<section class="slide" id="s21" aria-label="第 21 頁：失敗路徑，只有假 client 測得到"><div class="frame"><div class="cv ">
+<div class="eb">01 基建 · HTTP 隔離</div>
+<h2 class="h">失敗路徑，只有假 client 測得到</h2>
+<div class="bd" style="gap:0">
+ <table class="tbl">
+  <thead><tr><th class="m" style="width:221px">假 client 回</th><th>測試斷言</th></tr></thead>
+  <tbody>
+   <tr><td>200 成功</td><td>訂單成立、資料庫有一筆付款</td></tr>
+   <tr><td class="or">逾時</td><td>訂單標成待確認，不重複扣款</td></tr>
+   <tr><td class="or">500 錯誤</td><td>顯示失敗訊息，訂單不成立</td></tr>
+   <tr><td class="or">格式壞掉</td><td>記錄錯誤，不讓例外直接噴給使用者</td></tr>
+  </tbody>
+ </table>
+ <div class="end" style="display:flex;align-items:baseline;gap:18px;margin-bottom:-6px"><b class="blue" style="font-size:66px;line-height:1">42&ensp;<span style="font-weight:500">→</span>&ensp;185</b><span style="font-size:21px;color:#4B5361">用假 client 的測試檔，放手前到放手一週後。寫法先定，AI 才能照著複製。</span></div>
+</div>
+<div class="ft"><b>01 基建</b><span>02 規則</span><span>03 小規模</span><span>04 再建規則</span><span>05 大規模</span><span>06 收斂</span><span class="sep">·</span><span>情境為示意</span></div>
+</div></div></section>
+<section class="slide" id="s22" aria-label="第 22 頁：常聽到的說法"><div class="frame"><div class="cv alt">
+<div class="eb">01 基建 · 回頭看</div>
+<div style="position:absolute;left:85px;top:96px;font-size:16px;color:#7B8290">常聽到的說法</div>
+<p style="position:absolute;left:85px;top:126px;margin:0;font-size:54px;line-height:1.22;font-weight:700;color:#4B5361;text-indent:-.5em;padding-left:.5em">「程式叫 AI 寫，review 叫 AI 做，<br>測試叫 AI 寫成 e2e <span class="or">就好</span>。」</p>
+<p style="position:absolute;left:85px;top:288px;margin:0;font-size:23px;color:#1A1D22">e2e 沒問題，問題在「就好」。要成立的三樣東西，不會自己出現：</p>
+<div class="g3" style="position:absolute;left:85px;right:86px;top:342px">
+ <div class="card tb"><h4>可控的外部世界</h4><p>逾時、錯誤碼由測試指定</p><div class="k m" style="margin-top:12px">← 假 HTTP client 與 DI</div></div>
+ <div class="card tb"><h4>可重現的環境</h4><p>跑兩次結果一樣</p><div class="k m" style="margin-top:12px">← 測試骨架、資料工廠</div></div>
+ <div class="card tb"><h4>獨立的標準答案</h4><p>不能出自 AI 自己的理解</p><div class="k m" style="margin-top:12px">← 舊系統的真實輸出</div></div>
+</div>
+<div class="ft"><b>01 基建</b><span>02 規則</span><span>03 小規模</span><span>04 再建規則</span><span>05 大規模</span><span>06 收斂</span></div>
+</div></div></section>
+<section class="slide" id="s23" aria-label="第 23 頁：基建是邊做邊補的，不是準備完才動手"><div class="frame"><div class="cv ">
+<div class="eb">01 基建 · 時間線</div>
+<h2 class="h">基建是邊做邊補的，不是準備完才動手</h2>
+<div class="bd">
+ <div class="tl" style="--w:222px">
+  <div><i></i><span>7/19–7/23</span><b>DI 容器、測試骨架、CI</b></div>
+  <div><i></i><span>7/28</span><b>共用的會員登入</b></div>
+  <div><i></i><span>8/10–8/19</span><b>HTTP client 可替換</b></div>
+  <div><i></i><span>8/21–8/23</span><b>管理員登入、<br>Repository 型別</b></div>
+  <div class="on"><i></i><span>8/25</span><b class="blue">首版 skill →</b></div>
+ </div>
+ <div class="g2 end" style="margin-bottom:-12px">
+  <div class="rl"><small>測試方法數：8/25 → 放手前 → 放手後</small><b class="m big">1,841 → 13,056 → 25,448</b></div>
+  <div class="rl"><small>7/19–8/18 的有效工作時間</small><b class="m big">100–140 小時</b></div>
+ </div>
+</div>
+<div class="ft"><b>01 基建</b><span>02 規則</span><span>03 小規模</span><span>04 再建規則</span><span>05 大規模</span><span>06 收斂</span><span class="sep">·</span><span>工時依 commit 間隔推估</span></div>
+</div></div></section>
+<section class="slide" id="s24" aria-label="第 24 頁：規則"><div class="frame"><div class="cv alt">
+<div class="sec"><div class="no">02</div><h2>規則</h2><p>把做法寫下來，讓 AI 照著做</p></div>
+<div class="ft"><span>01 基建</span><b>02 規則</b><span>03 小規模</span><span>04 再建規則</span><span>05 大規模</span><span>06 收斂</span></div>
+</div></div></section>
+<section class="slide" id="s25" aria-label="第 25 頁：規則放在四個地方，各管一件事"><div class="frame"><div class="cv ">
+<div class="eb">02 規則 · 放在哪</div>
+<h2 class="h">規則放在四個地方，各管一件事</h2>
+<div class="bd" style="gap:12px">
+ <div class="where"><span class="chip">CLAUDE.md</span><div class="card"><h4>共通規則</h4><p>每次都載入：怎麼建置、怎麼測、測試風格、什麼不能做</p></div></div>
+ <div class="where"><span class="chip">skill</span><div class="card"><h4>做法與門檻</h4><p>用到才載入：某一類工作怎麼做、動手前要滿足什麼</p></div></div>
+ <div class="where"><span class="chip">memory</span><div class="card"><h4>定案的決定</h4><p>跨對話保留：問過了、定了，下次不再問</p></div></div>
+ <div class="where"><span class="chip o">issue／PR</span><div class="card warn"><h4>還沒成規則的</h4><p>收集箱：特例、例外、進度，累積夠了再整理成規則</p></div></div>
+ <p class="ld end" style="margin-bottom:8px">加上基建段講的：<b>程式與測試本身的寫法</b>，也是 AI 會照著學的規則。</p>
+</div>
+<div class="ft"><span>01 基建</span><b>02 規則</b><span>03 小規模</span><span>04 再建規則</span><span>05 大規模</span><span>06 收斂</span></div>
+</div></div></section>
+<section class="slide" id="s26" aria-label="第 26 頁：第一版只有 6 支 skill，全部來自基建時定下的寫法"><div class="frame"><div class="cv ">
+<div class="eb">02 規則 · 8/25</div>
+<h2 class="h">第一版只有 6 支 skill，全部來自基建時定下的寫法</h2>
+<div class="bd">
+ <div class="g3" style="row-gap:22px">
+  <div class="card tb" style="height:125px"><h4>測試怎麼寫</h4><p>從端點寫起、資料工廠、共用登入</p></div>
+  <div class="card tb"><h4>重構流程</h4><p>先有回歸測試，才能動舊程式</p></div>
+  <div class="card tb"><h4>資料層怎麼寫</h4><p>SQL 只放 Repository</p></div>
+  <div class="card tb" style="height:125px"><h4>外部 API 怎麼接</h4><p>走可替換的 HTTP client</p></div>
+  <div class="card tb"><h4>log 怎麼記</h4><p>統一的記錄方式</p></div>
+  <div class="card tb"><h4>跟舊版比對</h4><p>改完要跟舊系統的輸出對照</p></div>
+ </div>
+ <div class="co end">規則不是憑空寫的：<b>先做過、有範例，再寫成規則</b>。第一版的測試規則 89 行，寫的都是基建時已經在用的做法。</div>
+</div>
+<div class="ft"><span>01 基建</span><b>02 規則</b><span>03 小規模</span><span>04 再建規則</span><span>05 大規模</span><span>06 收斂</span></div>
+</div></div></section>
+<section class="slide" id="s27" aria-label="第 27 頁：一支 skill：什麼時候用，加上具體怎麼做"><div class="frame"><div class="cv ">
+<div class="eb">02 規則 · skill 長什麼樣</div>
+<h2 class="h">一支 skill：什麼時候用，加上具體怎麼做</h2>
+<div class="bd" style="flex-direction:row;gap:34px;bottom:52px">
+<pre class="code" style="width:599px;flex:none;align-self:flex-start"><i class="lb">第一版的測試 skill（節錄、去識別化）</i><i class="c">---</i><i class="a">name: test-conventions</i><i class="a">description: 測試撰寫與重構慣例……</i><i class="a">  動到 tests/ 時套用</i><i class="a">paths: tests/**</i><i class="c">---</i><i>## 資料庫存取：不要在測試裡直接下 SQL</i><i>- 查一列：用 databaseRow()</i><i>- 造資料：用對應的 Factory，沒有就照樣式新增</i><i>## 斷言要正確，不是要通過</i><i>- 不確定的值先查出正確答案，不准把斷言改鬆</i></pre>
+ <div style="flex:1;display:flex;flex-direction:column;gap:14px">
+  <div class="card tb" style="height:157px"><h4>上半：什麼時候載入</h4><p>名稱、描述、適用路徑。AI 靠描述判斷這次要不要讀它</p></div>
+  <div class="card tb" style="height:157px"><h4>下半：具體做法</h4><p>用哪個函式、哪個 Factory，連「不要怎麼做」一起寫</p></div>
+  <div class="co" style="padding:14px 24px">「內容全部對照過實際程式碼驗證，<b>不是憑空寫的規則。</b>」<small style="display:block;font-size:16px;color:#7B8290;margin-top:4px">— 8/25 首版 skill 的提交說明</small></div>
+ </div>
+</div>
+<div class="ft"><span>01 基建</span><b>02 規則</b><span>03 小規模</span><span>04 再建規則</span><span>05 大規模</span><span>06 收斂</span><span class="sep">·</span><span>節錄並去除專案資訊</span></div>
+</div></div></section>
+<section class="slide" id="s28" aria-label="第 28 頁：CLAUDE.md 很短：只放每次都要遵守的事，其他指出去"><div class="frame"><div class="cv ">
+<div class="eb">02 規則 · CLAUDE.md 長什麼樣</div>
+<h2 class="h">CLAUDE.md 很短：只放每次都要遵守的事，其他指出去</h2>
+<div class="bd" style="flex-direction:row;gap:32px;bottom:88px">
+ <div style="width:540px;flex:none;display:flex;flex-direction:column;gap:14px">
+  <div class="card tb" style="padding:18px 22px"><h4>工作規範</h4><p>以程式碼為準、不信註解；commit 格式；金額用精確運算；外部 API 走標準介面；語法版本限制</p></div>
+  <div class="card tb" style="padding:18px 22px"><h4>容易踩的領域陷阱</h4><p>兩個版本的頁面通常成對，<b class="ink">但先確認兩邊真的都有</b>，不要假設</p></div>
+  <div class="card tb" style="padding:18px 22px;flex:1"><h4>去哪裡找更多</h4><p>詞彙表、領域陷阱文件、架構決策紀錄、開單規則</p></div>
+ </div>
+ <div style="flex:1">
+  <div class="rl"><small>放手前（10/11）的 CLAUDE.md</small><b class="blue" style="display:block;font-size:62px;line-height:1.15;letter-spacing:.06em">43 行</b></div>
+  <div class="g2" style="gap:16px;margin-top:12px">
+   <div class="card" style="padding:14px 18px"><h4 style="font-size:22px">CLAUDE.md</h4><small style="margin-top:4px">每次都載入，越短越好</small></div>
+   <div class="card" style="padding:14px 18px"><h4 style="font-size:22px">skill</h4><small style="margin-top:4px">具體做法，用到才讀</small></div>
+  </div>
+  <div class="co" style="margin-top:16px">寫進 CLAUDE.md 的，都是<b>「拿掉這條，AI 就會犯錯」</b>的東西。</div>
+ </div>
+</div>
+<div class="ft"><span>01 基建</span><b>02 規則</b><span>03 小規模</span><span>04 再建規則</span><span>05 大規模</span><span>06 收斂</span><span class="sep">·</span><span>內容已去除專案資訊</span></div>
+</div></div></section>
+<section class="slide" id="s29" aria-label="第 29 頁：skill 分兩層：目標長什麼樣，跟怎麼搬過去"><div class="frame"><div class="cv ">
+<div class="eb">02 規則 · 分兩層</div>
+<h2 class="h">skill 分兩層：目標長什麼樣，跟怎麼搬過去</h2>
+<div class="bd">
+ <div class="g2">
+  <div class="card tb" style="padding:28px 30px;height:224px"><span class="chip">通用層</span><h4 style="margin-top:8px">描述「目標」長什麼樣</h4><p>測試怎麼寫、資料層怎麼寫、外部 API 怎麼接</p><small style="margin-top:14px">寫新程式、改程式都適用</small></div>
+  <div class="card to" style="padding:28px 30px"><span class="chip o">搬遷層</span><h4 style="margin-top:8px">描述「怎麼搬」與門檻</h4><p>動手前要有回歸測試、舊類別怎麼處理、搬完怎麼比對</p><small style="margin-top:14px">只在搬舊程式時用</small></div>
+ </div>
+ <div class="co end">搬遷層可以指向通用層，反過來不行：<b>規則不循環</b>，AI 讀到的指引才不會互相矛盾。</div>
+</div>
+<div class="ft"><span>01 基建</span><b>02 規則</b><span>03 小規模</span><span>04 再建規則</span><span>05 大規模</span><span>06 收斂</span></div>
+</div></div></section>
+<section class="slide" id="s30" aria-label="第 30 頁：規則怎麼長大：特例 → issue → 整理回規則"><div class="frame"><div class="cv ">
+<div class="eb">02 規則 · 生命週期</div>
+<h2 class="h">規則怎麼長大：特例 → issue → 整理回規則</h2>
+<div class="bd" style="gap:0">
+ <div class="loop">
+  <div class="card tb"><h4>寫基礎規則</h4><small>CLAUDE.md＋第一版 skill</small></div><s>→</s>
+  <div class="card"><h4>AI 照著重構</h4><small>一頁一頁搬</small></div><s>→</s>
+  <div class="card"><h4>冒出特例</h4><small>規則沒寫到的情況</small></div>
+ </div>
+ <div style="display:flex;justify-content:space-between;padding:0 158px;font-size:28px;color:#7B8290;height:54px;align-items:center"><span>↑</span><span>↓</span></div>
+ <div class="loop">
+  <div class="card tb"><h4>整理回規則</h4><small>skill、CLAUDE.md、memory</small></div><s>←</s>
+  <div class="card"><h4>累積到一個階段</h4><small>issue 變多、範例變多</small></div><s>←</s>
+  <div class="card warn"><h4>記成 issue</h4><small>不停下來，繼續下一頁</small></div>
+ </div>
+ <p class="ld end" style="margin-bottom:8px">接下來四段，就是這個循環實際轉了兩輪：<b>小規模一輪、大規模一輪。</b></p>
+</div>
+<div class="ft"><span>01 基建</span><b>02 規則</b><span>03 小規模</span><span>04 再建規則</span><span>05 大規模</span><span>06 收斂</span></div>
+</div></div></section>
+<section class="slide" id="s31" aria-label="第 31 頁：小規模放大"><div class="frame"><div class="cv alt">
+<div class="sec"><div class="no">03</div><h2>小規模放大</h2><p>第一次照規則放手，冒出了什麼？</p></div>
+<div class="ft"><span>01 基建</span><span>02 規則</span><b>03 小規模</b><span>04 再建規則</span><span>05 大規模</span><span>06 收斂</span></div>
+</div></div></section>
+<section class="slide" id="s32" aria-label="第 32 頁：首版規則上線那週，commit 衝到 821 個"><div class="frame"><div class="cv ">
+<div class="eb">03 小規模放大 · 8/24 那週</div>
+<h2 class="h">首版規則上線那週，commit 衝到 821 個</h2>
+<div style="position:absolute;left:85px;top:176px;font-size:17px;color:#7B8290">每週 commit 數（週一起）</div>
+<div class="vbar" style="left:85px;width:742px;top:220px;height:282px;--bw:93px">
+ <div class="on"><em>821</em><i style="height:253px"></i><span>8/24</span></div>
+ <div><em>400</em><i style="height:123px"></i><span>8/31</span></div>
+ <div><em>523</em><i style="height:161px"></i><span>9/7</span></div>
+ <div><em>390</em><i style="height:120px"></i><span>9/14</span></div>
+ <div><em>391</em><i style="height:120px"></i><span>9/21</span></div>
+ <div><em>216</em><i style="height:67px"></i><span>9/28</span></div>
+ <div><em>514</em><i style="height:158px"></i><span>10/5</span></div>
+</div>
+<div style="position:absolute;left:875px;right:86px;top:198px;display:flex;flex-direction:column;gap:18px">
+ <div class="rl"><h3>8/25 首版 skill</h3><p>同一天出現第一個 Controller（新架構的頁面入口）</p></div>
+ <div class="rl"><h3>第一批頁面</h3><p>後台管理頁一組一組照規則搬</p></div>
+ <div class="rl"><h3>之後回落到每週約 400</h3><p>回頭整理規則，下一段講</p></div>
+</div>
+<div class="ft"><span>01 基建</span><span>02 規則</span><b>03 小規模</b><span>04 再建規則</span><span>05 大規模</span><span>06 收斂</span><span class="sep">·</span><span>9/24 前沒有對話記錄，同時跑幾個 agent 無法統計</span></div>
+</div></div></section>
+<section class="slide" id="s33" aria-label="第 33 頁：第一批頁面做完，9/3 一次補了 7 支 skill"><div class="frame"><div class="cv ">
+<div class="eb">03 小規模放大 · 冒出來的特例</div>
+<h2 class="h">第一批頁面做完，9/3 一次補了 7 支 skill</h2>
+<div class="bd" style="gap:14px">
+ <div class="case card"><span class="chip o">特例</span><h4>舊類別到處被呼叫，不能一次換掉</h4><s>→</s><p>規則：舊類別留薄殼，邏輯搬進新類別</p></div>
+ <div class="case card"><span class="chip o">特例</span><h4>登入、權限的結果散成一堆數字和陣列</h4><s>→</s><p>規則：結果包成有名字的物件</p></div>
+ <div class="case card"><span class="chip o">特例</span><h4>全站資料層的寫法不一致</h4><s>→</s><p>9/5 依全站稽核結果調整資料層規則</p></div>
+ <div class="co end">小規模放大的價值：<b>用少量頁面先把特例逼出來</b>，在放大之前補進規則。</div>
+</div>
+<div class="ft"><span>01 基建</span><span>02 規則</span><b>03 小規模</b><span>04 再建規則</span><span>05 大規模</span><span>06 收斂</span></div>
+</div></div></section>
+<section class="slide" id="s34" aria-label="第 34 頁：半天、7 個 PR，被糾正最多次的那條寫進 skill"><div class="frame"><div class="cv ">
+<div class="eb">03 小規模放大 · 一個特例怎麼變成規則</div>
+<h2 class="h">半天、7 個 PR，被糾正最多次的那條寫進 skill</h2>
+<div class="bd">
+ <div class="flow" style="height:172px;gap:0">
+  <div class="card"><div class="k">9/3 凌晨到中午</div><h4 style="font-size:21px">做第一批</h4><p>後台登入頁，7 個 PR</p></div><s>→</s>
+  <div class="card warn"><div class="k or">反覆出現</div><h4 style="font-size:21px">同一件事一直被糾正</h4><p>AI 讓新程式去呼叫舊程式</p></div><s>→</s>
+  <div class="card tb"><div class="k">9/3</div><h4 style="font-size:21px">寫進 skill</h4><p>舊呼叫端留薄殼，改呼叫新程式，不是反過來</p></div><s>→</s>
+  <div class="card tb"><div class="k">之後</div><h4 style="font-size:21px">下一批照做</h4><p>不用再糾正</p></div>
+ </div>
+ <div class="g2 end">
+  <div class="co" style="padding:16px 24px">「這條方向性原則之前沒寫進 skill，<b>是這次工作被糾正最多次的一條。</b>」<small style="display:block;font-size:16px;color:#7B8290;margin-top:6px">— 9/3 PR 說明</small></div>
+  <div class="rl" style="align-self:start;margin-top:0"><h3>同一次還補了</h3><p>兩種頁面派送的差別、樣板單純的逐步做法、多語系的新情境、列舉的用法</p></div>
+ </div>
+</div>
+<div class="ft"><span>01 基建</span><span>02 規則</span><b>03 小規模</b><span>04 再建規則</span><span>05 大規模</span><span>06 收斂</span></div>
+</div></div></section>
+<section class="slide" id="s35" aria-label="第 35 頁：舊類別留薄殼：呼叫端一個都不用改"><div class="frame"><div class="cv ">
+<div class="eb">03 小規模放大 · 薄層</div>
+<h2 class="h">舊類別留薄殼：呼叫端一個都不用改</h2>
+<div class="bd">
+ <div class="g2" style="align-items:start">
+<pre class="code"><i class="lb">之前：邏輯全在舊類別，到處被呼叫</i><i class="c">// 全站幾十個地方在呼叫它</i><i>class LegacyAuth {</i><i>  static checkLogin(): number {</i><i class="d">    // 200 行：讀 cookie、查資料庫、</i><i class="d">    // 寫 session、算權限…</i><i>  }</i><i>}</i></pre>
+<pre class="code"><i class="lb">之後：簽名不變，只剩薄殼</i><i>class LegacyAuth {</i><i>  static checkLogin(): number {</i><i class="a">    const r = container</i><i class="a">      .get(LoginResolver).resolve();</i><i class="a">    return r.ok ? r.userId : 0;</i><i>  }</i><i>}</i><i class="a">interface LoginResolver {</i><i class="a">  resolve(): LoginResult;</i><i class="a">}</i></pre>
+ </div>
+ <div class="g3 end">
+  <div class="rl"><h3>呼叫端不動</h3><p>簽名與回傳格式不變</p></div>
+  <div class="rl"><h3>正本在新類別</h3><p>方向不能反過來</p></div>
+  <div class="rl"><h3>新類別可注入</h3><p>測試換得掉、能平行改</p></div>
+ </div>
+</div>
+<div class="ft"><span>01 基建</span><span>02 規則</span><b>03 小規模</b><span>04 再建規則</span><span>05 大規模</span><span>06 收斂</span><span class="sep">·</span><span>示意程式碼</span></div>
+</div></div></section>
+<section class="slide" id="s36" aria-label="第 36 頁：再建立規則"><div class="frame"><div class="cv alt">
+<div class="sec"><div class="no">04</div><h2>再建立規則</h2><p>放大之前的測試：規則夠不夠撐？</p></div>
+<div class="ft"><span>01 基建</span><span>02 規則</span><span>03 小規模</span><b>04 再建規則</b><span>05 大規模</span><span>06 收斂</span></div>
+</div></div></section>
+<section class="slide" id="s37" aria-label="第 37 頁：五週把規則從 6 支整理到 22 支"><div class="frame"><div class="cv ">
+<div class="eb">04 再建立規則 · 9/3–10/11</div>
+<h2 class="h">五週把規則從 6 支整理到 22 支</h2>
+<div class="bd">
+ <div class="tl" style="--w:179px">
+  <div><i></i><span>9/3</span><b>一次補 7 支</b><small>第一批頁面的特例</small></div>
+  <div><i></i><span>9/5</span><b>全站稽核</b><small>依結果調資料層</small></div>
+  <div><i></i><span>9/8</span><b>全部重寫</b><small>整批重整</small></div>
+  <div><i></i><span>9/9</span><b>第一個守門測試</b><small>規則變成測試</small></div>
+  <div><i></i><span>9/14</span><b>ATDD 寫進<br>CLAUDE.md</b><small>測試風格成文</small></div>
+  <div class="on"><i></i><span>10/11 放手前</span><b class="blue" style="font-size:53px;line-height:1.1;letter-spacing:.08em">22 支</b><small>累計調整 82 次</small></div>
+ </div>
+ <div class="g2 end" style="margin-bottom:-8px">
+  <div class="rl"><h3>產出放慢</h3><p>這五週每週約 200–500 個 commit，比 8/24 那週少一半</p></div>
+  <div class="rl"><h3>邊做邊調</h3><p>9/13 前調整 44 次、之後 38 次；不是一次寫完</p></div>
+ </div>
+</div>
+<div class="ft"><span>01 基建</span><span>02 規則</span><span>03 小規模</span><b>04 再建規則</b><span>05 大規模</span><span>06 收斂</span></div>
+</div></div></section>
+<section class="slide" id="s38" aria-label="第 38 頁：規則本身也要重構：9/8 照 8 條原則重寫全部 skill"><div class="frame"><div class="cv ">
+<div class="eb">04 再建立規則 · 9/8 全部重寫</div>
+<h2 class="h">規則本身也要重構：9/8 照 8 條原則重寫全部 skill</h2>
+<div class="bd" style="gap:16px">
+ <div class="g4 eight">
+  <div class="card"><b class="n">1</b><h4>去敘事</h4><small>不寫「那天我們發現…」</small></div>
+  <div class="card"><b class="n">2</b><h4>去時間點綁定</h4><small>不寫「這次的 PR」「最近」</small></div>
+  <div class="card"><b class="n">3</b><h4>代名詞化</h4><small>寫通則，不綁特定一頁</small></div>
+  <div class="card"><b class="n">4</b><h4>條列化</h4><small>一條一個判斷</small></div>
+  <div class="card"><b class="n">5</b><h4>拉平子階段</h4><small>不要層層巢狀</small></div>
+  <div class="card"><b class="n">6</b><h4>留下「為什麼」</h4><small>精簡，但保留判斷依據</small></div>
+  <div class="card"><b class="n">7</b><h4>保留技術錨點</h4><small>類別名、函式名、路徑</small></div>
+  <div class="card to"><b class="n or">8</b><h4>不該寫就不要寫</h4><small>寫越多，越容易被忽略</small></div>
+ </div>
+ <div class="co end">第一版是邊做邊記的<b>故事</b>，AI 會把故事當成歷史讀；重寫後是<b>條件與做法</b>，AI 才知道什麼時候該照做。</div>
+</div>
+<div class="ft"><span>01 基建</span><span>02 規則</span><span>03 小規模</span><b>04 再建規則</b><span>05 大規模</span><span>06 收斂</span><span class="sep">·</span><span>8 條原則出自 9/8 的 PR 說明</span></div>
+</div></div></section>
+<section class="slide" id="s39" aria-label="第 39 頁：把規則寫成會失敗的測試，AI 違規就紅燈"><div class="frame"><div class="cv ">
+<div class="eb">04 再建立規則 · 守門測試</div>
+<h2 class="h">把規則寫成會失敗的測試，AI 違規就紅燈</h2>
+<div class="bd">
+ <div class="g2" style="align-items:start">
+<pre class="code"><i class="lb">守門測試：掃程式碼，不是測功能</i><i>test("Controller 不可以直接寫 SQL", () =&gt; {</i><i>  for (const f of glob("src/controllers/**")) {</i><i class="a">    expect(read(f)).not.toMatch(</i><i class="a">      /SELECT|INSERT|UPDATE|DELETE/);</i><i>  }</i><i>});</i></pre>
+  <div style="display:flex;flex-direction:column;gap:18px">
+   <div class="card tb" style="height:125px"><h4>寫在文件裡</h4><p>AI 可能沒讀到、讀了也可能忘</p></div>
+   <div class="card tb" style="height:125px"><h4>寫成測試</h4><p>每次 CI 都跑，違規直接擋下，指出哪個檔</p></div>
+  </div>
+ </div>
+ <div class="end" style="display:flex;align-items:baseline;gap:18px;margin-bottom:-6px"><b class="m blue" style="font-size:66px;line-height:1">10</b><span style="font-size:21px;color:#4B5361">個守門測試檔，放手前已經在跑（第一個在 9/9）</span></div>
+</div>
+<div class="ft"><span>01 基建</span><span>02 規則</span><span>03 小規模</span><b>04 再建規則</b><span>05 大規模</span><span>06 收斂</span><span class="sep">·</span><span>示意程式碼</span></div>
+</div></div></section>
+<section class="slide" id="s40" aria-label="第 40 頁：放大之前的家底"><div class="frame"><div class="cv ">
+<div class="eb">04 再建立規則 · 10/11 放手前</div>
+<h2 class="h">放大之前的家底</h2>
+<div class="bd" style="gap:0">
+ <div class="g3 stats6">
+  <div class="rl"><b class="m blue">13,056</b><p>個測試方法</p></div>
+  <div class="rl"><b class="m blue">22</b><p>支 skill，調整 82 次</p></div>
+  <div class="rl"><b class="m blue">10</b><p>個守門測試檔</p></div>
+  <div class="rl"><b class="m blue">182</b><p>個 Repository 類別</p></div>
+  <div class="rl"><b class="m blue">42</b><p>個用假 HTTP client 的測試檔</p></div>
+  <div class="rl"><b class="m or">1,387</b><p>個檔案還在直接寫 SQL（起點 3,774）</p></div>
+ </div>
+ <div class="co end">這不是「準備完了」，是<b>規則、測試、守門都到了一個敢放大的程度</b>；還缺什麼，下一頁看。</div>
+</div>
+<div class="ft"><span>01 基建</span><span>02 規則</span><span>03 小規模</span><b>04 再建規則</b><span>05 大規模</span><span>06 收斂</span></div>
+</div></div></section>
+<section class="slide" id="s41" aria-label="第 41 頁：放手那週，規則裡有什麼、缺什麼"><div class="frame"><div class="cv ">
+<div class="eb">04 再建立規則 · 還缺什麼</div>
+<h2 class="h">放手那週，規則裡有什麼、缺什麼</h2>
+<div class="bd">
+ <div class="g2">
+  <div class="card tb have" style="padding:28px 30px"><span class="chip">已經有</span><h4>寫法慣例</h4><h4>動手前要有真實 HTTP 的回歸測試</h4><h4>搬畫面時用同一組輸入跑舊版，逐字比對</h4></div>
+  <div class="card to have" style="padding:28px 30px"><span class="chip o">還沒有</span><h4>東西該放哪</h4><h4>檔案和類別叫什麼</h4><h4>什麼情況共用、什麼情況分開</h4></div>
+ </div>
+ <p class="ld end" style="margin-bottom:6px;font-size:23px">右邊缺的這些，<b class="or">放大之後就看得到後果。</b></p>
+</div>
+<div class="ft"><span>01 基建</span><span>02 規則</span><span>03 小規模</span><b>04 再建規則</b><span>05 大規模</span><span>06 收斂</span></div>
+</div></div></section>
+<section class="slide" id="s42" aria-label="第 42 頁：大規模放大"><div class="frame"><div class="cv alt">
+<div class="sec"><div class="no">05</div><h2>大規模放大</h2><p>多個 session＋subagent：產出放大從哪裡來？</p></div>
+<div class="ft"><span>01 基建</span><span>02 規則</span><span>03 小規模</span><span>04 再建規則</span><b>05 大規模</b><span>06 收斂</span></div>
+</div></div></section>
+<section class="slide" id="s43" aria-label="第 43 頁：放大後，每週產出是前四週的 5–10 倍"><div class="frame"><div class="cv ">
+<div class="eb">05 大規模放大 · 產出</div>
+<h2 class="h">放大後，每週產出是前四週的 5–10 倍</h2>
+<div style="position:absolute;left:85px;top:176px;font-size:17px;color:#7B8290">每週 commit 數</div>
+<div class="vbar" style="left:85px;width:782px;top:212px;height:283px;--bw:118px">
+ <div><em>390</em><i style="height:34px"></i><span>9/14</span></div>
+ <div><em>391</em><i style="height:34px"></i><span>9/21</span></div>
+ <div><em>216</em><i style="height:19px"></i><span>9/28</span></div>
+ <div><em>514</em><i style="height:45px"></i><span>10/5</span></div>
+ <div class="on"><em>2,829</em><i style="height:246px"></i><span>10/12</span></div>
+ <div class="on"><em>2,477</em><i style="height:215px"></i><span>10/19</span></div>
+</div>
+<div class="stack3" style="position:absolute;left:915px;right:86px;top:178px">
+ <div class="rl"><b class="m blue">6.5×</b><p>commit 數</p></div>
+ <div class="rl"><b class="m blue">10×</b><p>合併的 PR（168 → 1,723）</p></div>
+ <div class="rl"><b class="m blue">5.1×</b><p>異動行數（新增＋刪除，24 萬 → 123 萬）</p></div>
+</div>
+<div class="ft"><span>01 基建</span><span>02 規則</span><span>03 小規模</span><span>04 再建規則</span><b>05 大規模</b><span>06 收斂</span><span class="sep">·</span><span>放大兩週（10/12、10/19 兩個日曆週）平均 ÷ 前四週平均</span></div>
+</div></div></section>
+<section class="slide" id="s44" aria-label="第 44 頁：單個 agent 沒變快，是同時跑的變多了"><div class="frame"><div class="cv ">
+<div class="eb">05 大規模放大 · 拆解</div>
+<h2 class="h">單個 agent 沒變快，是同時跑的變多了</h2>
+<div class="bd">
+ <div class="mul">
+  <div class="card" style="width:235px"><small>工作時間（每週）</small><b class="m">2.0×</b><small class="m">63h → 127h</small></div><s>×</s>
+  <div class="card fill" style="width:290px"><small>同時在跑的 agent</small><b class="m" style="font-size:84px">3.4×</b><small class="m">2.1 → 7.2 個</small></div><s>×</s>
+  <div class="card" style="width:235px"><small>每個 agent 小時的 commit</small><b class="m" style="color:#7B8290">1.05×</b><small class="m">2.8 → 2.9</small></div><s>=</s>
+  <div class="card" style="flex:1"><small>相乘</small><h4 style="margin-top:6px">吻合整週<br>commit 倍數</h4></div>
+ </div>
+ <div class="g2 end">
+  <div class="rl"><h3>第一層：多個 session</h3><p>同時平均約 3.6 個；兩層合計約 7.5 個</p></div>
+  <div class="rl"><h3>第二層：subagent</h3><p>同時平均約 4.4 個（全部 session 合計）</p></div>
+ </div>
+</div>
+<div class="ft"><span>01 基建</span><span>02 規則</span><span>03 小規模</span><span>04 再建規則</span><b>05 大規模</b><span>06 收斂</span><span class="sep">·</span><span>拆解基準：有對話記錄的 9/28、10/5</span></div>
+</div></div></section>
+<section class="slide" id="s45" aria-label="第 45 頁：為什麼拆得開：AI 只需要讀介面和測試"><div class="frame"><div class="cv ">
+<div class="eb">05 大規模放大 · 介面</div>
+<h2 class="h">為什麼拆得開：AI 只需要讀介面和測試</h2>
+<div class="bd">
+ <div style="display:flex;gap:16px;align-items:stretch;height:193px">
+<pre class="code" style="width:370px;flex:none"><i class="lb">① 介面：要做什麼</i><i>interface OrderQuery {</i><i>  listFor(userId: number)</i><i>    : Promise&lt;OrderSummary[]&gt;;</i><i>}</i></pre>
+<pre class="code" style="width:411px;flex:none"><i class="lb">② 測試：做到什麼算對</i><i>test("訂單列表顯示總額", async () =&gt; {</i><i>  await loginAsMember(7);</i><i>  const html = await get("/orders");</i><i>  expect(html).toContain("1,280.50");</i><i>});</i></pre>
+<pre class="code dim" style="flex:1"><i class="lb">③ 實作：細節藏在這</i><i>class SqlOrderQuery</i><i>  implements OrderQuery {</i><i>  <span class="c">// …兩百行…</span></i><i>}</i></pre>
+ </div>
+ <div class="g3 end">
+  <div class="rl"><h3>可以注入</h3><p>測試換成假的 OrderQuery</p></div>
+  <div class="rl"><h3>可以平行</h3><p>一個介面一個範圍，subagent 各做各的</p></div>
+  <div class="rl"><h3>少讀細節</h3><p>先讀 ① ②，需要時才進 ③</p></div>
+ </div>
+</div>
+<div class="ft"><span>01 基建</span><span>02 規則</span><span>03 小規模</span><span>04 再建規則</span><b>05 大規模</b><span>06 收斂</span><span class="sep">·</span><span>示意程式碼；「少讀細節」是設計意圖</span></div>
+</div></div></section>
+<section class="slide" id="s46" aria-label="第 46 頁：人定判準，主 agent 調度，subagent 執行"><div class="frame"><div class="cv ">
+<div class="eb">05 大規模放大 · 任務拆解</div>
+<h2 class="h">人定判準，主 agent 調度，subagent 執行</h2>
+<div class="bd" style="gap:16px">
+ <div class="lane"><div><small class="m blue">人</small><h4>判準</h4></div><div class="card tb" style="height:74px;padding:16px 22px"><p class="ink">什麼算做完、範圍、不能碰什麼</p></div></div>
+ <div class="lane"><div><small class="m">主 agent（session）同時 3–4 個（最多 9）</small><h4>調度與審查</h4></div><div class="card" style="height:104px;padding:14px 24px"><p class="ink">讀入口 skill，把要讀的 skill 點名給 subagent；審查回報，自己幾乎不改檔（約 0.4%）</p></div></div>
+ <div class="lane"><div><small class="m or">subagent 同時 4–5 個（最多 21）</small><h4>一個範圍一件事</h4></div><div class="g3" style="gap:12px">
+  <div class="card" style="padding:14px 20px;height:94px"><h4 style="font-size:20px">範圍 A</h4><small style="margin-top:2px">獨立工作目錄</small></div>
+  <div class="card" style="padding:14px 20px"><h4 style="font-size:20px">範圍 B</h4><small style="margin-top:2px">獨立工作目錄</small></div>
+  <div class="card" style="padding:14px 20px"><h4 style="font-size:20px">範圍 C</h4><small style="margin-top:2px">獨立工作目錄</small></div></div></div>
+ <p class="ld end" style="margin-bottom:6px;font-size:23px;color:#1A1D22">主 agent 只記得<b class="blue">要重構什麼</b>，細節交給 subagent。</p>
+</div>
+<div class="ft"><span>01 基建</span><span>02 規則</span><span>03 小規模</span><span>04 再建規則</span><b>05 大規模</b><span>06 收斂</span><span class="sep">·</span><span>數字為放手那週同時活躍的平均</span></div>
+</div></div></section>
+<section class="slide" id="s47" aria-label="第 47 頁：誰來推動下一步：我們的 flow 換了三次"><div class="frame"><div class="cv ">
+<div class="eb">05 大規模放大 · 誰來推動下一步</div>
+<h2 class="h">誰來推動下一步：我們的 flow 換了三次</h2>
+<div class="bd">
+ <div class="flow" style="height:262px;gap:0">
+  <div class="card" style="padding:24px 26px"><span class="chip ol">第一代</span><h4 style="margin-top:6px;font-size:25px">/loop 指令定時跑</h4><p>session 自己每隔一段時間醒來，檢查進度、決定下一步</p><small>缺點：沒事也要醒，有事要等下一輪</small></div><s>→</s>
+  <div class="card tb" style="padding:24px 26px"><span class="chip">第二代</span><h4 style="margin-top:6px;font-size:25px">agent 與 session 互動</h4><p>subagent 做完叫醒主 session；主 session 再傳訊息給同一個 agent 續做，一來一回</p><small>不用輪詢，事件來了才動</small></div><s>→</s>
+  <div class="card to" style="padding:24px 26px"><span class="chip o">第三代</span><h4 style="margin-top:6px;font-size:25px">session 與 session 互動</h4><p>不同 session 之間互相交辦，例如重構線做完，通知審查線接手</p><small>一條線一個主題，線與線之間自己串</small></div>
+ </div>
+ <div class="g2 end" style="margin-bottom:-8px">
+  <div class="rl"><small>功能其實都早就有（Claude Code changelog）</small><p class="ink" style="margin-top:4px">agent 叫醒主 session 2025-12（單向）&ensp;·&ensp;/loop 2026-03&ensp;·&ensp;agent 一來一回 2026-03&ensp;·&ensp;session 互傳 2026-06（本機）／08（跨機器）</p></div>
+  <div class="rl"><h3>換代的關鍵不是功能出來，是我們想通怎麼用</h3><p>每換一次，誰推動下一步、規則怎麼交接，都要重新設計</p></div>
+ </div>
+</div>
+<div class="ft"><span>01 基建</span><span>02 規則</span><span>03 小規模</span><span>04 再建規則</span><b>05 大規模</b><span>06 收斂</span><span class="sep">·</span><span>日期依 CHANGELOG 版本對 npm 發佈時間</span></div>
+</div></div></section>
+<section class="slide" id="s48" aria-label="第 48 頁：派給 subagent 的任務，只寫這幾件事"><div class="frame"><div class="cv ">
+<div class="eb">05 大規模放大 · 派工說明</div>
+<h2 class="h">派給 subagent 的任務，只寫這幾件事</h2>
+<div class="bd" style="flex-direction:row;gap:34px;bottom:120px">
+<pre class="code" style="width:588px;flex:none;align-self:flex-start"><i class="lb">派工說明（格式示意）</i><i>任務：訂單列表頁，補回歸測試＋改成 Controller</i><i>已知現況：入口在 pages/orders，已有 2 個測試</i><i class="a">完成條件：端點測試全綠、守門測試通過</i><i class="d">不做什麼：不碰其他頁、發現缺陷只記錄不修</i><i>必讀 skill：測試怎麼寫、重構流程</i><i>回報：第一行列出實際讀了哪些 skill</i></pre>
+ <div style="flex:1;display:flex;flex-direction:column;gap:14px">
+  <div class="card tb" style="flex:1.2"><h4>共通紀律不重寫</h4><p>寫在 skill 和 CLAUDE.md，派工只寫「這一件」的事</p></div>
+  <div class="card tb" style="flex:1.2"><h4>「不做什麼」最重要</h4><p>範圍一模糊，subagent 就會順手多改，飄移跟著來</p></div>
+  <div class="card to" style="flex:1"><h4>回報要可核對</h4><p>讀了哪些 skill、跑了哪些測試，主 agent 才審得了</p></div>
+ </div>
+</div>
+<div class="ft"><span>01 基建</span><span>02 規則</span><span>03 小規模</span><span>04 再建規則</span><b>05 大規模</b><span>06 收斂</span><span class="sep">·</span><span>格式示意；後來整理成固定範本</span></div>
+</div></div></section>
+<section class="slide" id="s49" aria-label="第 49 頁：撐過 compact 的，是寫進檔案的東西"><div class="frame"><div class="cv ">
+<div class="eb">05 大規模放大 · 跑得久</div>
+<h2 class="h">撐過 compact 的，是寫進檔案的東西</h2>
+<p style="position:absolute;left:85px;top:302px;margin:0;font-size:46px;line-height:1.2;font-weight:700;color:#4B5361">只在對話裡講過的，<br>壓縮後會被<span class="or">摘要掉</span>。</p>
+<p style="position:absolute;left:85px;top:424px;width:545px;margin:0;font-size:21px;line-height:1.6;color:#4B5361">一個決定只要會影響之後的工作，就寫進檔案。主 agent 跑得再久、壓縮好幾次，還記得自己在做什麼。</p>
+<div style="position:absolute;left:664px;right:86px;top:254px;display:flex;flex-direction:column;gap:12px">
+ <div class="card kv"><span class="chip">CLAUDE.md</span><p class="ink">共通規則</p></div>
+ <div class="card kv"><span class="chip">memory</span><p class="ink">已定案、不再問的決定</p></div>
+ <div class="card kv"><span class="chip">skill</span><p class="ink">做法與門檻</p></div>
+ <div class="card kv"><span class="chip o">issue／PR</span><p class="ink">例外、進度與交接</p></div>
+</div>
+<div class="ft"><span>01 基建</span><span>02 規則</span><span>03 小規模</span><span>04 再建規則</span><b>05 大規模</b><span>06 收斂</span></div>
+</div></div></section>
+<section class="slide" id="s50" aria-label="第 50 頁：放手時，規則在跑，循環也在轉"><div class="frame"><div class="cv ">
+<div class="eb">05 大規模放大 · 規則自己跑</div>
+<h2 class="h">放手時，規則在跑，循環也在轉</h2>
+<div class="bd">
+ <div class="g3" style="height:181px">
+  <div class="card tb"><h4>規則驅動執行</h4><p>subagent 照 skill、CLAUDE.md、memory 做，不用人逐一交代</p></div>
+  <div class="card warn"><h4>特例持續進 issue</h4><b class="m or" style="font-size:52px;line-height:1.2">≈670</b><p class="ink">筆 issue，放手那週</p></div>
+  <div class="card tb"><h4>邊跑邊寫回規則</h4><b class="blue" style="font-size:54px;line-height:1.15">88</b><p>次 skill 調整，放手那週</p></div>
+ </div>
+ <div class="co end">放手第一天就補了三條規則：資料庫狀態欄位轉列舉、不抽只有一個呼叫端的薄殼、非原子寫入要在 PR 標記。<b>規則不是放手前寫完的，是放手時一起長的。</b></div>
+</div>
+<div class="ft"><span>01 基建</span><span>02 規則</span><span>03 小規模</span><span>04 再建規則</span><b>05 大規模</b><span>06 收斂</span><span class="sep">·</span><span>issue 數只算 GitHub</span></div>
+</div></div></section>
+<section class="slide" id="s51" aria-label="第 51 頁：大規模放大後的收斂"><div class="frame"><div class="cv blue">
+<div class="sec" style="--sn:#F6F4EF;--ss:#E3E7EC"><div class="no">06</div><h2>大規模放大後的收斂</h2><p>放大的代價是什麼？怎麼收回來？</p></div>
+<div class="ft" style="color:#E3E7EC"><span>01 基建</span><span>02 規則</span><span>03 小規模</span><span>04 再建規則</span><span>05 大規模</span><span>06 收斂</span></div>
+</div></div></section>
+<section class="slide" id="s52" aria-label="第 52 頁：57%"><div class="frame"><div class="cv dark">
+<div class="eb" style="color:#8FB0F0">06 收斂 · 代價</div>
+<div style="position:absolute;left:92px;top:240px;font-size:206px;line-height:1;font-weight:700;color:#F2A26B;letter-spacing:-.02em">57%</div>
+<div style="position:absolute;left:565px;right:20px;top:258px">
+ <p style="margin:0;font-size:30px;line-height:1.4;font-weight:700">一週新增的 1,547 個檔案<br><span style="color:#F2A26B">875 個</span>之後被刪或搬走</p>
+ <p style="margin:12px 0 0;font-size:20px;color:#9AA0AA">其中 98% 發生在同一週內</p>
+ <p style="margin:26px 0 0;font-size:20px;color:#E3E7EC">飄移：AI 照當下看到的上下文做事，結構和寫法彼此不一致，之後得重做</p>
+</div>
+<div class="ft" style="--cur:#F2A26B"><span>01 基建</span><span>02 規則</span><span>03 小規模</span><span>04 再建規則</span><span>05 大規模</span><b>06 收斂</b><span class="sep">·</span><span>10/12–10/20 新增的正式程式碼檔案；搬移也算在內</span></div>
+</div></div></section>
+<section class="slide" id="s53" aria-label="第 53 頁：是 AI 寫錯了嗎？大多不是"><div class="frame"><div class="cv ">
+<div class="eb">06 收斂 · 原因</div>
+<h2 class="h">是 AI 寫錯了嗎？大多不是</h2>
+<div style="position:absolute;left:85px;top:178px;width:899px;height:441px;background:#1E4FB5;border-radius:12px;color:#F6F4EF">
+ <div style="position:absolute;left:40px;top:192px;font-size:124px;line-height:1;font-weight:700">約 9 成</div>
+ <p style="position:absolute;left:40px;top:345px;margin:0;font-size:25px;font-weight:700">規則缺口：放哪、叫什麼、共用還是分開</p>
+ <p style="position:absolute;left:40px;top:385px;margin:0;font-size:20px;color:#E3E7EC">行為沒變、測試全綠。被推翻的是結構，不是邏輯。</p>
+</div>
+<div class="card warn" style="position:absolute;left:996px;right:86px;top:178px;height:441px">
+ <div style="position:absolute;left:20px;bottom:30px"><b class="or" style="font-size:38px;line-height:1.2;display:block">約 1 成</b><b style="font-size:20px">設計本身不對</b></div>
+</div>
+<div class="ft"><span>01 基建</span><span>02 規則</span><span>03 小規模</span><span>04 再建規則</span><span>05 大規模</span><b>06 收斂</b><span class="sep">·</span><span>依 commit 訊息分類</span></div>
+</div></div></section>
+<section class="slide" id="s54" aria-label="第 54 頁：875 個檔案，為什麼消失"><div class="frame"><div class="cv ">
+<div class="eb">06 收斂 · 原因</div>
+<h2 class="h">875 個檔案，為什麼消失</h2>
+<div style="position:absolute;left:85px;right:86px;top:178px;height:62px;display:flex;gap:3px;border-radius:8px;overflow:hidden">
+ <i style="flex:446;background:#17398C"></i><i style="flex:401;background:#1E4FB5"></i><i style="flex:149;background:#5F86D3"></i><i style="flex:34;background:#9DB5E8"></i><i style="flex:114;background:#B4511C"></i>
+</div>
+<div class="why" style="position:absolute;left:85px;right:86px;top:252px">
+ <div style="left:0"><b class="blue">39%</b><p>搬到新的放置位置</p><small class="m">338 檔</small></div>
+ <div style="left:432px"><b class="blue">35%</b><p>兩個版本的空殼併成共用</p><small class="m">306 檔</small></div>
+ <div style="left:818px"><b class="blue">13%</b><p>命名統一</p><small class="m">110 檔</small></div>
+ <div style="left:970px"><b class="or">10%</b><p>移除多餘抽象</p><small class="m">91 檔＋合併 3%</small></div>
+</div>
+<p style="position:absolute;left:85px;top:586px;margin:0;font-size:21px;color:#4B5361"><b class="blue">藍色</b>＝規則缺口（約 9 成）&emsp;&emsp;<b class="or">橘色</b>＝設計不對（約 1 成）</p>
+<div class="ft"><span>01 基建</span><span>02 規則</span><span>03 小規模</span><span>04 再建規則</span><span>05 大規模</span><b>06 收斂</b><span class="sep">·</span><span>依刪除或改名的 commit 訊息分類，共 115 個 commit</span></div>
+</div></div></section>
+<section class="slide" id="s55" aria-label="第 55 頁：AI 照著舊模式做，沒有錯，只是規則還沒有"><div class="frame"><div class="cv ">
+<div class="eb">06 收斂 · 例子</div>
+<h2 class="h">AI 照著舊模式做，沒有錯，只是規則還沒有</h2>
+<p style="position:absolute;left:85px;top:158px;margin:0;font-size:20px;color:#4B5361">情境：系統有 A、B 兩個版本，大部分頁面行為一樣；舊程式習慣「一個版本一個資料夾」。</p>
+<div class="g2" style="position:absolute;left:85px;right:86px;top:211px;align-items:start">
+<pre class="code"><i class="lb">放手時：每頁都建兩份空殼</i><i class="c">// a/orders-page.ts</i><i class="d">export class OrdersPageA extends OrdersPage {}</i><i class="c">// b/orders-page.ts</i><i class="d">export class OrdersPageB extends OrdersPage {}</i><i class="c">// routes.ts</i><i>route("a/orders", OrdersPageA);</i><i>route("b/orders", OrdersPageB);</i></pre>
+<pre class="code"><i class="lb">補上規則：行為相同就共用，不建空殼</i><i class="c">// routes.ts</i><i class="a">route("a/orders", OrdersPage);</i><i class="a">route("b/orders", OrdersPage);</i><i> </i><i class="c">// a/、b/ 底下的空殼全部刪掉</i></pre>
+</div>
+<div style="position:absolute;left:85px;top:556px;display:flex;align-items:baseline;gap:18px"><b class="blue" style="font-size:66px;line-height:1">306</b><span style="font-size:24px;color:#1A1D22">個空殼檔案，因為一條規則一次刪掉。測試全程都是綠的。</span></div>
+<div class="ft"><span>01 基建</span><span>02 規則</span><span>03 小規模</span><span>04 再建規則</span><span>05 大規模</span><b>06 收斂</b><span class="sep">·</span><span>示意程式碼</span></div>
+</div></div></section>
+<section class="slide" id="s56" aria-label="第 56 頁：飄移看得見：同一件事的寫法越來越多"><div class="frame"><div class="cv ">
+<div class="eb">06 收斂 · 訊號</div>
+<h2 class="h">飄移看得見：同一件事的寫法越來越多</h2>
+<div class="g2" style="position:absolute;left:85px;right:86px;top:178px;height:441px">
+ <div class="card tb drift"><h4>抽象測試基底類別</h4><div class="ba"><span class="m">42</span><b class="m blue">185</b></div><div class="bl"><span>放手前</span><span>→</span><span>放手後</span></div><p class="ink"><b>4 倍</b>：一週內長出 140 多個</p></div>
+ <div class="card to drift"><h4>登入輔助的不同寫法</h4><div class="ba"><span class="m">20</span><b class="m or">42</b></div><div class="bl"><span>放手前</span><span>→</span><span>放手後</span></div><p class="ink"><b>2 倍</b>：就是基建段說的「沒先定下來，寫法就會分岔」</p></div>
+</div>
+<div class="ft"><span>01 基建</span><span>02 規則</span><span>03 小規模</span><span>04 再建規則</span><span>05 大規模</span><b>06 收斂</b><span class="sep">·</span><span>文字搜尋計數</span></div>
+</div></div></section>
+<section class="slide" id="s57" aria-label="第 57 頁：收斂三招，都在放手那週內發生"><div class="frame"><div class="cv ">
+<div class="eb">06 收斂 · 怎麼收</div>
+<h2 class="h">收斂三招，都在放手那週內發生</h2>
+<div class="bd">
+ <div class="g3">
+  <div class="card tb"><b class="n">1</b><h4>寫回規則</h4><p>特例從 issue 整理進 skill，一條規則可以一次清掉一整類</p><small class="m">週內 skill 調整 88 次</small></div>
+  <div class="card tb"><b class="n">2</b><h4>比對輸出</h4><p>錄下整頁輸出當基準，結構怎麼重做，行為都不能變</p><small class="m">10/15 第一個整頁輸出快照</small></div>
+  <div class="card tb"><b class="n">3</b><h4>鎖住</h4><p>守門測試擋新違規，舊債登記成名單只減不增</p><small class="m">守門 10 → 52；10/18 舊債名單</small></div>
+ </div>
+ <p class="ld end" style="margin-bottom:6px;font-size:23px;color:#1A1D22">第 1 招前面看過了，接下來看第 2、3 招的程式碼。</p>
+</div>
+<div class="ft"><span>01 基建</span><span>02 規則</span><span>03 小規模</span><span>04 再建規則</span><span>05 大規模</span><b>06 收斂</b></div>
+</div></div></section>
+<section class="slide" id="s58" aria-label="第 58 頁：比對輸出，不讀 diff：結構可以重做，行為不能動"><div class="frame"><div class="cv ">
+<div class="eb">06 收斂 · 比對輸出</div>
+<h2 class="h">比對輸出，不讀 diff：結構可以重做，行為不能動</h2>
+<div class="bd" style="gap:22px">
+ <div class="g2" style="align-items:start">
+<pre class="code"><i class="lb">快照：錄一次整頁輸出當基準，之後每次都拿來比</i><i>test("訂單頁輸出不變", async () =&gt; {</i><i>  await loginAsMember(7);</i><i>  const html = await get("/orders");</i><i class="a">  expect(html).toMatchSnapshot();</i><i>});</i></pre>
+<pre class="code"><i class="lb">AI 重構時偷偷改了行為 → 紅燈</i><i>  &lt;td&gt;訂單 #1024&lt;/td&gt;</i><i class="d">- &lt;td&gt;1,280.50&lt;/td&gt;</i><i class="a">+ &lt;td&gt;1,280.5&lt;/td&gt;</i><i>  &lt;td&gt;已出貨&lt;/td&gt;</i></pre>
+ </div>
+ <div class="flow" style="height:100px;gap:0;margin-top:-10px">
+  <div class="card" style="padding:14px 16px"><small style="margin:0">舊頁面</small><h4 class="blue" style="font-size:21px;margin-top:6px">輸出相同</h4></div><s>→</s>
+  <div class="card" style="padding:14px 16px"><small style="margin:0">搬家</small><h4 class="blue" style="font-size:21px;margin-top:6px">輸出相同</h4></div><s>→</s>
+  <div class="card" style="padding:14px 16px"><small style="margin:0">改名、合併、刪空殼</small><h4 class="blue" style="font-size:21px;margin-top:6px">輸出相同</h4></div><s>→</s>
+  <div class="card warn" style="padding:14px 16px"><small style="margin:0">行為被改</small><h4 class="or" style="font-size:21px;margin-top:6px">輸出不同，擋下</h4></div>
+ </div>
+ <div class="co end">回到開場的問題：<b>敢不看 diff，是因為驗證從讀程式改成比對輸出。</b></div>
+</div>
+<div class="ft"><span>01 基建</span><span>02 規則</span><span>03 小規模</span><span>04 再建規則</span><span>05 大規模</span><b>06 收斂</b><span class="sep">·</span><span>示意程式碼</span></div>
+</div></div></section>
+<section class="slide" id="s59" aria-label="第 59 頁：每發現一種飄移，就多一個守門測試"><div class="frame"><div class="cv ">
+<div class="eb">06 收斂 · 鎖住</div>
+<h2 class="h">每發現一種飄移，就多一個守門測試</h2>
+<div style="position:absolute;left:85px;top:300px;font-size:17px;color:#7B8290">守門測試檔的數量</div>
+<div style="position:absolute;left:85px;top:330px;width:400px;height:170px">
+ <span class="m" style="position:absolute;left:0;top:96px;font-size:40px;font-weight:700;color:#7B8290">10</span>
+ <b style="position:absolute;left:108px;top:0;font-size:160px;line-height:1;color:#1E4FB5">52</b>
+ <div style="position:absolute;left:0;top:140px;font-size:17px;color:#7B8290;display:flex;gap:16px;align-items:center"><span>放手前</span><span style="font-size:24px">→</span><span>放手後</span></div>
+</div>
+<div style="position:absolute;left:664px;right:86px;top:278px;display:flex;flex-direction:column;gap:12px">
+ <div class="card tb" style="padding:16px 22px"><h4 style="margin:0">寫成測試，比寫成文件可靠</h4></div>
+ <div class="card tb" style="padding:16px 22px"><h4 style="margin:0">同樣的錯第二次，就推進結構</h4></div>
+ <div class="card tb" style="padding:16px 22px"><h4 style="margin:0">在 CI 上自動擋，不靠人記得</h4></div>
+</div>
+<div class="ft"><span>01 基建</span><span>02 規則</span><span>03 小規模</span><span>04 再建規則</span><span>05 大規模</span><b>06 收斂</b></div>
+</div></div></section>
+<section class="slide" id="s60" aria-label="第 60 頁：舊債太多改不完？登記成名單，新的進不來"><div class="frame"><div class="cv ">
+<div class="eb">06 收斂 · 鎖住</div>
+<h2 class="h">舊債太多改不完？登記成名單，新的進不來</h2>
+<div class="bd" style="flex-direction:row;gap:38px">
+<pre class="code" style="width:596px;flex:none;align-self:flex-start"><i class="lb">Ratchet：名單內放行，名單外紅燈</i><i class="c">// 已知的舊違規，只准刪不准加</i><i class="a">const KNOWN = new Set([</i><i class="a">  "src/legacy/report.ts",</i><i class="a">  "src/legacy/export.ts",</i><i class="a">]);</i><i>test("新程式不可以直接寫 SQL", () =&gt; {</i><i>  const fresh = scanSql("src/")</i><i>    .filter((f) =&gt; !KNOWN.has(f));</i><i>  expect(fresh).toEqual([]);</i><i>});</i></pre>
+ <div style="flex:1;display:flex;flex-direction:column;gap:18px">
+  <div class="card to" style="height:125px"><h4>名單外：新違規</h4><p>CI 直接失敗，進不來</p></div>
+  <div class="card tb" style="height:125px"><h4>名單內：舊違規</h4><p>先放行、登記在案，慢慢還</p></div>
+  <div class="rl"><small>名單條目：放手前 → 放手後</small><b class="m big" style="margin-top:4px">49 → 1,106</b><small style="margin-top:2px">把找到的舊違規全部登記，不是變糟</small></div>
+ </div>
+</div>
+<div class="ft"><span>01 基建</span><span>02 規則</span><span>03 小規模</span><span>04 再建規則</span><span>05 大規模</span><b>06 收斂</b><span class="sep">·</span><span>示意程式碼；條目數以程式碼行數粗估</span></div>
+</div></div></section>
+<section class="slide" id="s61" aria-label="第 61 頁：同一個循環，轉了兩輪"><div class="frame"><div class="cv alt">
+<div class="eb">06 收斂 · 回顧</div>
+<h2 class="h">同一個循環，轉了兩輪</h2>
+<div class="rounds" style="position:absolute;left:85px;right:86px;top:178px">
+ <span></span><b>放大</b><b>冒出特例</b><b>寫回規則</b><b>鎖住</b>
+ <h4>第一輪</h4><div class="card">8/24 那週，第一批頁面</div><div class="card">舊類別到處被呼叫、結果散亂</div><div class="card">9/3 補 7 支、9/8 全部重寫</div><div class="card">9/9 第一個守門測試</div>
+ <h4>第二輪</h4><div class="card tb">10/12，多 session＋subagent</div><div class="card to">57% 新檔案被推翻</div><div class="card tb">88 次調整、比對輸出</div><div class="card tb">守門 10 → 52、舊債名單</div>
+</div>
+<p class="ld" style="position:absolute;left:85px;top:586px;margin:0;font-size:23px;color:#1A1D22">每轉一輪，規則更完整，<b class="blue">下一次放大就更穩。</b></p>
+</div></div></section>
+<section class="slide" id="s62" aria-label="第 62 頁：〈All Code Is Slop〉講的，我們在重構裡也走了一遍"><div class="frame"><div class="cv ">
+<div class="eb">06 收斂 · 最近很紅的那場演講</div>
+<h2 class="h" style="left:80px">〈All Code Is Slop〉講的，我們在重構裡也走了一遍</h2>
+<div style="position:absolute;left:85px;right:86px;top:163px;height:56px;background:#1A1D22;border-radius:8px;display:flex;align-items:center;gap:18px;padding:0 22px;color:#F6F4EF;font-size:20px"><span class="chip o" style="font-size:15px">Lauren Tan・SpaceX／xAI</span><span>一個月自己合併約 <b style="color:#F2A26B">3,000</b> 個 PR，團隊約 <b style="color:#F2A26B">11,000</b> 個，回退率約 <b style="color:#F2A26B">0.5%</b></span></div>
+<div class="pyr" style="position:absolute;left:85px;right:86px;top:238px">
+ <div><i style="width:413px;background:#8FAAE6;color:#1A1D22">程式碼本身（API、架構、重構）</i><p>我們：共用寫法（loginAsAdmin）、介面、Repository、薄殼</p></div>
+ <div><i style="width:333px;background:#4F7ACF">確定性檢查（lint、型別、測試）</i><p>我們：<b>端點回歸測試</b>、守門測試、舊債名單</p></div>
+ <div><i style="width:253px;background:#1E4FB5">驗證（執行期）</i><p>我們：比對整頁輸出</p></div>
+ <div><i style="width:174px;background:#B4511C">少量文字規則</i><p>我們：CLAUDE.md、skill、memory</p></div>
+</div>
+<div class="co" style="position:absolute;left:85px;right:86px;bottom:101px">她從新產品講，我們從一個 0 測試的舊系統講，<b>走到同一個結論：每糾正 AI 一次，就變成程式碼或測試，而不是再加一行規則。</b></div>
+<div class="ft"><span>01 基建</span><span>02 規則</span><span>03 小規模</span><span>04 再建規則</span><span>05 大規模</span><b>06 收斂</b><span class="sep">·</span><span>Lauren Tan〈All Code Is Slop (Except Mine)〉，AI Engineer</span></div>
+</div></div></section>
+<section class="slide" id="s63" aria-label="第 63 頁：收尾"><div class="frame"><div class="cv ">
+<div class="eb">收尾</div>
+<h2 class="h">放手之前，先問自己五件事</h2>
+<ol class="five" style="position:absolute;left:85px;right:86px;top:177px">
+ <li><b class="m">01</b>有沒有從端點把現有行為釘住的回歸測試？</li>
+ <li><b class="m">02</b>放哪、叫什麼、共用或分開的結構規則，寫了沒有？</li>
+ <li><b class="m">03</b>有沒有先小規模放大一輪，把特例逼出來？</li>
+ <li><b class="m">04</b>守門測試會不會擋住新的違規？驗收是不是不靠 agent 自己說？</li>
+ <li class="hl"><b class="m">05</b>能不能接受第一批產出有一半要重做？</li>
+</ol>
+</div></div></section>
+<section class="slide" id="s64" aria-label="第 64 頁：帶走這一句"><div class="frame"><div class="cv blue">
+<div class="eb" style="color:#F6F4EF">帶走這一句</div>
+<p style="position:absolute;left:85px;right:40px;top:222px;margin:0;font-size:61px;line-height:1.24;font-weight:700">平行會放大產出，重做也會跟著變多。<br>放手之前備好驗證和規則，放手之後收得回來。</p>
+<div style="position:absolute;left:85px;right:86px;top:564px;border-top:2px solid #6F8FD6"></div>
+<div style="position:absolute;left:85px;top:582px;display:flex;align-items:baseline;gap:24px;font-size:20px"><b style="font-size:24px;word-spacing:.4em">謝謝 · Q&amp;A</b><span class="m" style="font-weight:700">Recca Tsai</span><a class="m" href="https://www.threads.com/@tsairecca" target="_blank" rel="noopener">threads.com/@tsairecca</a><a class="m" href="https://github.com/recca0120/" target="_blank" rel="noopener">github.com/recca0120</a></div>
+</div></div></section>
+<section class="slide" id="s65" aria-label="第 65 頁：附錄"><div class="frame"><div class="cv alt">
+<div class="eb">附錄</div>
+<h2 class="h">誠實的限制</h2>
+<div class="g2" style="position:absolute;left:85px;right:86px;top:177px;column-gap:44px">
+ <div class="lim"><p>檔案消失不等於做錯：搬移有時被判成刪除</p><p>9/24 前沒有對話記錄，小規模那輪的平行度無法統計</p><p>有效工作時間依 commit 活動推估，分不出人與 AI</p></div>
+ <div class="lim"><p>原因分類依 commit 訊息，沒有逐一看 diff</p><p>「規則缺口造成重做」是推論，不是對照實驗</p><p>程式碼都是 TypeScript 示意，不是實際程式</p></div>
+</div>
+<div class="co" style="position:absolute;left:85px;right:86px;bottom:101px"><b>趨勢可信，細節請保守。</b>數字來自版本控制與對話記錄的統計，不是嚴謹的研究。</div>
+<div class="ft">附錄</div>
+</div></div></section>
+<section class="slide" id="s66" aria-label="第 66 頁：附錄"><div class="frame"><div class="cv alt">
+<div class="eb">附錄</div>
+<h2 class="h">延伸閱讀</h2>
+<div class="refs" style="position:absolute;left:85px;right:86px;top:177px">
+ <div class="card tb"><a href="https://speakerdeck.com/jame2408/dang-wo-men-kai-shi-bu-du-code-ai-agent-shi-dai-code-review-yu-clean-code-huan-sheng-xia-shi-mo" target="_blank" rel="noopener">當我們開始不讀 Code：AI Agent 時代，Code Review 與 Clean Code 還剩下什麼？</a><small>James Wang，2026 DDD Tour 台南站。談審查端，與本場互補。</small></div>
+ <div class="card tb"><a href="https://www.youtube.com/watch?v=O_zcc6Xl12g" target="_blank" rel="noopener">Lauren Tan：All Code Is Slop (Except Mine)</a><small>AI Engineer 演講。程式碼本身 → 確定性檢查 → 驗證 → 少量文字規則。</small></div>
+ <div class="card"><h4>Sonar：2026 開發者調查</h4><small>96% 的開發者不完全信任 AI 產出，只有 48% 在提交前驗證。</small></div>
+ <div class="card"><h4>Qodo：2026 State of AI Code Quality</h4><small>Verification Is the New Bottleneck。</small></div>
+</div>
+<div class="ft">後兩項為業者調查，數字請當趨勢參考</div>
+</div></div></section>
+</main>
+<nav class="bar" aria-label="簡報控制">
+<button type="button" data-go="-1" aria-label="上一頁">←</button>
+<span class="count" id="count" aria-live="polite">1 / 66</span>
+<button type="button" data-go="1" aria-label="下一頁">→</button>
+<div class="prog" aria-hidden="true"><i id="prog"></i></div>
+<span class="hint">← → 換頁　F 全螢幕</span>
+<button type="button" id="fsBtn">全螢幕</button>
+<a id="postLink" href="https://recca0120.github.io/2026/11/22/ai-refactoring-one-million-lines/" target="_top">文章</a>
+</nav>
+</div>
+<script>
+(()=>{
+const S=[...document.querySelectorAll('.slide')],N=S.length;let i=0;
+const count=document.getElementById('count'),prog=document.getElementById('prog');
+const fit=()=>{const f=S[i].querySelector('.frame');if(f.clientWidth)f.style.setProperty('--k',f.clientWidth/1280)};
+const ro=new ResizeObserver(fit);
+function show(n,push){i=Math.max(0,Math.min(N-1,n));S.forEach((s,k)=>s.classList.toggle('on',k===i));
+ro.disconnect();ro.observe(S[i].querySelector('.frame'));fit();
+count.textContent=(i+1)+' / '+N;prog.style.width=((i+1)/N*100)+'%';
+if(push!==false)history.replaceState(null,'','#'+(i+1));}
+function fromHash(){const m=location.hash.match(/^#(?:s)?(\d+)$/);return m?+m[1]-1:0}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)show(i+ +g.dataset.go)});
+document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;
+const k=e.key;if(k==='ArrowRight'||k==='PageDown'||k===' '){e.preventDefault();show(i+1)}
+else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();show(i-1)}
+else if(k==='Home')show(0);else if(k==='End')show(N-1);
+else if(k==='f'||k==='F')fs();});
+let x0=null,y0=null;const st=document.getElementById('stage');
+st.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+st.addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0],d=t.clientX-x0;if(Math.abs(d)>40&&Math.abs(d)>Math.abs(t.clientY-y0))show(i+(d<0?1:-1));x0=null});
+function fs(){const d=document.documentElement;if(!document.fullscreenElement){(d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d)}else{document.exitFullscreen()}}
+const fb=document.getElementById('fsBtn');if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen))fb.hidden=true;fb.addEventListener('click',fs);
+addEventListener('hashchange',()=>show(fromHash(),false));
+if(window.self!==window.top){const pl=document.getElementById('postLink');if(pl)pl.hidden=true}
+show(fromHash(),false);
+})();
+</script>
+</body>
+</html>
