@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 放手重構之後：規則要跟著階段換｜簡報｜Recca Tsai</title>
+<meta name="description" content="接續 11/22〈一週改一百萬行〉：放手後兩個月的量能、規則怎麼跟著階段換方向，以及測試怎麼寫、怎麼測、重要程度。">
+<link rel="canonical" href="https://recca0120.github.io/2026/12/29/ai-refactoring-after-letting-go/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#1E4FB5;--ink:#1A1D22;--gray:#4B5361;--mute:#7B8290;--paper:#F6F4EF;--alt:#ECE8DF;--card:#FDFCF9;--line:#DAD5C9;--or:#B4511C;--warnbg:#F8E2D5;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,"Noto Sans TC",monospace}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#111318;color:#e9e7e2;font:15px/1.6 var(--sans)}
+.deck{position:relative;height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr)}
+.stage{position:relative;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;overflow:hidden;padding:clamp(6px,2vw,24px)}
+.slide{display:none;width:100%;min-width:0;max-width:calc((100vh - 64px) * 16 / 9)}
+.slide.on{display:block}
+.frame{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.35);background:var(--paper)}
+
+/* ===== 1280×720 畫布，依外框等比縮放 ===== */
+.cv{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;transform:scale(var(--k,1));background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.6;overflow:hidden;-webkit-font-smoothing:antialiased}
+.cv.alt{background:var(--alt)}
+.cv.blue{background:var(--blue);color:var(--paper)}
+.cv.dark{background:#1E232B;color:var(--paper)}
+.cv p{margin:0}
+.cv a{color:inherit}
+.m{font-family:var(--mono)}
+.blue{color:var(--blue)}.or{color:var(--or)}.ink{color:var(--ink)!important}
+.cv b{font-weight:700}
+.eb{position:absolute;left:85px;top:68px;font:700 16px/20px var(--mono);color:var(--blue);word-spacing:.35em;white-space:nowrap}
+.h{position:absolute;left:85px;right:60px;top:94px;margin:0;font-size:37px;line-height:1.3;font-weight:700;white-space:nowrap}
+.bd{position:absolute;left:85px;right:86px;top:178px;bottom:101px;display:flex;flex-direction:column;gap:20px}
+.end{margin-top:auto!important}
+.ft{position:absolute;left:85px;top:660px;font:400 15px/20px var(--mono);color:var(--mute);white-space:nowrap;display:flex;gap:17px}
+.ft b{font-weight:400;color:var(--cur,var(--blue))}
+.ft .sep{margin:0 -2px}
+.blue .ft b{color:inherit}
+
+/* 卡片 */
+.card{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:22px 24px;min-width:0}
+.card.tb,.card.to{border:0;border-top:6px solid var(--blue);padding-top:20px}
+.card.to{border-top-color:var(--or)}
+.card.warn{background:var(--warnbg);border:1.5px solid var(--or)}
+.card.c{text-align:center}
+.card h4{margin:0 0 4px;font-size:24px;line-height:1.4;font-weight:700;color:var(--ink)}
+.card p{font-size:20px;line-height:1.65;color:var(--gray)}
+.card small,.rl small{display:block;font-size:16px;line-height:1.5;color:var(--mute);margin-top:10px}
+.card.c small{margin-top:2px;font-size:17px}
+.card .n{display:block;font-size:42px;line-height:1.15;color:var(--blue);margin-bottom:6px}
+.card .k{font:700 15px/1.4 var(--mono);color:var(--blue);margin-bottom:6px}
+.card.ln p{line-height:2}
+.chip{display:inline-block;font:700 14px/1 var(--mono);background:var(--blue);color:#fff;border-radius:5px;padding:7px 10px 6px;vertical-align:2px}
+.chip.o{background:var(--or)}
+.chip.ol{background:transparent;color:var(--ink);border:1.5px solid var(--ink);padding:5.5px 9px 4.5px}
+
+.co{background:#DCE6F8;border-left:7px solid var(--blue);border-radius:0 10px 10px 0;padding:19px 26px;font-size:20px;line-height:1.6;color:#2A2E35}
+.co b{color:var(--ink)}
+.ld{font-size:21px;color:var(--gray)}
+.ld b:not(.blue):not(.or){color:var(--ink)}
+.rl{border-top:2px solid var(--line);padding-top:12px;min-width:0}
+.rl h3{margin:0 0 2px;font-size:24px;line-height:1.45;font-weight:700}
+.rl p{font-size:20px;line-height:1.6;color:var(--gray)}
+.rl small{margin:0 0 2px}
+.rl .big{display:block;font-size:38px;line-height:1.3;letter-spacing:-.03em;white-space:nowrap}
+
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:17px}
+.g6{display:grid;grid-template-columns:repeat(6,1fr);gap:11px;height:211px}
+
+.flow{display:flex;align-items:stretch;gap:0}
+.flow>.card{flex:1}
+.flow>s,.loop>s,.mul>s,.case>s{text-decoration:none;color:var(--mute);font-size:24px;display:flex;align-items:center;justify-content:center;width:46px;flex:none}
+
+/* 各頁元件 */
+.rm{padding:18px 16px}
+.rm.tb,.rm.to{padding-top:16px}
+.rm b.m{display:block;font-size:37px;line-height:1.2;color:var(--mute)}
+.rm b.m.blue{color:var(--blue)}.rm b.m.or{color:var(--or)}
+.rm h4{margin:4px 0 6px}
+.rm small{margin:0 0 10px;font-size:17px}
+.rm p{font-size:17px;line-height:1.55}
+
+.bars{display:flex;flex-direction:column;gap:19px;margin-top:22px}
+.bars div{display:flex;align-items:center;height:29px}
+.bars span{width:216px;font-size:20px;color:var(--ink)}
+.bars i{display:block;height:29px;border-radius:4px;background:var(--blue)}
+.bars em{font:700 20px var(--mono);font-style:normal;color:var(--blue);margin-left:16px}
+
+.ctx{display:flex;gap:4px;height:48px;border-radius:7px;overflow:hidden}
+.ctx i{display:block}
+
+.stats b.m{display:block;font-size:42px;line-height:1.35}
+.stats .rl{padding-top:10px}
+.stats6{row-gap:26px;column-gap:22px}
+.stats6 b.m{display:block;font-size:58px;line-height:1.2}
+.stats6 .rl{padding-top:6px}
+
+.code{margin:0;background:#1E232B;border-radius:12px;padding:17px 22px 18px;font:400 15.5px/26px var(--mono);color:#E6E4DF;overflow:hidden;min-width:0}
+.code i{display:block;font-style:normal;white-space:pre}
+.code i.lb{font:700 15px/28px var(--mono);color:#8FB0F0;white-space:pre-wrap}
+.code i.d,.code i.a{margin:0 -7px;padding:0 7px;background:#4A2222}
+.code i.a{background:#1F3E2C}
+.code i.d+i.d,.code i.a+i.a{margin-top:1px}
+.code i.c,.code .c{color:#8E949E}
+.code.dim{background:#373D48;color:#8E949E}
+.code.dim i.lb{color:#C9D0DC}
+
+.tbl{width:100%;border-collapse:collapse;margin-top:-4px}
+.tbl th{text-align:left;font-size:17px;font-weight:400;color:var(--mute);padding:0 0 12px;border-bottom:2px solid var(--ink)}
+.tbl td{padding:13px 0 18px;border-bottom:1px solid var(--line);font-size:20px;color:var(--gray);vertical-align:top}
+.tbl td:first-child{font-size:25px;font-weight:700;color:var(--ink);line-height:1.3}
+.tbl td.or{color:var(--or)}
+
+.tl{position:relative;display:flex;padding-top:0}
+.tl::before{content:"";position:absolute;left:0;right:0;top:0;border-top:3px solid var(--line)}
+.tl>div{position:relative;width:var(--w);padding-top:20px}
+.tl i{position:absolute;left:0;top:-9px;width:18px;height:18px;border-radius:50%;background:var(--mute)}
+.tl .on i{background:var(--blue)}
+.tl span{display:block;font:400 16px/1.5 var(--mono);color:var(--blue)}
+.tl b{display:block;font-size:20px;line-height:1.45;margin-top:4px}
+.tl small{display:block;font-size:16px;color:var(--mute);margin-top:2px}
+
+.where{display:flex;align-items:center;gap:20px}
+.where .chip{width:175px;text-align:center;flex:none;font-size:15px}
+.where .card{flex:1;display:flex;align-items:center;padding:12px 22px;height:66px}
+.where .card h4{width:225px;flex:none;margin:0}
+.where .card p{line-height:1.4;margin-top:-10px}
+
+.loop{display:flex;height:110px}
+.loop>.card{flex:1;padding:16px 20px}
+.loop>.card.tb{padding-top:14px}
+.loop small{font-size:17px;margin-top:4px}
+
+.vbar{position:absolute;display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--ink)}
+.vbar>div{position:relative;width:var(--bw);display:flex;flex-direction:column;align-items:center}
+.vbar em{font:400 16px/1 var(--mono);font-style:normal;color:var(--gray);margin-bottom:10px}
+.vbar i{display:block;width:100%;background:#B9B3A6;border-radius:4px 4px 0 0}
+.vbar span{position:absolute;top:100%;margin-top:14px;font:400 17px/1 var(--mono);color:var(--gray);white-space:nowrap}
+.vbar .on i{background:var(--blue)}
+.vbar .on em,.vbar .on span{color:var(--ink);font-weight:700}
+
+.case{display:flex;align-items:center;padding:16px 26px;height:74px;gap:0}
+.case .chip{margin-right:22px;font-size:15px}
+.case h4{flex:1;margin:0}
+.case>s{width:40px}
+.case p{width:356px;flex:none;line-height:1.4;margin-top:-6px}
+
+.eight .card{padding:12px 18px;height:142px}
+.eight .card.to{padding-top:10px}
+.eight .n{font-size:32px;margin-bottom:2px}
+.eight h4{font-size:21px;margin:0}
+.eight small{margin-top:4px}
+
+.have h4{margin:14px 0 0;line-height:1.4}
+.have .chip{margin-bottom:2px}
+
+.stack3{display:flex;flex-direction:column;gap:22px}
+.stack3 b.m{display:block;font-size:60px;line-height:1.2}
+.stack3 .rl{padding-top:6px}
+
+.mul{display:flex;height:193px}
+.mul .card{padding:24px 26px;flex:none}
+.mul .card small{margin:0;font-size:17px}
+.mul .card b.m{display:block;font-size:42px;line-height:1.5}
+.mul .card.fill{background:var(--blue);border-color:var(--blue);color:#fff}
+.mul .card.fill small{color:#E3E7EC}
+.mul .card.fill b.m{line-height:1.15}
+.mul>s{width:42px;font-size:26px}
+.mul>s:last-of-type{font-size:36px}
+
+.lane{display:grid;grid-template-columns:309px 1fr;gap:12px;align-items:center}
+.lane small.m{display:block;font-size:15px;line-height:1.45;color:var(--mute)}
+.lane small.blue{color:var(--blue)}.lane small.or{color:var(--or)}
+.lane h4{margin:2px 0 0;font-size:24px}
+.lane .card p{font-size:20px}
+
+.kv{display:flex;align-items:center;gap:16px;padding:0 22px;height:66px}
+.kv .chip{font-size:15px}
+
+.why>div{position:absolute;top:0}
+.why b{display:block;font-size:40px;line-height:1.3}
+.why p{font-size:20px;color:var(--ink)}
+.why small{display:block;font-size:16px;color:var(--mute);margin-top:8px}
+
+.drift{display:flex;flex-direction:column;padding:28px 30px}
+.drift h4{margin-bottom:auto}
+.drift .ba{display:flex;align-items:baseline;gap:60px}
+.drift .ba span{font-size:38px;font-weight:700;color:var(--mute)}
+.drift .ba b{font-size:88px;line-height:1}
+.drift .bl{display:flex;gap:18px;font-size:16px;color:var(--mute);margin:-4px 0 14px}
+.drift .bl span:nth-child(2){font-size:22px;line-height:1}
+
+.rounds{display:grid;grid-template-columns:143px repeat(4,1fr);gap:10px}
+.rounds>b{background:var(--blue);color:#fff;border-radius:10px;height:64px;display:flex;align-items:center;justify-content:center;font-size:24px}
+.rounds>h4{margin:0;font-size:24px;display:flex;align-items:center}
+.rounds .card{padding:12px 14px;height:100px;font-size:20px;line-height:1.65;color:var(--ink)}
+.rounds .card.tb,.rounds .card.to{padding-top:10px}
+
+.pyr>div{display:flex;align-items:center;height:56px}
+.pyr i{display:flex;align-items:center;justify-content:center;height:46px;border-radius:7px;font-style:normal;font-size:20px;font-weight:700;color:#fff;margin-left:calc((413px - var(--pw,0px))/2)}
+.pyr>div:nth-child(1) i{--pw:413px}.pyr>div:nth-child(2) i{--pw:333px}.pyr>div:nth-child(3) i{--pw:253px}.pyr>div:nth-child(4) i{--pw:174px}
+.pyr p{position:absolute;left:440px;font-size:20px;color:var(--ink)}
+.pyr>div{position:relative}
+
+.five{list-style:none;margin:0;padding:0;border-top:1.5px solid var(--line)}
+.five li{display:flex;align-items:center;height:70px;border-bottom:1.5px solid var(--line);font-size:24px;font-weight:700}
+.five li b{width:80px;font-size:37px;color:var(--blue)}
+.five li.hl{background:var(--warnbg)}
+.five li.hl b{color:var(--or)}
+
+.lim p{border-top:2px solid var(--line);height:63px;padding-top:14px;font-size:20px;color:var(--ink)}
+
+.refs{display:flex;flex-direction:column;gap:11px}
+.refs .card{padding:14px 22px 16px;height:100px}
+.refs .card.tb{padding-top:12px}
+.refs a{display:block;font-size:26px;font-weight:700;line-height:1.4;color:#1565C0;text-underline-offset:3px;white-space:nowrap}
+.refs h4{font-size:26px;margin:0}
+.refs small{margin-top:4px;font-size:17px}
+
+.sec .no{position:absolute;left:90px;top:228px;font:700 206px/1 var(--mono);color:var(--sn,var(--blue));letter-spacing:-.01em}
+.sec h2{position:absolute;left:362px;top:300px;margin:0;font-size:58px;line-height:1.3;font-weight:900;color:inherit}
+.sec p{position:absolute;left:363px;top:381px;font-size:24px;color:var(--ss,var(--gray))}
+.cv.blue .sec h2{color:#fff}
+.cv.blue a{color:#DCE6F8}
+
+/* ===== 控制列 ===== */
+.bar{display:flex;align-items:center;gap:8px;padding:8px 14px;background:#0c0d11;border-top:1px solid #23262e}
+.bar button,.bar a{appearance:none;border:1px solid #2d313b;background:#171a21;color:#e9e7e2;border-radius:6px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer;text-decoration:none}
+.bar button:hover,.bar a:hover{border-color:var(--blue)}
+.bar button:focus-visible,.bar a:focus-visible{outline:2px solid #6e95ee;outline-offset:2px}
+.count{font:13px var(--mono);color:#a3a7b0;min-width:5.5em;text-align:center}
+.prog{flex:1;height:3px;background:#23262e;border-radius:2px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
+.hint{color:#7b808b;font-size:12px}
+@media (max-width:640px){.hint,.prog,#fsBtn{display:none}.bar{gap:6px;padding:6px 8px;justify-content:center}.bar button,.bar a{padding:5px 9px}}
+@media (prefers-reduced-motion:reduce){.prog i{transition:none}}
+@media print{
+ @page{size:1280px 720px;margin:0}
+ html,body{height:auto;background:none}
+ .bar{display:none}.stage{display:block;padding:0}
+ .slide{display:block!important;max-width:none;width:1280px;break-after:page}
+ .frame{width:1280px;height:720px;border-radius:0;box-shadow:none}
+ .cv{transform:none!important}
+}
+</style>
+</head>
+<body>
+<div class="deck">
+<main class="stage" id="stage">
+<section class="slide" id="s1" aria-label="第 1 頁：放手之後"><div class="frame"><div class="cv blue">
+<div class="eb" style="color:#F6F4EF">AI 重構實戰分享 · 續集</div>
+<h1 style="position:absolute;left:85px;top:228px;margin:0;font-size:104px;line-height:1.2;font-weight:700;letter-spacing:-.01em">放手之後</h1>
+<p style="position:absolute;left:85px;top:380px;margin:0;font-size:25px;color:#E3E7EC">skill 要跟著進度調方向，測試要跟著階段換寫法</p>
+<div style="position:absolute;left:85px;right:86px;top:564px;border-top:2px solid #6F8FD6"></div>
+<div style="position:absolute;left:85px;top:580px;display:flex;align-items:baseline;gap:28px"><b style="font-size:26px">Recca Tsai</b><span class="m" style="font-size:20px;color:#E3E7EC;word-spacing:.3em">2026.12 · 接續 11/22〈一週改一百萬行〉</span></div>
+</div></div></section>
+<section class="slide" id="s2" aria-label="第 2 頁：上集講的是：怎麼準備到敢放手"><div class="frame"><div class="cv alt">
+<div class="eb">上集回顧</div>
+<h2 class="h">上集講的是：怎麼準備到敢放手</h2>
+<div class="bd">
+ <div class="flow" style="height:150px;gap:0">
+  <div class="card tb c" style="padding-top:30px"><h4>基建</h4><small>回歸測試、DI、收斂 SQL</small></div><s>→</s>
+  <div class="card tb c" style="padding-top:30px"><h4>規則</h4><small>CLAUDE.md、skill、memory</small></div><s>→</s>
+  <div class="card tb c" style="padding-top:30px"><h4>守門</h4><small>守門測試、舊債名單</small></div><s>→</s>
+  <div class="card warn c" style="padding-top:30px"><h4>放手</h4><small>10/12 那 9 天</small></div>
+ </div>
+ <div class="g2">
+  <div class="rl"><h3>分享完最常被問的</h3><p>那 9 天是不是一次性的爆發？</p></div>
+  <div class="rl"><h3>以及</h3><p>放手之後，人還要做什麼？測試要怎麼寫？</p></div>
+ </div>
+ <div class="co end">上集停在 10/21。這集是之後兩個月，<b>數字用同一種算法，可以直接對照。</b></div>
+</div>
+<div class="ft">上集：一週改一百萬行：AI 重構的真正瓶頸（2026.11.22）</div>
+</div></div></section>
+<section class="slide" id="s3" aria-label="第 3 頁：主張"><div class="frame"><div class="cv ">
+<div class="eb">主張</div>
+<p style="position:absolute;left:85px;top:200px;margin:0;font-size:57px;line-height:1.17;font-weight:700">legacy code 放手給 AI 重構，<br><span class="blue">沒有問題</span>。</p>
+<p style="position:absolute;left:85px;top:352px;margin:0;font-size:57px;line-height:1.17;font-weight:700;color:#4B5361">但放手不等於不管：<br>skill 要<span class="or">跟著進度調方向</span>。</p>
+<p style="position:absolute;left:85px;top:587px;margin:0;font-size:20px;color:#4B5361">重構到不同階段，程式要往不同方向走；測試的寫法也一樣，每個階段要的東西不同。</p>
+</div></div></section>
+<section class="slide" id="s4" aria-label="第 4 頁：五段"><div class="frame"><div class="cv ">
+<div class="eb">路線圖</div>
+<h2 class="h">五段</h2>
+<div class="bd">
+ <div class="g6" style="grid-template-columns:repeat(5,1fr)">
+  <div class="card rm tb"><b class="m blue">01</b><h4>放手的量</h4><small>對照 11/22</small><p>速度撐了好幾週</p></div>
+  <div class="card rm tb"><b class="m blue">02</b><h4>skill 跟著調</h4><small>7 月–12 月</small><p>五個階段，五個方向</p></div>
+  <div class="card rm"><b class="m">03</b><h4>測試怎麼寫</h4><small>writing-tests</small><p>用途隨階段改變</p></div>
+  <div class="card rm"><b class="m">04</b><h4>怎麼測</h4><small>重構四步</small><p>刪測試是重構的一部分</p></div>
+  <div class="card rm"><b class="m">05</b><h4>重要程度</h4><small>一張表</small><p>必守、每分支一格、不測</p></div>
+ </div>
+ <p class="ld end" style="margin-bottom:8px">前半講方向，後半講做法：<b>測試怎麼寫、怎麼測、哪些重要。</b></p>
+</div>
+<div class="ft">數字取自版本控制與對話記錄</div>
+</div></div></section>
+<section class="slide" id="s5" aria-label="第 5 頁：放手的量"><div class="frame"><div class="cv alt">
+<div class="sec"><div class="no">01</div><h2>放手的量</h2><p>那 9 天，是不是一次性的？</p></div>
+<div class="ft"><b>01 放手的量</b><span>02 skill 跟著調</span><span>03 測試怎麼寫</span><span>04 怎麼測</span><span>05 重要程度</span></div>
+</div></div></section>
+<section class="slide" id="s6" aria-label="第 6 頁：都換算成「每 9 天」來比"><div class="frame"><div class="cv ">
+<div class="eb">01 放手的量 · 對照 11/22</div>
+<h2 class="h">都換算成「每 9 天」來比</h2>
+<div class="bd" style="gap:0">
+ <table class="tbl">
+  <thead><tr><th style="width:300px">階段</th><th style="width:260px">期間</th><th class="m" style="width:260px">每 9 天 commit</th><th class="m">每 9 天 PR</th></tr></thead>
+  <tbody>
+   <tr><td>放手前</td><td>8/17–10/11</td><td class="m">約 840</td><td class="m">約 290</td></tr>
+   <tr><td class="or">11/22 講的那段</td><td>10/12–10/20</td><td class="m"><b class="or">約 6,400</b></td><td class="m"><b class="or">約 1,900</b></td></tr>
+   <tr><td class="blue">第三輪放大</td><td>11/16–12/06</td><td class="m"><b class="blue">約 8,500</b></td><td class="m"><b class="blue">約 1,900</b></td></tr>
+   <tr><td>收斂</td><td>12/07–12/28</td><td class="m">約 6,500</td><td class="m">約 1,600</td></tr>
+  </tbody>
+ </table>
+ <p class="ld end" style="margin-bottom:6px">11/22 那段用同一種算法重算是 6,600 個 commit、1,919 個 PR，<b>和原文差不多。</b></p>
+</div>
+<div class="ft"><b>01 放手的量</b><span>02 skill 跟著調</span><span>03 測試怎麼寫</span><span>04 怎麼測</span><span>05 重要程度</span><span class="sep">·</span><span>commit 含 merge commit；PR 含 squash 合併</span></div>
+</div></div></section>
+<section class="slide" id="s7" aria-label="第 7 頁：不是一次性的爆發"><div class="frame"><div class="cv ">
+<div class="eb">01 放手的量 · 每週</div>
+<h2 class="h">不是一次性的爆發</h2>
+<img src="weekly.png" alt="每週 commit 與合併 PR" style="position:absolute;left:60px;top:160px;width:1160px">
+<div class="ft"><b>01 放手的量</b><span>02 skill 跟著調</span><span>03 測試怎麼寫</span><span>04 怎麼測</span><span>05 重要程度</span><span class="sep">·</span><span>commit 不含 merge、依 commit 日期；12/28 那週只有兩天</span></div>
+</div></div></section>
+<section class="slide" id="s8" aria-label="第 8 頁：速度撐住了，方向卻反過來"><div class="frame"><div class="cv ">
+<div class="eb">01 放手的量 · 看得出三件事</div>
+<h2 class="h">速度撐住了，方向卻反過來</h2>
+<div class="bd" style="gap:0">
+ <div class="g3 stats6">
+  <div class="rl"><b class="m blue">4,656</b><p>11/30 那週的 commit，比 10/12 那週多六成</p></div>
+  <div class="rl"><b class="m blue">≈1,900</b><p>第三輪放大每 9 天的 PR，跟 11/22 那段幾乎一樣</p></div>
+  <div class="rl"><b class="m or">−85 萬</b><p>12 月三週淨刪的行數（+90 萬／−175 萬）</p></div>
+ </div>
+ <div class="co end">PR 的速度很穩：<b>量的上限不在 AI，在審查和合併的節奏。</b></div>
+</div>
+<div class="ft"><b>01 放手的量</b><span>02 skill 跟著調</span><span>03 測試怎麼寫</span><span>04 怎麼測</span><span>05 重要程度</span><span class="sep">·</span><span>行數為區間頭尾差異，不偵測改名</span></div>
+</div></div></section>
+<section class="slide" id="s9" aria-label="第 9 頁：01 放手的量"><div class="frame"><div class="cv blue">
+<div class="eb" style="color:#F6F4EF">01 放手的量</div>
+<p style="position:absolute;left:85px;right:40px;top:222px;margin:0;font-size:61px;line-height:1.24;font-weight:700">同樣的速度，可以加程式，<br>也可以刪程式。</p>
+<p style="position:absolute;left:85px;top:430px;margin:0;font-size:36px;line-height:1.4;font-weight:700;color:#F2A26B">決定方向的不是 AI，是 skill。</p>
+</div></div></section>
+<section class="slide" id="s10" aria-label="第 10 頁：skill 跟著調"><div class="frame"><div class="cv alt">
+<div class="sec"><div class="no">02</div><h2>skill 跟著調</h2><p>每一段在推的方向都不一樣</p></div>
+<div class="ft"><span>01 放手的量</span><b>02 skill 跟著調</b><span>03 測試怎麼寫</span><span>04 怎麼測</span><span>05 重要程度</span></div>
+</div></div></section>
+<section class="slide" id="s11" aria-label="第 11 頁：五個階段，五個方向"><div class="frame"><div class="cv ">
+<div class="eb">02 skill 跟著調 · 總覽</div>
+<h2 class="h">五個階段，五個方向</h2>
+<div class="bd">
+ <div class="tl" style="--w:222px">
+  <div><i></i><span>7–8 月</span><b>基建</b><small>新舊隔開</small></div>
+  <div><i></i><span>9 月</span><b>慣例</b><small>每一頁同一個形狀</small></div>
+  <div class="on"><i></i><span>10 月</span><b class="blue">放手</b><small>拿掉擋住平行的規則</small></div>
+  <div><i></i><span>11 月</span><b>收斂</b><small>換一套新的形狀</small></div>
+  <div><i></i><span>12 月</span><b>刪除</b><small>刪除是重構的一部分</small></div>
+ </div>
+ <div class="co end">每一段都是兩件事：<b>skill 改了什麼</b>，以及<b>程式因此往哪走</b>。</div>
+</div>
+<div class="ft"><span>01 放手的量</span><b>02 skill 跟著調</b><span>03 測試怎麼寫</span><span>04 怎麼測</span><span>05 重要程度</span></div>
+</div></div></section>
+<section class="slide" id="s12" aria-label="第 12 頁：先把新舊隔開"><div class="frame"><div class="cv ">
+<div class="eb">02 skill 跟著調 · 7–8 月 基建</div>
+<h2 class="h">先把新舊隔開</h2>
+<div class="bd">
+ <div class="g3">
+  <div class="card tb"><div class="k">7/24</div><h4>CLAUDE.md 105 → 35 行</h4><p>結構搬去 README，規劃搬去 docs</p></div>
+  <div class="card tb"><div class="k">8/25</div><h4>第一次建 skill</h4><p>一支管流程，四支管 Repository、測試、外部 API、log</p></div>
+  <div class="card tb"><div class="k">8/28</div><h4>第一支守門測試</h4><p>新架構碰超全域、直接輸出，就紅燈</p></div>
+ </div>
+ <div class="co end">方向只有一個：<b>舊程式可以呼叫新程式，反過來不行。</b></div>
+</div>
+<div class="ft"><span>01 放手的量</span><b>02 skill 跟著調</b><span>03 測試怎麼寫</span><span>04 怎麼測</span><span>05 重要程度</span></div>
+</div></div></section>
+<section class="slide" id="s13" aria-label="第 13 頁：讓每一頁長得一樣"><div class="frame"><div class="cv ">
+<div class="eb">02 skill 跟著調 · 9 月 慣例</div>
+<h2 class="h">讓每一頁長得一樣</h2>
+<div class="bd">
+ <div class="g2" style="row-gap:22px">
+  <div class="card tb"><div class="k">9/03</div><h4>一次加 6 支慣例 skill</h4><p>Controller、Middleware、路由、View、Request／Response、Service</p></div>
+  <div class="card tb"><div class="k">9/05</div><h4>派 6 組 agent 稽核 123 支 Repository</h4><p>照 skill 查，查完結果寫回 skill</p></div>
+  <div class="card tb"><div class="k">9/08</div><h4>重寫全部 skill</h4><p>去敘事、去時間點，只留判斷需要的「為什麼」</p></div>
+  <div class="card tb"><div class="k">9/21</div><h4>CLAUDE.md 只留規則</h4><p>能從程式碼看出來的事實全刪</p></div>
+ </div>
+ <p class="ld end" style="margin-bottom:6px">形狀一致，<b>下一段才放得了手。</b></p>
+</div>
+<div class="ft"><span>01 放手的量</span><b>02 skill 跟著調</b><span>03 測試怎麼寫</span><span>04 怎麼測</span><span>05 重要程度</span></div>
+</div></div></section>
+<section class="slide" id="s14" aria-label="第 14 頁：影響最大的，是拿掉一條規則"><div class="frame"><div class="cv ">
+<div class="eb">02 skill 跟著調 · 10 月 放手</div>
+<h2 class="h">影響最大的，是拿掉一條規則</h2>
+<div class="bd">
+ <div class="g2" style="column-gap:40px">
+  <div class="card warn"><div class="k" style="color:#B4511C">10/15 之前</div><h4>不要同時跑兩個 phpunit</h4><p>agent 只能排隊跑測試</p></div>
+  <div class="card tb"><div class="k">10/15 之後</div><h4>各自獨立 MySQL 和快取路徑就可以並行</h4><p>規則一改，同時跑的 agent 數就上去了</p></div>
+ </div>
+ <div class="g3 end">
+  <div class="rl"><small>10/12</small><h3>放手當天補三條規則</h3><p>狀態欄位轉 Enum、不抽薄殼、非原子寫入要標記</p></div>
+  <div class="rl"><small>10/19</small><h3>「只減不增」守門</h3><p>舊寫法的使用次數只准往下</p></div>
+  <div class="rl"><small>10/22–23</small><h3>通用層＋搬遷層</h3><p>刪 13 支舊 skill；hook 啟動時注入</p></div>
+ </div>
+</div>
+<div class="ft"><span>01 放手的量</span><b>02 skill 跟著調</b><span>03 測試怎麼寫</span><span>04 怎麼測</span><span>05 重要程度</span></div>
+</div></div></section>
+<section class="slide" id="s15" aria-label="第 15 頁：換一套新的形狀"><div class="frame"><div class="cv ">
+<div class="eb">02 skill 跟著調 · 11 月 收斂</div>
+<h2 class="h">換一套新的形狀</h2>
+<div class="bd">
+ <div class="flow" style="height:184px;gap:0">
+  <div class="card tb"><div class="k">11/07</div><h4>22 支併成 8 支</h4><p>CLAUDE.md 刪掉已由 hook、守門守住的條目</p></div><s>→</s>
+  <div class="card to"><div class="k" style="color:#B4511C">11/20–22</div><h4>我設計驗證層</h4><p>Rule 可擴充、失敗丟例外統一處理</p></div><s>→</s>
+  <div class="card tb"><div class="k">11/22</div><h4>寫進 skill</h4><p>新增「Controller 套 FormRequest」重構 skill</p></div>
+ </div>
+ <div class="co end">程式的方向從「Controller 化」換成<b>「驗證搬到 Request 和 Rule」</b>。同一晚測試分工也跟著換：特殊輸入值交給 Rule 測試守。</div>
+</div>
+<div class="ft"><span>01 放手的量</span><b>02 skill 跟著調</b><span>03 測試怎麼寫</span><span>04 怎麼測</span><span>05 重要程度</span></div>
+</div></div></section>
+<section class="slide" id="s16" aria-label="第 16 頁：讓刪除成為重構的一部分"><div class="frame"><div class="cv ">
+<div class="eb">02 skill 跟著調 · 12 月 刪除</div>
+<h2 class="h">讓刪除成為重構的一部分</h2>
+<div class="bd">
+ <div class="g2" style="row-gap:22px">
+  <div class="card tb"><h4>重構完成多一步</h4><p>「清除不必要的測試」，由重構的人同一輪做完</p></div>
+  <div class="card tb"><h4>淨案例數不得增加</h4><p>等價重構的 PR，前後案例數寫在說明裡</p></div>
+  <div class="card tb"><h4>整頁快照收斂</h4><p>只在需要的地方用，其他改明確斷言</p></div>
+  <div class="card tb"><h4>寫 skill 的規則</h4><p>12/03：不寫特定事件、不寫日期，只寫條件和原則</p></div>
+ </div>
+ <p class="ld end" style="margin-bottom:6px">12 月三週淨刪約 85 萬行，<b>舊總控整個刪掉。</b></p>
+</div>
+<div class="ft"><span>01 放手的量</span><b>02 skill 跟著調</b><span>03 測試怎麼寫</span><span>04 怎麼測</span><span>05 重要程度</span></div>
+</div></div></section>
+<section class="slide" id="s17" aria-label="第 17 頁：這半年學到的四件事"><div class="frame"><div class="cv ">
+<div class="eb">02 skill 跟著調 · 學到的</div>
+<h2 class="h">這半年學到的四件事</h2>
+<div class="bd">
+ <div class="g2" style="row-gap:24px;column-gap:34px">
+  <div class="rl"><h3>skill 寫的是「現在往哪走」</h3><p>9 月的「什麼都先鎖住」沒有過期日，11 月一個名稱改字就動到 68 份整頁快照</p></div>
+  <div class="rl"><h3>換方向時，舊規則要一起退</h3><p>11/21 下午加的鎖規則，四小時後就被違反，直接取消</p></div>
+  <div class="rl"><h3>能變成守門或 hook 的，就從文字搬走</h3><p>CLAUDE.md 105 → 21 行，規則沒變少，是搬進了紅燈</p></div>
+  <div class="rl"><h3>方向由人決定，skill 可以讓 AI 寫</h3><p>稽核結果、實作心得交給 AI；什麼時候從「搬」換成「刪」，是我決定的</p></div>
+ </div>
+</div>
+<div class="ft"><span>01 放手的量</span><b>02 skill 跟著調</b><span>03 測試怎麼寫</span><span>04 怎麼測</span><span>05 重要程度</span></div>
+</div></div></section>
+<section class="slide" id="s18" aria-label="第 18 頁：02 skill 跟著調 · 人的工作"><div class="frame"><div class="cv blue">
+<div class="eb" style="color:#F6F4EF">02 skill 跟著調 · 人的工作</div>
+<p style="position:absolute;left:85px;right:40px;top:222px;margin:0;font-size:61px;line-height:1.24;font-weight:700">放手之後，人最重要的工作<br>是決定<span style="color:#F2A26B">什麼時候換方向</span>。</p>
+<p style="position:absolute;left:85px;top:450px;margin:0;font-size:24px;color:#E3E7EC">AI 不會自己判斷規則過時，只會更努力地執行。</p>
+</div></div></section>
+<section class="slide" id="s19" aria-label="第 19 頁：測試怎麼寫"><div class="frame"><div class="cv alt">
+<div class="sec"><div class="no">03</div><h2>測試怎麼寫</h2><p>跟 skill 一樣，寫法也隨階段改變</p></div>
+<div class="ft"><span>01 放手的量</span><span>02 skill 跟著調</span><b>03 測試怎麼寫</b><span>04 怎麼測</span><span>05 重要程度</span></div>
+</div></div></section>
+<section class="slide" id="s20" aria-label="第 20 頁：同一個測試，在不同階段的價值不一樣"><div class="frame"><div class="cv ">
+<div class="eb">03 測試怎麼寫 · 用途</div>
+<h2 class="h">同一個測試，在不同階段的價值不一樣</h2>
+<div class="bd" style="gap:0">
+ <table class="tbl">
+  <thead><tr><th style="width:220px">階段</th><th style="width:300px">測試的用途</th><th>怎麼寫</th></tr></thead>
+  <tbody>
+   <tr><td>基建期</td><td>鎖住現況</td><td>讀舊程式反推行為；整頁快照錄下舊輸出；外部 API 用錄下的真實回應</td></tr>
+   <tr><td>放手期</td><td>讓 AI 自己知道錯</td><td>打在端點的驗收測試，加上守門測試和只減不增的舊債名單</td></tr>
+   <tr><td class="blue">收斂期</td><td>定義行為</td><td>一條行為一個最外層的關鍵案例；值域、外觀各在一處測</td></tr>
+  </tbody>
+ </table>
+ <p class="ld end" style="margin-bottom:6px">基建期的整頁快照是安全網；到了收斂期，很多快照<b>守的只是畫面上剛好出現的字。</b></p>
+</div>
+<div class="ft"><span>01 放手的量</span><span>02 skill 跟著調</span><b>03 測試怎麼寫</b><span>04 怎麼測</span><span>05 重要程度</span></div>
+</div></div></section>
+<section class="slide" id="s21" aria-label="第 21 頁：寫法的六個原則"><div class="frame"><div class="cv ">
+<div class="eb">03 測試怎麼寫 · 六個原則</div>
+<h2 class="h">寫法的六個原則</h2>
+<div class="bd">
+ <div class="g3" style="row-gap:20px">
+  <div class="card tb"><h4>打在最外層</h4><p>Controller 測 HTTP 回應和資料庫最終狀態；不呼叫私有方法</p></div>
+  <div class="card tb"><h4>斷言只看輸出</h4><p>不驗 SQL、不驗呼叫次數。改實作不改行為，測試不該紅</p></div>
+  <div class="card tb"><h4>先紅，而且紅得對</h4><p>紅在斷言失敗；Error、直接綠都不算。舊行為就弄壞一次確認</p></div>
+  <div class="card to"><h4>不弱化斷言</h4><p>AI 遇到紅燈最省事的是改測試，這條要寫得很明白</p></div>
+  <div class="card tb"><h4>標出「特徵化」</h4><p>預期值取自舊程式輸出，寫明基準 commit</p></div>
+  <div class="card tb"><h4>替身先問能不能用真的</h4><p>外部 API 一律用錄下來的真實回應回放</p></div>
+ </div>
+</div>
+<div class="ft"><span>01 放手的量</span><span>02 skill 跟著調</span><b>03 測試怎麼寫</b><span>04 怎麼測</span><span>05 重要程度</span></div>
+</div></div></section>
+<section class="slide" id="s22" aria-label="第 22 頁：測幾格，看行為清單，不是看檔案大小"><div class="frame"><div class="cv ">
+<div class="eb">03 測試怎麼寫 · 行為清單</div>
+<h2 class="h">測幾格，看行為清單，不是看檔案大小</h2>
+<div class="bd">
+ <div class="flow" style="height:180px;gap:0">
+  <div class="card tb"><div class="k">1 判斷點</div><h4>每個分支一列</h4><p>if、switch、提早 return、view 分支</p></div><s>→</s>
+  <div class="card to"><div class="k" style="color:#B4511C">2 關鍵旗標</div><h4>人確認</h4><p>金額、權限、簽章、轉義、寫入</p></div><s>→</s>
+  <div class="card tb"><div class="k">3 覆蓋對照</div><h4>行 → 測試</h4><p>沒有案例覆蓋的列，就是要補的格</p></div>
+ </div>
+ <div class="co end"><b>加一格之前，先說出它走到哪個別格沒走到的分支。說不出來就不加。</b>AI 很容易「順手補齊各版型」，這條讓每一格都要有理由。</div>
+</div>
+<div class="ft"><span>01 放手的量</span><span>02 skill 跟著調</span><b>03 測試怎麼寫</b><span>04 怎麼測</span><span>05 重要程度</span></div>
+</div></div></section>
+<section class="slide" id="s23" aria-label="第 23 頁：照會改變輸出的分支算，不照維度相乘"><div class="frame"><div class="cv ">
+<div class="eb">03 測試怎麼寫 · 錄幾格</div>
+<h2 class="h">照會改變輸出的分支算，不照維度相乘</h2>
+<div class="bd" style="gap:0">
+ <table class="tbl">
+  <thead><tr><th style="width:330px">維度</th><th>錄幾格</th></tr></thead>
+  <tbody>
+   <tr><td>業務分支</td><td>每個會改變輸出的分支一格；同分支只換輸入，不加</td></tr>
+   <tr><td>被擋下來的情境</td><td>訪客、未啟用、資料未完成：每個入口一格，不乘版型</td></tr>
+   <tr><td>版型</td><td>共用同一個 view 檔的只留一個代表</td></tr>
+   <tr><td>語系</td><td>只錄一種；不同語系走不同分支才加</td></tr>
+  </tbody>
+ </table>
+ <p class="ld end" style="margin-bottom:6px">「入口 × 版型 × 情境 × 語系」相乘出來的格，<b>大多逐位元重複，只拖慢 CI，不多抓錯。</b></p>
+</div>
+<div class="ft"><span>01 放手的量</span><span>02 skill 跟著調</span><b>03 測試怎麼寫</b><span>04 怎麼測</span><span>05 重要程度</span></div>
+</div></div></section>
+<section class="slide" id="s24" aria-label="第 24 頁：每一層各測一次"><div class="frame"><div class="cv ">
+<div class="eb">03 測試怎麼寫 · 分層</div>
+<h2 class="h">每一層各測一次</h2>
+<div class="bd">
+ <div class="g3">
+  <div class="card tb"><div class="k">最外層</div><h4>行為</h4><p>被擋下來時，使用者看到什麼</p></div>
+  <div class="card tb"><div class="k">Rule 單元測試</div><h4>輸入值域</h4><p>空字串、負數、格式錯</p></div>
+  <div class="card tb"><div class="k">layout 快照</div><h4>外觀</h4><p>外殼、版型的差異</p></div>
+ </div>
+ <div class="end" style="display:flex;align-items:baseline;gap:18px;margin-bottom:-6px"><b class="blue" style="font-size:62px;line-height:1;white-space:nowrap;flex:none">150&ensp;<span style="font-weight:500">→</span>&ensp;5＋1</b><span style="font-size:21px;color:#4B5361">「30 個外部介面 × 5 種錯誤輸入」全走同一條驗證路徑。分層後 Rule 5 格，Feature 留 1 格。</span></div>
+</div>
+<div class="ft"><span>01 放手的量</span><span>02 skill 跟著調</span><b>03 測試怎麼寫</b><span>04 怎麼測</span><span>05 重要程度</span><span class="sep">·</span><span>清單頁另要斷言完整的有序清單，不只檢查字串有沒有出現</span></div>
+</div></div></section>
+<section class="slide" id="s25" aria-label="第 25 頁：怎麼測"><div class="frame"><div class="cv alt">
+<div class="sec"><div class="no">04</div><h2>怎麼測</h2><p>重構四步：四步走完才算完成</p></div>
+<div class="ft"><span>01 放手的量</span><span>02 skill 跟著調</span><span>03 測試怎麼寫</span><b>04 怎麼測</b><span>05 重要程度</span></div>
+</div></div></section>
+<section class="slide" id="s26" aria-label="第 26 頁：刪測試是重構的一部分"><div class="frame"><div class="cv ">
+<div class="eb">04 怎麼測 · 重構四步</div>
+<h2 class="h">刪測試是重構的一部分</h2>
+<div class="bd" style="gap:0">
+ <table class="tbl">
+  <thead><tr><th style="width:250px">步</th><th>完成條件</th></tr></thead>
+  <tbody>
+   <tr><td>1 有測試</td><td>每條行為對到一個最外層案例；關鍵行為弄壞一次會紅</td></tr>
+   <tr><td>2 重構程式</td><td>只動 production；測試只有機械改動，而且全綠</td></tr>
+   <tr><td>3 重構測試</td><td>測試跟著搬；有案例卻對不到行為的，列進第 4 步</td></tr>
+   <tr><td class="or">4 清除測試</td><td>寫出刪除清單和前後案例數</td></tr>
+  </tbody>
+ </table>
+ <p class="ld end" style="margin-bottom:6px">第 4 步是 12 月才加的：<b>等價重構的淨案例數不得增加。</b></p>
+</div>
+<div class="ft"><span>01 放手的量</span><span>02 skill 跟著調</span><span>03 測試怎麼寫</span><b>04 怎麼測</b><span>05 重要程度</span></div>
+</div></div></section>
+<section class="slide" id="s27" aria-label="第 27 頁：「安全」的刪除判準，讓每個矩陣都留下來"><div class="frame"><div class="cv ">
+<div class="eb">04 怎麼測 · 舊判準</div>
+<h2 class="h">「安全」的刪除判準，讓每個矩陣都留下來</h2>
+<div class="bd">
+ <div class="g2" style="column-gap:40px">
+  <div class="card warn"><div class="k" style="color:#B4511C">原本</div><h4>沒有任何突變只被它殺到，才能刪</h4><p>每一格理論上都可能是唯一守住某個突變的那格，所以矩陣全部留下</p></div>
+  <div class="card tb"><div class="k">現在</div><h4>這一格守住哪條行為？</h4><p>對不到清單上任何一條行為的就刪；突變只用來證明關鍵格有守到</p></div>
+ </div>
+ <div class="end" style="display:flex;align-items:baseline;gap:18px;margin-bottom:-6px"><b class="or" style="font-size:56px;line-height:1;white-space:nowrap;flex:none">12,439&ensp;<span style="font-weight:500">→</span>&ensp;35,628</b><span style="font-size:21px;color:#4B5361">測試方法，10/12 → 12/28。加和刪的標準不一樣，測試就只會長。</span></div>
+</div>
+<div class="ft"><span>01 放手的量</span><span>02 skill 跟著調</span><span>03 測試怎麼寫</span><b>04 怎麼測</b><span>05 重要程度</span></div>
+</div></div></section>
+<section class="slide" id="s28" aria-label="第 28 頁：驗證強度跟著工作類型走"><div class="frame"><div class="cv ">
+<div class="eb">04 怎麼測 · 驗證強度</div>
+<h2 class="h">驗證強度跟著工作類型走</h2>
+<div class="bd" style="gap:0">
+ <table class="tbl">
+  <thead><tr><th style="width:300px">工作類型</th><th>驗證</th></tr></thead>
+  <tbody>
+   <tr><td>純改名、純搬移</td><td>不做突變</td></tr>
+   <tr><td>結構重構</td><td>原測試零改動全綠；沒有外層覆蓋的改動行才做幾個突變</td></tr>
+   <tr><td>補測試</td><td>必做突變，證明新測試守得住</td></tr>
+   <tr><td class="or">刪測試</td><td>必做，證明被刪的行為另有人守</td></tr>
+   <tr><td>行為變更</td><td>先紅後綠</td></tr>
+  </tbody>
+ </table>
+</div>
+<div class="ft"><span>01 放手的量</span><span>02 skill 跟著調</span><span>03 測試怎麼寫</span><b>04 怎麼測</b><span>05 重要程度</span><span class="sep">·</span><span>本機一律 sqlite 記憶體庫，MySQL 的差異交給 CI</span></div>
+</div></div></section>
+<section class="slide" id="s29" aria-label="第 29 頁：04 怎麼測 · 12/11"><div class="frame"><div class="cv ">
+<div class="eb">04 怎麼測 · 12/11</div>
+<p style="position:absolute;left:85px;top:200px;margin:0;font-size:52px;line-height:1.3;font-weight:700">「每次重構都要這樣測，<br>會更安全嗎？」</p>
+<p style="position:absolute;left:85px;top:362px;margin:0;font-size:52px;line-height:1.3;font-weight:700;color:#4B5361">「但能確定的是<br>開發速度會<span class="or">非常慢</span>。」</p>
+<p style="position:absolute;left:85px;top:587px;margin:0;font-size:20px;color:#4B5361">看到 agent 每改一片就全量重跑時說的。驗證跟測試一樣，要放在對的地方。</p>
+<div class="ft"><span>01 放手的量</span><span>02 skill 跟著調</span><span>03 測試怎麼寫</span><b>04 怎麼測</b><span>05 重要程度</span></div>
+</div></div></section>
+<section class="slide" id="s30" aria-label="第 30 頁：重要程度"><div class="frame"><div class="cv alt">
+<div class="sec"><div class="no">05</div><h2>重要程度</h2><p>哪些必守、哪些一處就好、哪些不測</p></div>
+<div class="ft"><span>01 放手的量</span><span>02 skill 跟著調</span><span>03 測試怎麼寫</span><span>04 怎麼測</span><b>05 重要程度</b></div>
+</div></div></section>
+<section class="slide" id="s31" aria-label="第 31 頁：一張表：測什麼、怎麼測"><div class="frame"><div class="cv ">
+<div class="eb">05 重要程度</div>
+<h2 class="h">一張表：測什麼、怎麼測</h2>
+<div class="bd" style="gap:0">
+ <table class="tbl">
+  <thead><tr><th style="width:220px">重要程度</th><th style="width:420px">測什麼</th><th>怎麼測</th></tr></thead>
+  <tbody>
+   <tr><td class="or">必守</td><td>金額、權限、簽章、轉義、寫入</td><td>最外層一定有；弄壞會紅；刪要附突變</td></tr>
+   <tr><td>每分支一格</td><td>會改變輸出的業務分支</td><td>一個代表案例，不乘版型、語系</td></tr>
+   <tr><td>一處就好</td><td>外觀、輸入值域、架構規則</td><td>layout 快照、Rule 測試、守門正反各一</td></tr>
+   <tr><td style="color:#7B8290">不測</td><td>換輸入走同一路徑、語系字串、SQL、呼叫次數</td><td>不寫，已經有的退場</td></tr>
+  </tbody>
+ </table>
+</div>
+<div class="ft"><span>01 放手的量</span><span>02 skill 跟著調</span><span>03 測試怎麼寫</span><span>04 怎麼測</span><b>05 重要程度</b></div>
+</div></div></section>
+<section class="slide" id="s32" aria-label="第 32 頁：05 重要程度 · 12/19"><div class="frame"><div class="cv blue">
+<div class="eb" style="color:#F6F4EF">05 重要程度 · 12/19</div>
+<p style="position:absolute;left:85px;right:40px;top:222px;margin:0;font-size:58px;line-height:1.28;font-weight:700">「我們要的是關鍵的測試，<br>不是包山包海的測，<br>這本來就符合 ATDD 的規則。」</p>
+<p style="position:absolute;left:85px;top:500px;margin:0;font-size:24px;color:#E3E7EC">上一張表，就是這句話的展開：一條驗收條件，一個最外層關鍵案例。</p>
+</div></div></section>
+<section class="slide" id="s33" aria-label="第 33 頁：帶走這三句"><div class="frame"><div class="cv blue">
+<div class="eb" style="color:#F6F4EF">帶走這三句</div>
+<div style="position:absolute;left:85px;right:86px;top:190px;display:flex;flex-direction:column;gap:34px">
+ <p style="margin:0;font-size:44px;line-height:1.3;font-weight:700">legacy code 可以放手。</p>
+ <p style="margin:0;font-size:44px;line-height:1.3;font-weight:700">skill 要跟著進度調方向，<span style="color:#F2A26B">人決定什麼時候換</span>。</p>
+ <p style="margin:0;font-size:44px;line-height:1.3;font-weight:700">測試要跟著階段換寫法。</p>
+</div>
+<div style="position:absolute;left:85px;right:86px;top:564px;border-top:2px solid #6F8FD6"></div>
+<div style="position:absolute;left:85px;top:582px;display:flex;align-items:baseline;gap:24px;font-size:20px"><b style="font-size:24px;word-spacing:.4em">謝謝 · Q&amp;A</b><span class="m" style="font-weight:700">Recca Tsai</span><a class="m" href="https://www.threads.com/@tsairecca" target="_blank" rel="noopener">threads.com/@tsairecca</a><a class="m" href="https://github.com/recca0120/" target="_blank" rel="noopener">github.com/recca0120</a></div>
+</div></div></section>
+<section class="slide" id="s34" aria-label="第 34 頁：誠實的限制"><div class="frame"><div class="cv alt">
+<div class="eb">附錄</div>
+<h2 class="h">誠實的限制</h2>
+<div class="g2" style="position:absolute;left:85px;right:86px;top:177px;column-gap:44px">
+ <div class="lim"><p>commit 和 PR 是全隊的，不只 AI 重構這條線</p><p>對話記錄只有 11/12 以後，之前的平行度無法統計</p><p>「每 9 天」是依階段天數換算的平均</p></div>
+ <div class="lim"><p>「規則沒換造成測試膨脹」是推論，不是對照實驗</p><p>測試方法是靜態數 test* 方法；CI 案例數另計</p><p>skill 的時間點取自版本控制裡的 commit</p></div>
+</div>
+<div class="co" style="position:absolute;left:85px;right:86px;bottom:101px"><b>趨勢可信，細節請保守。</b>數字來自版本控制與對話記錄的統計，不是嚴謹的研究。</div>
+<div class="ft">附錄</div>
+</div></div></section>
+</main>
+<nav class="bar" aria-label="簡報控制">
+<button type="button" data-go="-1" aria-label="上一頁">←</button>
+<span class="count" id="count" aria-live="polite">1 / 34</span>
+<button type="button" data-go="1" aria-label="下一頁">→</button>
+<div class="prog" aria-hidden="true"><i id="prog"></i></div>
+<span class="hint">← → 換頁　F 全螢幕</span>
+<button type="button" id="fsBtn">全螢幕</button>
+<a id="postLink" href="https://recca0120.github.io/2026/12/29/ai-refactoring-after-letting-go/" target="_top">文章</a>
+</nav>
+</div>
+<script>
+(()=>{
+const S=[...document.querySelectorAll('.slide')],N=S.length;let i=0;
+const count=document.getElementById('count'),prog=document.getElementById('prog');
+const fit=()=>{const f=S[i].querySelector('.frame');if(f.clientWidth)f.style.setProperty('--k',f.clientWidth/1280)};
+const ro=new ResizeObserver(fit);
+function show(n,push){i=Math.max(0,Math.min(N-1,n));S.forEach((s,k)=>s.classList.toggle('on',k===i));
+ro.disconnect();ro.observe(S[i].querySelector('.frame'));fit();
+count.textContent=(i+1)+' / '+N;prog.style.width=((i+1)/N*100)+'%';
+if(push!==false)history.replaceState(null,'','#'+(i+1));}
+function fromHash(){const m=location.hash.match(/^#(?:s)?(\d+)$/);return m?+m[1]-1:0}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)show(i+ +g.dataset.go)});
+document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;
+const k=e.key;if(k==='ArrowRight'||k==='PageDown'||k===' '){e.preventDefault();show(i+1)}
+else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();show(i-1)}
+else if(k==='Home')show(0);else if(k==='End')show(N-1);
+else if(k==='f'||k==='F')fs();});
+let x0=null,y0=null;const st=document.getElementById('stage');
+st.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+st.addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0],d=t.clientX-x0;if(Math.abs(d)>40&&Math.abs(d)>Math.abs(t.clientY-y0))show(i+(d<0?1:-1));x0=null});
+function fs(){const d=document.documentElement;if(!document.fullscreenElement){(d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d)}else{document.exitFullscreen()}}
+const fb=document.getElementById('fsBtn');if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen))fb.hidden=true;fb.addEventListener('click',fs);
+addEventListener('hashchange',()=>show(fromHash(),false));
+if(window.self!==window.top){const pl=document.getElementById('postLink');if(pl)pl.hidden=true}
+show(fromHash(),false);
+})();
+</script>
+</body>
+</html>
