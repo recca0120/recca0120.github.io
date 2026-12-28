@@ -12,10 +12,10 @@
 - 跑掃描腳本，有命中就逐筆改寫，不要用加白名單的方式繞過：
 
 ```bash
-.claude/skills/tech-blog-writing/scripts/scan-sensitive.sh content/post/{slug} static/slides/{slug}
+.claude/skills/tech-blog-writing/scripts/scan-sensitive.sh content/post/{slug}            # 有簡報再加 static/slides/{slug}
 ```
 
-字詞清單在 repo 外的 `~/.config/recca-blog/sensitive-terms.txt`，**不要把清單內容寫進 repo 裡的任何檔案**，因為清單本身就會透露不該公開的資訊。找不到清單時腳本會 exit 2，這時要問使用者，不能跳過。
+字詞清單在 repo 外的 `~/.config/recca-blog/sensitive-terms.txt`，**不要把清單內容寫進 repo 裡的任何檔案**，因為清單本身就會透露不該公開的資訊。exit 0 是通過、1 是有命中、2 是掃描本身失敗（找不到清單、路徑讀不到）。exit 2 時要先修好再掃，或問使用者，不能當成通過。
 
 ## 建置
 
