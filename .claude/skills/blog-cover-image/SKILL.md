@@ -1,4 +1,16 @@
-# 封面圖產生
+---
+name: blog-cover-image
+description: >-
+  Generates cover images and in-article illustrations for recca0120.github.io posts with Cloudflare Workers AI
+  (flux-2-klein-9b, free tier, about 7 images a day). Covers the curl call, writing the prompt, saving featured.jpg,
+  the daily quota and fallback models. Use whenever a post needs a cover or the user says 封面、封面圖、featured.jpg、
+  產一張圖、重產封面、配圖 — including after finishing an article with tech-blog-writing. Never use paid image APIs.
+allowed-tools: Read, Write, Bash
+---
+
+# 部落格封面圖產生
+
+只用免費額度，不用任何付費的生圖 API。一天大約 7 張，prompt 先想清楚再產，不要為了比較連發。
 
 使用 Cloudflare Workers AI 產生封面圖。API 金鑰在 `~/.zshrc` 的環境變數：
 

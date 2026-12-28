@@ -2,10 +2,11 @@
 name: tech-blog-writing
 description: >-
   Guides writing and editing technical blog posts for recca0120.github.io (Hugo + Stack theme, bilingual zh-hant-tw + en).
-  Covers article structure, SEO, frontmatter conventions, cover image generation, internal links via Hugo ref shortcode,
-  plain blockquote callouts (for cross-post compatibility), and humanized zh-hant writing style.
-  Use this skill whenever the user writes, drafts, edits, translates, or restructures any article on this blog —
-  even if they don't explicitly say "blog post" (e.g. "幫我整理成一篇", "改寫這段", "翻成英文版").
+  Covers article structure, SEO, frontmatter conventions, internal links via Hugo ref shortcode, plain blockquote callouts
+  (for cross-post compatibility), humanized zh-hant writing style, embedding HTML slide decks, and the pre-publish
+  confidentiality scan, build and live checks. Use this skill whenever the user writes, drafts, edits, translates,
+  restructures or publishes any article on this blog — even if they don't explicitly say "blog post"
+  (e.g. "幫我整理成一篇", "改寫這段", "翻成英文版", "附上簡報", "推上去").
 allowed-tools: Read, Write, Edit, Bash, Glob, Grep
 ---
 
@@ -13,90 +14,78 @@ allowed-tools: Read, Write, Edit, Bash, Glob, Grep
 
 ## 專案資訊
 
-- Hugo + Stack 主題
-- 設定檔：`config/_default/` 下多個 `.toml`
-- 文章放在：`content/post/{slug}/index.md`
-- 部署：push 到 `main` 分支自動透過 GitHub Actions 部署到 GitHub Pages
+- Hugo + Stack 主題，設定檔在 `config/_default/` 下多個 `.toml`
+- 文章：`content/post/{slug}/index.md`（中文，預設語言）與 `index.en.md`（英文）
+- push 到 `main` 由 GitHub Actions 部署到 GitHub Pages，並同步到 dev.to
 - 網址：https://recca0120.github.io/
+
+## 參考文件：什麼時候讀
+
+| 檔案 | 讀的時機 |
+|---|---|
+| `writing-style.md` | 動筆前。語氣、可讀性、開頭、callout、內部連結 |
+| `frontmatter-reference.md` | 寫 frontmatter、定標題／description／slug／分類時 |
+| `slides.md` | 文章要附簡報時 |
+| `publish.md` | 寫完要發布時。保密掃描、建置、上線確認 |
+
+相關 skill：`humanizer-zh`（去 AI 腔）、`blog-cover-image`（封面圖）、`threads-post-writing`（發布後的社群文案）。
 
 ## 寫作流程
 
-1. 建立目錄 `content/post/{slug}/`
-2. 確認主題和目標讀者
-3. 想一個帶數字或具體成果的標題
-4. 寫 3 句 hook 開場（痛點、數據或場景）
-5. 列出起承轉合的大綱
-6. 寫繁體中文初稿 `index.md`（目標 1,500-2,500 字）
-7. 套用 humanizer-zh 規則檢查 AI 痕跡
-8. 確認程式碼可讀、有註解、可複製貼上
-9. 加入相關文章的內部連結（格式：`[標題]({{< ref "/post/slug" >}})`，詳見 `writing-style.md`）
-10. 需要補充、提示、警告時用純 blockquote（`> text`）— 避免 GitHub Alerts，因為 dev.to / Hashnode 不渲染
-11. 文章末尾加入 `## 參考資源` 區塊（見參考資源規範）
-12. 確認 frontmatter 格式正確（見 `frontmatter-reference.md`）
-13. 寫英文版 `index.en.md`（完整翻譯，不是摘要）
-14. 用 Cloudflare Workers AI 產封面圖（見 `cover-image.md`）
-15. `hugo --gc --minify` 確認建置無錯誤
-16. commit 並 push 到 `main`
+1. 確認主題、目標讀者，以及使用者要的主線。使用者給了方向就照方向寫，不要被暫定的標題帶走
+2. 定標題和 slug（見 `frontmatter-reference.md`）
+3. 列出起承轉合的大綱，先給使用者看
+4. 寫繁體中文初稿 `index.md`（一般 1,500-2,500 字）
+5. 套用 humanizer-zh 檢查 AI 痕跡
+6. 程式碼要可讀、有註解、可以直接複製執行；**不要放虛構的示範程式**，沒有真的程式碼就用文字講清楚
+7. 加入相關文章的內部連結，以及文末的 `## 參考資源`
+8. 寫英文版 `index.en.md`（完整翻譯，不是摘要）
+9. 用 `blog-cover-image` 產封面圖
+10. 照 `publish.md` 做保密掃描和建置檢查
+11. 使用者同意後才 commit 和 push，push 完做上線確認
 
 ## 文章結構：起承轉合
 
-每篇文章必須有明確的敘事線。
+每篇文章都要有清楚的敘事線。
 
 - **起（問題或情境）**：直接描述狀況或目標，貼出錯誤訊息或觸發條件
 - **承（原因分析）**：用一兩句話說明技術原因，貼關鍵原始碼片段
 - **轉（解決方案）**：具體可操作的步驟，程式碼有語言標記和中文註解
 - **合（補充）**：注意事項或替代方案。有就寫，沒有就不寫
-- **參考資源**：文章末尾固定加上參考資源區塊（見下方規範）
+- **參考資源**：見下方
+
+經驗分享類的文章（例如回顧、數據分析）不一定有「解決方案」，但一樣要有主線：先講結論或數字，再講為什麼，最後講學到什麼。
 
 ## 參考資源區塊
 
-每篇文章結尾必須加上 `## 參考資源` 區塊，列出撰寫本文時參考的官方文件、GitHub repo、相關教學等。
-
-格式：
+文末固定加 `## 參考資源`，列出撰寫時實際參考過的官方文件、GitHub repo、教學：
 
 ```markdown
 ## 參考資源
 
 - [官方文件標題](https://official-docs-url)
 - [GitHub Repo 名稱](https://github.com/org/repo)
-- [相關文章或教學標題](https://url)
 ```
 
-規則：
-- 只列實際參考過的資源，不堆砌無關連結
-- 連結文字用描述性短句，不要只寫 "官方文件" 或 URL
-- 優先列：官方文件 > GitHub repo > 官方部落格文章 > 其他教學
-- 英文版對應到相同資源的英文版頁面（如果有）
-- 最少 2 個，最多 8 個
+- 只列實際參考過的，不堆砌連結；連結文字用描述性短句
+- 優先順序：官方文件 > GitHub repo > 官方部落格 > 其他教學
+- 英文版連到同一份資源的英文頁（如果有）
+- 2 到 8 個
 
-## 關鍵原則
-
-### 語氣（詳見 `writing-style.md`）
-
-- 用「我」描述自己的經驗，直接陳述事實
-- 句子長短交錯，技術名詞保留英文，中英文之間空一格
-- 禁止 AI 填充詞、聊天機器人語氣、三段式列舉
-
-### SEO
+## SEO
 
 - H1 包含主要關鍵字，前 100 字內出現主要關鍵字
 - `description` 150-160 字元，包含關鍵字和價值主張
 - 相關文章之間互相連結，用描述性錨點文字
 
-### 套件介紹規範
+## 介紹套件
 
-- 首次提到套件名稱時，附上官方連結（GitHub repo、npm、Packagist 等）
-- 文章介紹或深度使用的套件，加入 `tags`
-- 介紹套件的文章必須包含安裝指令
+- 首次提到套件時附官方連結（GitHub、npm、Packagist 等）
+- 文章深度使用的套件加進 `tags`
+- 要附安裝指令
 
-### Agent 使用規則
+## 用 Agent 批次處理
 
-- 批次處理文章時，使用 Agent tool 並行處理
-- Agent 的 model 參數至少指定 `sonnet`，不要用 `haiku`
-- 每個 agent 處理 10-15 篇為一批
-
-## 參考文件
-
-- `frontmatter-reference.md` — Frontmatter 格式、title/description/slug 規則、分類與標籤
-- `cover-image.md` — Cloudflare Workers AI 封面圖產生
-- `writing-style.md` — 語氣規範、高參與度寫作原則
+- 一次改很多篇時用 Agent tool 並行，每個 agent 10-15 篇
+- model 至少用 `sonnet`，不要用 `haiku`
+- 翻譯交給 agent 時，完成後一樣要跑保密掃描，並抽查專有名詞有沒有被翻錯

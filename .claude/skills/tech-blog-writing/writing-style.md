@@ -4,15 +4,7 @@
 
 根據 Backlinko 分析 9.12 億篇文章的數據：
 
-### 標題
-
-- 帶數字的標題點擊率高 36%，加方括號（`[實測]`、`[2026]`）再高 38%
-- 40-60 字元最佳，關鍵字放前面
-- 有效公式：
-  - `How I [結果] by [方法]`（第一人稱 + 可量化成果）
-  - `[數字] + [形容詞] + [名詞]`（如「7 個被低估的 Go 模式」）
-  - `Why [常見認知] Is Wrong`（反直覺引發好奇）
-  - `[技術A] vs [技術B]: [結論]`（比較型，高搜尋意圖）
+標題、description、slug 的寫法見 `frontmatter-reference.md`。
 
 ### 文章長度
 
@@ -46,7 +38,7 @@
 > 一句話重點或補充說明
 ```
 
-**避免 GitHub Alerts**（`> [!NOTE]` / `> [!TIP]` 等）。主站 Stack theme 會渲染成彩色框，但 dev.to 和 Hashnode cross-post 不支援，會把 `[!NOTE]` 字面留在文章裡，很醜。
+**避免 GitHub Alerts**（`> [!NOTE]` / `> [!TIP]` 等）。主站 Stack theme 會渲染成有顏色的框，但 dev.to 和 Hashnode cross-post 不支援，會把 `[!NOTE]` 字面留在文章裡，很醜。
 
 使用時機：
 - 文章開頭定義「這篇的範圍」
@@ -89,11 +81,3 @@
 ### 參考 Humanizer-zh 規則
 
 改寫文章時同時套用 `humanizer-zh` skill 的規則，去除 AI 寫作痕跡。
-
-## 語言規則
-
-每篇文章**必須同時產出繁體中文和英文兩個版本**：
-- 繁體中文：`index.md`（預設語言）
-- 英文：`index.en.md`
-- 英文版的 `title` 和 `description` 翻譯成英文，其餘 frontmatter 不變
-- 英文版的內文是完整翻譯，不是摘要
