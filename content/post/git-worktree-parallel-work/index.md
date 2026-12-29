@@ -7,7 +7,7 @@ image: featured.jpg
 categories:
 - DevOps
 tags:
-- git
+- Git
 - worktree
 - productivity
 - ai-agent

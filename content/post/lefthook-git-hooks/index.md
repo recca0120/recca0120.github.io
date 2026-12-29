@@ -8,8 +8,8 @@ categories:
   - Tools
   - DevOps
 tags:
-  - git
-  - lefthook
+  - Git
+  - Lefthook
   - husky
   - developer-tools
   - devops

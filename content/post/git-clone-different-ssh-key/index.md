@@ -7,7 +7,7 @@ image: featured.png
 categories:
 - DevTools
 tags:
-- git
+- Git
 - ssh
 - github
 draft: false

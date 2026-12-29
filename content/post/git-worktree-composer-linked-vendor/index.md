@@ -9,7 +9,7 @@ categories:
 tags:
 - PHP
 - Composer
-- git
+- Git
 - worktree
 draft: false
 ---
