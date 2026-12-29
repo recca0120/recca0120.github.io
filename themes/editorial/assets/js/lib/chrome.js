@@ -109,7 +109,8 @@ if (big) {
   if (!reduced) {
     gsap.from(chars, {
       yPercent: 105, rotate: 6, ease: 'none', stagger: 0.04,
-      scrollTrigger: { trigger: '.site-foot', start: 'top 95%', end: 'top 35%', scrub: 0.8 },
+      // clamp(): on pages too short to scroll that far, the wordmark still finishes at the bottom
+      scrollTrigger: { trigger: '.site-foot', start: 'clamp(top 95%)', end: 'clamp(top 35%)', scrub: 0.8 },
     });
   }
 }

@@ -21,8 +21,8 @@
   --night-2: #151917;
   --mark-bg: color-mix(in oklab, var(--accent) 26%, transparent);
 
-  --f-display: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
-  --f-sans: "Noto Sans TC", "PingFang TC", "Heiti TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --f-display: "Latin Punct Serif", "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  --f-sans: "Latin Punct Sans", "Noto Sans TC", "PingFang TC", "Heiti TC", "Microsoft JhengHei", system-ui, sans-serif;
   --f-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
   --gutter: 16px;
@@ -33,6 +33,11 @@
   --ease-io: cubic-bezier(.7, 0, .2, 1);
   color-scheme: light;
 }
+/* Noto TC sets ’ ‘ “ ” as full-width CJK punctuation ("that’ s").
+   Only those characters come from a Latin system font (zh posts use 「」, not curly quotes). */
+@font-face { font-family: "Latin Punct Sans"; src: local("Helvetica Neue"), local("HelveticaNeue"), local("Segoe UI"), local("Roboto"), local("Arial"); unicode-range: U+2018-201F; }
+@font-face { font-family: "Latin Punct Serif"; src: local("Georgia"), local("Times New Roman"), local("TimesNewRomanPSMT"), local("Noto Serif"); unicode-range: U+2018-201F; }
+
 html[data-theme="dark"] {
   --paper: #0B0D0C;
   --paper-2: #141816;

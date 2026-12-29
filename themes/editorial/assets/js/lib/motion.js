@@ -36,6 +36,8 @@ export function scrollToTarget(el, hash) {
   else { window.scrollTo({ top: el.getBoundingClientRect().top + scrollY + offset, behavior: 'auto' }); done(); }
 }
 
+const CJK = /[\u2E80-\u9FFF\uF900-\uFAFF\uFE30-\uFE4F\uFF00-\uFFEF]/;
+
 /** Split text nodes into .ch spans (decorative children such as .marker/.strike are kept). */
 export function splitChars(el) {
   if (!el) return [];
@@ -43,13 +45,17 @@ export function splitChars(el) {
   const walk = (node) => {
     [...node.childNodes].forEach((n) => {
       if (n.nodeType === 3) {
+        // Latin words go in a no-wrap .w span so a line can't break between their letters ("R / ust")
         const frag = document.createDocumentFragment();
+        let word = null;
         for (const c of n.textContent) {
-          if (c === ' ' || c === '\n') { frag.append(c); continue; }
+          if (c === ' ' || c === '\n') { word = null; frag.append(c); continue; }
           const s = document.createElement('span');
           s.className = 'ch';
           s.textContent = c;
-          frag.append(s);
+          if (CJK.test(c)) { word = null; frag.append(s); continue; }
+          if (!word) { word = document.createElement('span'); word.className = 'w'; frag.append(word); }
+          word.append(s);
         }
         n.replaceWith(frag);
       } else if (n.nodeType === 1 && !n.matches('.marker, .strike, sup')) walk(n);

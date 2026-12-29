@@ -136,6 +136,8 @@ main > .sec:nth-last-child(2), main > .sec:last-child { padding-bottom: clamp(1r
   margin: 0; font-family: var(--f-display); font-weight: 900;
   font-size: clamp(2.6rem, 7vw, 5.5rem); line-height: 1.02; letter-spacing: -.02em;
 }
+/* splitChars wraps each Latin word in .w so titles only break between words */
+.w { display: inline-block; white-space: nowrap; }
 .sec-title .ch { display: inline-block; }
 .sec-dek { margin: 0; color: var(--ink-2); font-size: clamp(1rem, 1.3vw, 1.125rem); line-height: 1.8; max-width: 34em; }
 .sec-dek a { text-decoration-color: var(--accent); text-underline-offset: .25em; font-weight: 700; }
