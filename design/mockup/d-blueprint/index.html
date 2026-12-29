@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<script src="../shared/motion-override.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion')</script>
+<title>recca0120 技術筆記｜Laravel、PHP 測試與 Claude Code 實戰紀錄</title>
+<meta name="description" content="台灣後端工程師 recca0120 的技術部落格：Laravel、PHPUnit／Pest 測試、測試替身、ATDD、DevOps 與 Claude Code 實測，2017 年起累積 126 篇文章。">
+<link rel="canonical" href="https://recca0120.github.io/">
+<link rel="alternate" hreflang="zh-Hant-TW" href="https://recca0120.github.io/">
+<link rel="alternate" hreflang="en" href="https://recca0120.github.io/en/">
+<link rel="alternate" hreflang="x-default" href="https://recca0120.github.io/">
+<link rel="alternate" type="application/rss+xml" title="recca0120 技術筆記" href="https://recca0120.github.io/index.xml">
+<meta name="theme-color" content="#0f3d6e">
+<meta name="color-scheme" content="dark light">
+<meta property="og:site_name" content="recca0120 技術筆記">
+<meta property="og:type" content="website">
+<meta property="og:title" content="recca0120 技術筆記｜Laravel、PHP 測試與 Claude Code 實戰紀錄">
+<meta property="og:description" content="台灣後端工程師 recca0120 的技術部落格：Laravel、PHPUnit／Pest 測試、測試替身、ATDD、DevOps 與 Claude Code 實測，2017 年起累積 126 篇文章。">
+<meta property="og:url" content="https://recca0120.github.io/">
+<meta property="og:image" content="https://recca0120.github.io/img/og-default.png">
+<meta property="og:image:alt" content="recca0120 技術筆記的藍圖風格封面">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="recca0120 技術筆記｜Laravel、PHP 測試與 Claude Code 實戰紀錄">
+<meta name="twitter:description" content="台灣後端工程師 recca0120 的技術部落格：Laravel、PHPUnit／Pest 測試、測試替身、ATDD、DevOps 與 Claude Code 實測，2017 年起累積 126 篇文章。">
+<meta name="twitter:image" content="https://recca0120.github.io/img/og-default.png">
+<link rel="icon" href="https://recca0120.github.io/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/blueprint.css">
+<link rel="stylesheet" href="css/home.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://recca0120.github.io/#website", "url": "https://recca0120.github.io/", "name": "recca0120 技術筆記", "inLanguage": "zh-Hant-TW", "description": "台灣後端工程師 recca0120 的技術部落格：Laravel、PHPUnit／Pest 測試、測試替身、ATDD、DevOps 與 Claude Code 實測，2017 年起累積 126 篇文章。", "publisher": {"@id": "https://recca0120.github.io/#person"}, "potentialAction": {"@type": "SearchAction", "target": {"@type": "EntryPoint", "urlTemplate": "https://recca0120.github.io/search/?keyword={search_term_string}"}, "query-input": "required name=search_term_string"}}, {"@type": "Person", "@id": "https://recca0120.github.io/#person", "name": "recca0120", "url": "https://recca0120.github.io/", "image": "https://recca0120.github.io/img/avatar.png", "jobTitle": "後端工程師", "knowsAbout": ["Laravel", "PHP", "PHPUnit", "Pest", "ATDD", "Test doubles", "DevOps", "Claude Code"], "sameAs": ["https://github.com/recca0120", "https://www.threads.com/@tsairecca"]}]}</script>
+</head>
+<body class="home">
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="site-nav">
+  <nav class="nav-inner" aria-label="主選單">
+    <a class="brand" href="index.html" aria-current="page"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true" width="28" height="28"><circle cx="16" cy="16" r="10" /><circle cx="16" cy="16" r="3.5"/><path d="M16 1v8M16 23v8M1 16h8M23 16h8"/></svg><span>recca0120<span class="brand-zh"> 技術筆記</span></span></a>
+    <ul class="nav-links"><li><a href="index.html#latest">文章</a></li><li><a href="index.html#series">系列</a></li><li><a href="index.html#projects">開源</a></li><li><a href="index.html#about">關於</a></li></ul>
+    <a class="lang" href="https://recca0120.github.io/en/" hreflang="en" lang="en">English</a>
+  </nav>
+</header>
+<main id="main">
+  <section class="hero frame" aria-labelledby="hero-title">
+    <ol class="zones zones-x" aria-hidden="true"><li>1</li><li>2</li><li>3</li><li>4</li><li>5</li><li>6</li></ol>
+    <ol class="zones zones-y" aria-hidden="true"><li>A</li><li>B</li><li>C</li><li>D</li></ol>
+    <div class="hero-copy">
+      <h1 id="hero-title"><span class="h1-latin">recca0120</span><span class="h1-zh">技術筆記</span></h1>
+      <p class="lede">一個台灣後端工程師的施工圖。Laravel、PHP、測試替身、CI 和 Claude Code，記下每次真的出過事的地方，還有後來怎麼修好。</p>
+      <p class="note" data-notes="[&quot;測試寫在入口上，測差異，不測重複。&quot;, &quot;AI 加的快取弄髒了商業邏輯，用裝飾者模式隔開。&quot;, &quot;36 天的日誌顯示 model 被靜默切換過。&quot;, &quot;CI 從 9 分鐘變成跑不完，答案在 commit 紀錄裡。&quot;, &quot;從外面連回家，NAS 用 Docker 跑 Tailscale 就夠。&quot;]"><span class="note-tag">註</span><span class="note-body" aria-hidden="true"><span class="note-text">測試寫在入口上，測差異，不測重複。</span><span class="caret"></span></span><span class="sr-only">測試寫在入口上，測差異，不測重複。</span></p>
+      <p class="hero-actions"><a class="btn" href="post.html" data-slug="claude-code-refactor-vscode-extension-lsp">讀最新一篇</a><a class="btn ghost" href="#series">從系列開始讀</a></p>
+    </div>
+    <figure class="hero-fig">
+      <svg class="draw" viewBox="0 0 760 470" role="img" aria-label="系統架構圖：瀏覽器呼叫 Laravel API，API 寫入 MySQL 並把工作丟進佇列，Worker 取出工作後寫回資料庫並呼叫外部金流 API；虛線框標出 Feature test 涵蓋的範圍，金流 API 在框外以 HTTP Fake 取代。" xmlns="http://www.w3.org/2000/svg"><path class="grid fade" style="--d:0s" d="M267.7 81.7 L4.8 233.5 M296.3 98.2 L33.4 250.0 M324.9 114.7 L61.9 266.5 M353.5 131.2 L90.5 283.0 M382.0 147.7 L119.1 299.5 M410.6 164.2 L147.7 316.0 M439.2 180.7 L176.3 332.5 M467.8 197.2 L204.8 349.0 M496.3 213.7 L233.4 365.5 M524.9 230.2 L262.0 382.0 M553.5 246.7 L290.6 398.5 M582.1 263.2 L319.2 415.0 M610.7 279.7 L347.7 431.5 M639.2 296.2 L376.3 448.0 M667.8 312.7 L404.9 464.5 M696.4 329.2 L433.5 481.0 M725.0 345.7 L462.1 497.5 M753.6 362.2 L490.6 514.0 M262.0 85.0 L747.8 365.5 M233.4 101.5 L719.3 382.0 M204.8 118.0 L690.7 398.5 M176.3 134.5 L662.1 415.0 M147.7 151.0 L633.5 431.5 M119.1 167.5 L604.9 448.0 M90.5 184.0 L576.4 464.5 M61.9 200.5 L547.8 481.0 M33.4 217.0 L519.2 497.5 M4.8 233.5 L490.6 514.0"/><path class="bound fade" style="--d:2.6s" d="M382.0 164.2 L630.7 307.8 L402.0 439.8 L153.4 296.2 Z"/><path class="hid fade" style="--d:0.25s" d="M236.3 132.8 L310.6 175.8"/><path class="hid fade" style="--d:0.25s" d="M236.3 132.8 L226.3 138.6"/><path class="hid fade" style="--d:0.25s" d="M236.3 132.8 L236.3 66.8"/><path class="face top fade" style="--d:0.25s" d="M236.3 66.8 L310.6 109.8 L300.6 115.5 L226.3 72.6 Z"/><path class="face side fade" style="--d:0.25s" d="M310.6 175.8 L300.6 181.5 L300.6 115.5 L310.6 109.8 Z"/><path class="face front fade" style="--d:0.25s" d="M226.3 138.6 L300.6 181.5 L300.6 115.5 L226.3 72.6 Z"/><path class="ln" pathLength="1" style="--d:0.25s" d="M226.3 138.6 L300.6 181.5 L310.6 175.8"/><path class="ln" pathLength="1" style="--d:0.33s" d="M300.6 181.5 L300.6 115.5"/><path class="ln" pathLength="1" style="--d:0.37s" d="M226.3 138.6 L226.3 72.6"/><path class="ln" pathLength="1" style="--d:0.37s" d="M310.6 175.8 L310.6 109.8"/><path class="ln" pathLength="1" style="--d:0.43s" d="M236.3 66.8 L310.6 109.8 L300.6 115.5 L226.3 72.6 Z"/><path class="ln thin" pathLength="1" style="--d:0.55s" d="M226.3 85.2 L300.6 128.1"/><path class="ln thin" pathLength="1" style="--d:0.58s" d="M233.4 101.5 L274.9 125.4"/><path class="ln thin" pathLength="1" style="--d:0.61s" d="M233.4 111.4 L289.1 143.6"/><path class="ln thin" pathLength="1" style="--d:0.64s" d="M233.4 121.3 L263.4 138.6"/><path class="ln flow" pathLength="1" style="--d:0.67s;--t:0.60s" d="M309.2 151.8 L347.7 174.1"/><path class="ln" pathLength="1" style="--d:0.77s" d="M338.8 173.2 L347.7 174.1 L342.5 166.8"/><path class="pulse" pathLength="1" style="--d:0.81s" d="M309.2 151.8 L347.7 174.1"/><path class="hid fade" style="--d:0.81s" d="M382.0 187.3 L444.9 223.6"/><path class="hid fade" style="--d:0.81s" d="M382.0 187.3 L319.2 223.6"/><path class="hid fade" style="--d:0.81s" d="M382.0 187.3 L382.0 94.9"/><path class="face top fade" style="--d:0.81s" d="M382.0 94.9 L444.9 131.2 L382.0 167.5 L319.2 131.2 Z"/><path class="face side fade" style="--d:0.81s" d="M444.9 223.6 L382.0 259.9 L382.0 167.5 L444.9 131.2 Z"/><path class="face front fade" style="--d:0.81s" d="M319.2 223.6 L382.0 259.9 L382.0 167.5 L319.2 131.2 Z"/><path class="ln" pathLength="1" style="--d:0.81s" d="M319.2 223.6 L382.0 259.9 L444.9 223.6"/><path class="ln" pathLength="1" style="--d:0.89s" d="M382.0 259.9 L382.0 167.5"/><path class="ln" pathLength="1" style="--d:0.93s" d="M319.2 223.6 L319.2 131.2"/><path class="ln" pathLength="1" style="--d:0.93s" d="M444.9 223.6 L444.9 131.2"/><path class="ln" pathLength="1" style="--d:0.99s" d="M382.0 94.9 L444.9 131.2 L382.0 167.5 L319.2 131.2 Z"/><path class="ln thin" pathLength="1" style="--d:1.11s" d="M319.2 200.5 L382.0 236.8"/><path class="ln thin" pathLength="1" style="--d:1.14s" d="M319.2 177.4 L382.0 213.7"/><path class="ln thin" pathLength="1" style="--d:1.17s" d="M319.2 154.3 L382.0 190.6"/><path class="ln thin" pathLength="1" style="--d:1.20s" d="M444.9 200.5 L382.0 236.8"/><path class="ln thin" pathLength="1" style="--d:1.23s" d="M444.9 177.4 L382.0 213.7"/><path class="ln thin" pathLength="1" style="--d:1.26s" d="M444.9 154.3 L382.0 190.6"/><path class="ln flow" pathLength="1" style="--d:1.29s;--t:0.60s" d="M417.8 229.4 L467.8 258.2"/><path class="ln" pathLength="1" style="--d:1.39s" d="M458.8 257.3 L467.8 258.2 L462.5 251.0"/><path class="pulse" pathLength="1" style="--d:1.43s" d="M417.8 229.4 L467.8 258.2"/><path class="hid fade" style="--d:1.43s" d="M484.9 266.5 L582.1 322.6"/><path class="hid fade" style="--d:1.43s" d="M484.9 266.5 L456.3 283.0"/><path class="hid fade" style="--d:1.43s" d="M484.9 266.5 L484.9 236.8"/><path class="face top fade" style="--d:1.43s" d="M484.9 236.8 L582.1 292.9 L553.5 309.4 L456.3 253.3 Z"/><path class="face side fade" style="--d:1.43s" d="M582.1 322.6 L553.5 339.1 L553.5 309.4 L582.1 292.9 Z"/><path class="face front fade" style="--d:1.43s" d="M456.3 283.0 L553.5 339.1 L553.5 309.4 L456.3 253.3 Z"/><path class="ln" pathLength="1" style="--d:1.43s" d="M456.3 283.0 L553.5 339.1 L582.1 322.6"/><path class="ln" pathLength="1" style="--d:1.51s" d="M553.5 339.1 L553.5 309.4"/><path class="ln" pathLength="1" style="--d:1.55s" d="M456.3 283.0 L456.3 253.3"/><path class="ln" pathLength="1" style="--d:1.55s" d="M582.1 322.6 L582.1 292.9"/><path class="ln" pathLength="1" style="--d:1.61s" d="M484.9 236.8 L582.1 292.9 L553.5 309.4 L456.3 253.3 Z"/><path class="ln thin" pathLength="1" style="--d:1.73s" d="M475.8 294.2 L475.8 264.5"/><path class="ln thin" pathLength="1" style="--d:1.76s" d="M495.2 305.4 L495.2 275.7"/><path class="ln thin" pathLength="1" style="--d:1.79s" d="M514.6 316.7 L514.6 287.0"/><path class="ln thin" pathLength="1" style="--d:1.82s" d="M534.1 327.9 L534.1 298.2"/><path class="ln flow" pathLength="1" style="--d:1.85s;--t:0.60s" d="M500.6 313.5 L427.8 355.6"/><path class="ln" pathLength="1" style="--d:1.95s" d="M433.0 348.3 L427.8 355.6 L436.7 354.7"/><path class="pulse" pathLength="1" style="--d:1.99s" d="M500.6 313.5 L427.8 355.6"/><path class="hid fade" style="--d:1.99s" d="M393.5 339.1 L450.6 372.1"/><path class="hid fade" style="--d:1.99s" d="M393.5 339.1 L336.3 372.1"/><path class="hid fade" style="--d:1.99s" d="M393.5 339.1 L393.5 286.3"/><path class="face top fade" style="--d:1.99s" d="M393.5 286.3 L450.6 319.3 L393.5 352.3 L336.3 319.3 Z"/><path class="face side fade" style="--d:1.99s" d="M450.6 372.1 L393.5 405.1 L393.5 352.3 L450.6 319.3 Z"/><path class="face front fade" style="--d:1.99s" d="M336.3 372.1 L393.5 405.1 L393.5 352.3 L336.3 319.3 Z"/><path class="ln" pathLength="1" style="--d:1.99s" d="M336.3 372.1 L393.5 405.1 L450.6 372.1"/><path class="ln" pathLength="1" style="--d:2.07s" d="M393.5 405.1 L393.5 352.3"/><path class="ln" pathLength="1" style="--d:2.11s" d="M336.3 372.1 L336.3 319.3"/><path class="ln" pathLength="1" style="--d:2.11s" d="M450.6 372.1 L450.6 319.3"/><path class="ln" pathLength="1" style="--d:2.17s" d="M393.5 286.3 L450.6 319.3 L393.5 352.3 L336.3 319.3 Z"/><path class="ln thin" pathLength="1" style="--d:2.29s" d="M336.3 345.7 L393.5 378.7"/><path class="ln thin" pathLength="1" style="--d:2.32s" d="M450.6 345.7 L393.5 378.7"/><path class="ln flow" pathLength="1" style="--d:2.35s;--t:0.60s" d="M362.0 354.0 L296.3 316.0"/><path class="ln" pathLength="1" style="--d:2.45s" d="M305.2 316.9 L296.3 316.0 L301.6 323.3"/><path class="pulse" pathLength="1" style="--d:2.49s" d="M362.0 354.0 L296.3 316.0"/><path class="ln flow" pathLength="1" style="--d:2.49s;--t:0.60s" d="M346.3 244.2 L289.1 277.2"/><path class="ln" pathLength="1" style="--d:2.59s" d="M294.4 269.9 L289.1 277.2 L298.1 276.3"/><path class="pulse" pathLength="1" style="--d:2.63s" d="M346.3 244.2 L289.1 277.2"/><path class="hid fade" style="--d:2.63s" d="M211.0 297.8 A42.4 24.5 0 0 1 295.9 297.8"/><path class="face top fade" style="--d:2.63s" d="M211.0 235.1 A42.4 24.5 0 1 0 295.9 235.1 A42.4 24.5 0 1 0 211.0 235.1"/><path class="ln" pathLength="1" style="--d:2.63s" d="M211.0 297.8 L211.0 235.1"/><path class="ln" pathLength="1" style="--d:2.63s" d="M295.9 297.8 L295.9 235.1"/><path class="ln" pathLength="1" style="--d:2.71s" d="M211.0 297.8 A42.4 24.5 0 0 0 295.9 297.8"/><path class="ln thin" pathLength="1" style="--d:2.79s" d="M211.0 276.9 A42.4 24.5 0 0 0 295.9 276.9"/><path class="ln thin" pathLength="1" style="--d:2.84s" d="M211.0 256.0 A42.4 24.5 0 0 0 295.9 256.0"/><path class="ln" pathLength="1" style="--d:2.89s" d="M211.0 235.1 A42.4 24.5 0 1 0 295.9 235.1 A42.4 24.5 0 1 0 211.0 235.1"/><path class="ln flow ext" pathLength="1" style="--d:3.03s;--t:0.60s" d="M437.8 384.5 L524.9 434.8 L610.7 385.3"/><path class="ln" pathLength="1" style="--d:3.13s" d="M605.4 392.6 L610.7 385.3 L601.7 386.2"/><path class="pulse" pathLength="1" style="--d:3.17s" d="M437.8 384.5 L524.9 434.8 L610.7 385.3"/><path class="hid fade" style="--d:3.17s" d="M627.8 345.7 L679.3 375.4"/><path class="hid fade" style="--d:3.17s" d="M627.8 345.7 L587.8 368.8"/><path class="hid fade" style="--d:3.17s" d="M627.8 345.7 L627.8 306.1"/><path class="face top fade" style="--d:3.17s" d="M627.8 306.1 L679.3 335.8 L639.2 358.9 L587.8 329.2 Z"/><path class="face side fade" style="--d:3.17s" d="M679.3 375.4 L639.2 398.5 L639.2 358.9 L679.3 335.8 Z"/><path class="face front fade" style="--d:3.17s" d="M587.8 368.8 L639.2 398.5 L639.2 358.9 L587.8 329.2 Z"/><path class="ln" pathLength="1" style="--d:3.17s" d="M587.8 368.8 L639.2 398.5 L679.3 375.4"/><path class="ln" pathLength="1" style="--d:3.25s" d="M639.2 398.5 L639.2 358.9"/><path class="ln" pathLength="1" style="--d:3.29s" d="M587.8 368.8 L587.8 329.2"/><path class="ln" pathLength="1" style="--d:3.29s" d="M679.3 375.4 L679.3 335.8"/><path class="ln" pathLength="1" style="--d:3.35s" d="M627.8 306.1 L679.3 335.8 L639.2 358.9 L587.8 329.2 Z"/><path class="fakebox fade" style="--d:3.47s" d="M627.8 345.7 L679.3 375.4 L639.2 398.5 L587.8 368.8 Z"/><circle class="dot fade" style="--d:3.57s" cx="263.4" cy="94.1" r="2.6"/><path class="ln lead" pathLength="1" style="--d:3.57s;--t:0.50s" d="M263.4 94.1 L223.4 40.0 L149.4 40.0"/><text class="lbl fade" style="--d:3.62s" x="219.4" y="34.0" text-anchor="end">瀏覽器</text><text class="lbl sub fade" style="--d:3.62s" x="219.4" y="55.0" text-anchor="end">E2E 才走到這</text><circle class="dot fade" style="--d:3.62s" cx="413.5" cy="113.0" r="2.6"/><path class="ln lead" pathLength="1" style="--d:3.62s;--t:0.50s" d="M413.5 113.0 L439.5 30.0 L513.5 30.0"/><text class="lbl fade" style="--d:3.67s" x="443.5" y="24.0" text-anchor="start">Laravel API</text><text class="lbl sub fade" style="--d:3.67s" x="443.5" y="45.0" text-anchor="start">測試從這個入口打</text><circle class="dot fade" style="--d:3.67s" cx="533.5" cy="264.8" r="2.6"/><path class="ln lead" pathLength="1" style="--d:3.67s;--t:0.50s" d="M533.5 264.8 L573.5 96.0 L647.5 96.0"/><text class="lbl fade" style="--d:3.72s" x="577.5" y="90.0" text-anchor="start">佇列</text><text class="lbl sub fade" style="--d:3.72s" x="577.5" y="111.0" text-anchor="start">Queue::fake 之外也要測一次真的</text><circle class="dot fade" style="--d:3.72s" cx="253.4" cy="268.1" r="2.6"/><path class="ln lead" pathLength="1" style="--d:3.72s;--t:0.50s" d="M253.4 268.1 L141.4 396.0 L67.4 396.0"/><text class="lbl fade" style="--d:3.77s" x="137.4" y="390.0" text-anchor="end">MySQL</text><text class="lbl sub fade" style="--d:3.77s" x="137.4" y="411.0" text-anchor="end">Feature test 用真的資料庫</text><circle class="dot fade" style="--d:3.77s" cx="364.9" cy="335.8" r="2.6"/><path class="ln lead" pathLength="1" style="--d:3.77s;--t:0.50s" d="M364.9 335.8 L414.9 410.0 L488.9 410.0"/><text class="lbl fade" style="--d:3.82s" x="418.9" y="404.0" text-anchor="start">Worker</text><circle class="dot fade" style="--d:3.82s" cx="613.5" cy="344.0" r="2.6"/><path class="ln lead" pathLength="1" style="--d:3.82s;--t:0.50s" d="M613.5 344.0 L635.5 196.0 L709.5 196.0"/><text class="lbl fade" style="--d:3.87s" x="639.5" y="190.0" text-anchor="start">金流 API</text><text class="lbl sub fade" style="--d:3.87s" x="639.5" y="211.0" text-anchor="start">邊界外，換成 HTTP Fake</text><text class="lbl bound-lbl fade" style="--d:2.8s" transform="translate(250.0 363.3) rotate(30)">Feature test 的邊界</text></svg>
+      <figcaption>總圖　一個 Laravel 系統，以及測試該劃的那條線</figcaption>
+    </figure>
+    <table class="tblock hero-block">
+      <caption class="sr-only">網站概要</caption>
+      <tr><th scope="row">圖名</th><td colspan="3">recca0120 技術筆記</td></tr>
+      <tr><th scope="row">製圖</th><td>recca0120</td><th scope="row">地點</th><td>台灣</td></tr>
+      <tr><th scope="row">篇數</th><td class="num">126</td><th scope="row">期間</th><td class="num">2017–2026</td></tr>
+      <tr><th scope="row">語言</th><td>繁中、English</td><th scope="row">更新</th><td><time datetime="2026-12-26" class="num">2026-12-26</time></td></tr>
+    </table>
+  </section>
+
+  <section class="stats wrap" aria-labelledby="stats-title">
+    <header class="sec-head"><h2 id="stats-title">十年份的施工紀錄</h2><p>每一條都是尺寸線：長度等於那個分類的文章數。</p></header>
+    <div class="stats-grid">
+      <div class="span-block">
+        <div class="span-dim draw-css" aria-hidden="true"><span class="span-label"><b class="num">126</b> 篇，跨 10 年</span></div>
+        <ol class="ruler" aria-label="寫作期間 2017 到 2026 年"><li><span>2017</span></li><li><span>2018</span></li><li><span>2019</span></li><li><span>2020</span></li><li><span>2021</span></li><li><span>2022</span></li><li><span>2023</span></li><li><span>2024</span></li><li><span>2025</span></li><li><span>2026</span></li></ol>
+      </div>
+      <ul class="dims draw-css" aria-label="各分類文章數"><li style="--w:1.000;--i:0"><span class="dim-name">PHP</span><span class="dim-line"><span class="dim-val">31</span></span></li><li style="--w:0.871;--i:1"><span class="dim-name">Testing</span><span class="dim-line"><span class="dim-val">27</span></span></li><li style="--w:0.774;--i:2"><span class="dim-name">Laravel</span><span class="dim-line"><span class="dim-val">24</span></span></li><li style="--w:0.742;--i:3"><span class="dim-name">DevOps</span><span class="dim-line"><span class="dim-val">23</span></span></li><li style="--w:0.645;--i:4"><span class="dim-name">Frontend</span><span class="dim-line"><span class="dim-val">20</span></span></li><li style="--w:0.419;--i:5"><span class="dim-name">Database</span><span class="dim-line"><span class="dim-val">13</span></span></li><li style="--w:0.387;--i:6"><span class="dim-name">AI</span><span class="dim-line"><span class="dim-val">12</span></span></li><li style="--w:0.323;--i:7"><span class="dim-name">Tools</span><span class="dim-line"><span class="dim-val">10</span></span></li><li style="--w:0.226;--i:8"><span class="dim-name">Python</span><span class="dim-line"><span class="dim-val">7</span></span></li><li style="--w:0.161;--i:9"><span class="dim-name">DevTools</span><span class="dim-line"><span class="dim-val">5</span></span></li><li style="--w:0.129;--i:10"><span class="dim-name">macOS</span><span class="dim-line"><span class="dim-val">4</span></span></li><li style="--w:0.097;--i:11"><span class="dim-name">Windows</span><span class="dim-line"><span class="dim-val">3</span></span></li></ul>
+      <table class="bom">
+        <caption>材料表：最常用的標籤</caption>
+        <thead><tr><th scope="col">項次</th><th scope="col">標籤</th><th scope="col">篇數</th></tr></thead>
+        <tbody><tr><td class="num">1</td><td><code>testing</code></td><td class="num">30</td></tr><tr><td class="num">2</td><td><code>php</code></td><td class="num">26</td></tr><tr><td class="num">3</td><td><code>laravel</code></td><td class="num">25</td></tr><tr><td class="num">4</td><td><code>typescript</code></td><td class="num">16</td></tr><tr><td class="num">5</td><td><code>claude-code</code></td><td class="num">14</td></tr><tr><td class="num">6</td><td><code>ai-agent</code></td><td class="num">12</td></tr><tr><td class="num">7</td><td><code>javascript</code></td><td class="num">12</td></tr><tr><td class="num">8</td><td><code>phpunit</code></td><td class="num">11</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="series-sec wrap" id="series" aria-labelledby="series-title">
+    <header class="sec-head"><h2 id="series-title">系列圖組</h2><p>有前後關係的文章，照編號讀比較順。</p></header>
+    <article class="series" aria-labelledby="s-ai-testing">
+  <figure class="series-fig"><svg class="draw detail" viewBox="0 0 400 300" role="img" aria-label="測試金字塔：底層單元測試最多、中層 Feature 測試從入口打並使用真的資料庫、頂層 E2E 與快照測試最少，AI 卻最常往頂層堆測試。" xmlns="http://www.w3.org/2000/svg"><path class="hid fade" style="--d:0.00s" d="M140.0 166.0 L237.0 222.0"/><path class="hid fade" style="--d:0.00s" d="M140.0 166.0 L43.0 222.0"/><path class="hid fade" style="--d:0.00s" d="M140.0 166.0 L140.0 50.0"/><path class="ln" pathLength="1" style="--d:0.00s" d="M237.0 222.0 L140.0 278.0 L43.0 222.0"/><path class="ln" pathLength="1" style="--d:0.20s" d="M237.0 222.0 L140.0 50.0"/><path class="ln" pathLength="1" style="--d:0.32s" d="M140.0 278.0 L140.0 50.0"/><path class="ln" pathLength="1" style="--d:0.44s" d="M43.0 222.0 L140.0 50.0"/><path class="ln" pathLength="1" style="--d:0.56s" d="M202.1 160.1 L140.0 195.9 L77.9 160.1"/><path class="ln" pathLength="1" style="--d:0.71s" d="M171.0 105.0 L140.0 123.0 L109.0 105.0"/><circle class="dot fade" style="--d:0.86s" cx="180.7" cy="218.0" r="2.6"/><path class="ln lead" pathLength="1" style="--d:0.86s;--t:0.50s" d="M180.7 218.0 L264.7 200.0 L338.7 200.0"/><text class="lbl fade" style="--d:0.91s" x="268.7" y="194.0" text-anchor="start">單元測試</text><text class="lbl sub fade" style="--d:0.91s" x="268.7" y="215.0" text-anchor="start">最多、最快</text><circle class="dot fade" style="--d:0.91s" cx="163.3" cy="146.0" r="2.6"/><path class="ln lead" pathLength="1" style="--d:0.91s;--t:0.50s" d="M163.3 146.0 L247.3 128.0 L321.3 128.0"/><text class="lbl fade" style="--d:0.96s" x="251.3" y="122.0" text-anchor="start">Feature 測試</text><text class="lbl sub fade" style="--d:0.96s" x="251.3" y="143.0" text-anchor="start">打入口，用真的 DB</text><circle class="dot fade" style="--d:0.96s" cx="148.7" cy="86.0" r="2.6"/><path class="ln lead" pathLength="1" style="--d:0.96s;--t:0.50s" d="M148.7 86.0 L232.7 68.0 L306.7 68.0"/><text class="lbl fade" style="--d:1.01s" x="236.7" y="62.0" text-anchor="start">E2E／快照</text><text class="lbl sub fade" style="--d:1.01s" x="236.7" y="83.0" text-anchor="start">AI 最愛往這層堆</text></svg><figcaption>詳圖 A　測試該放的位置</figcaption></figure>
+  <div class="series-text">
+    <h3 id="s-ai-testing">AI 時代的測試</h3>
+    <p>AI 會寫測試，也會把壞設計一起寫進測試。這組在拆它出錯的地方，以及測試該放在哪一層。</p>
+    <ol class="series-list" aria-label="AI 時代的測試的閱讀順序"><li><a href="post.html" class="series-link" data-slug="ai-written-tests-ci-cost"><span class="series-title">AI 寫的測試讓 CI 從 9 分鐘變成跑不完：從 commit 紀錄還原三週的失控</span><time datetime="2026-12-14">2026-12-14</time></a></li><li><a href="post.html" class="series-link" data-slug="ai-refactor-table-per-type"><span class="series-title">AI 重構舊系統會連壞設計一起複製：從一個類型一張表到 N×M 的測試矩陣</span><time datetime="2026-12-16">2026-12-16</time></a></li><li><a href="post.html" class="series-link" data-slug="claude-code-refactor-vscode-extension-lsp"><span class="series-title">用 Claude Code 把 VS Code 擴充套件重構成 LSP：303 個 expect 一個都沒改</span><time datetime="2026-12-26">2026-12-26</time></a></li><li><a href="post.html" class="series-link" data-slug="decorator-pattern-cache"><span class="series-title">AI 幫你加了快取，但它悄悄污染了商業邏輯——用裝飾者模式根治這個問題</span><time datetime="2026-06-09">2026-06-09</time></a></li></ol>
+  </div>
+</article><article class="series" aria-labelledby="s-claude-code">
+  <figure class="series-fig"><svg class="draw detail" viewBox="0 0 400 230" role="img" aria-label="尺寸標註圖：三篇 Claude Code 實測各掃描的日誌長度，三個月帳單約 90 天、36 天日誌，以及接著再掃的 12 天。" xmlns="http://www.w3.org/2000/svg"><path class="ln thin" pathLength="1" style="--d:0.00s" d="M40 20 L40 210"/><path class="ln thin" pathLength="1" style="--d:0.10s" d="M346.0 28 L346.0 62"/><path class="ln" pathLength="1" style="--d:0.14s;--t:0.70s" d="M40.0 48 L346.0 48"/><path class="ln tickmark" pathLength="1" style="--d:0.32s" d="M35.0 53 L45.0 43"/><path class="ln tickmark" pathLength="1" style="--d:0.34s" d="M341.0 53 L351.0 43"/><text class="lbl dim fade" style="--d:0.36s" x="193.0" y="40.0" text-anchor="middle">三個月帳單</text><text class="lbl sub fade" style="--d:0.36s" x="193.0" y="70.0" text-anchor="middle">約 90 天</text><path class="ln thin" pathLength="1" style="--d:0.36s" d="M162.4 98 L162.4 132"/><path class="ln" pathLength="1" style="--d:0.40s;--t:0.70s" d="M40.0 118 L162.4 118"/><path class="ln tickmark" pathLength="1" style="--d:0.58s" d="M35.0 123 L45.0 113"/><path class="ln tickmark" pathLength="1" style="--d:0.60s" d="M157.4 123 L167.4 113"/><text class="lbl dim fade" style="--d:0.62s" x="101.2" y="110.0" text-anchor="middle">36 天日誌</text><text class="lbl sub fade" style="--d:0.62s" x="101.2" y="140.0" text-anchor="middle">model 被靜默切換</text><path class="ln thin" pathLength="1" style="--d:0.62s" d="M203.2 98 L203.2 132"/><path class="ln" pathLength="1" style="--d:0.66s;--t:0.70s" d="M162.4 118 L203.2 118"/><path class="ln tickmark" pathLength="1" style="--d:0.84s" d="M157.4 123 L167.4 113"/><path class="ln tickmark" pathLength="1" style="--d:0.86s" d="M198.2 123 L208.2 113"/><text class="lbl dim fade" style="--d:0.88s" x="215.2" y="122.0" text-anchor="start">+12 天</text><text class="lbl sub fade" style="--d:0.88s" x="215.2" y="140.0" text-anchor="start">sub-agent cache TTL</text><path class="ln thin" pathLength="1" style="--d:0.88s" d="M40.0 190 L40.0 182"/><path class="ln thin" pathLength="1" style="--d:0.89s" d="M74.0 190 L74.0 186"/><path class="ln thin" pathLength="1" style="--d:0.90s" d="M108.0 190 L108.0 186"/><path class="ln thin" pathLength="1" style="--d:0.91s" d="M142.0 190 L142.0 182"/><path class="ln thin" pathLength="1" style="--d:0.92s" d="M176.0 190 L176.0 186"/><path class="ln thin" pathLength="1" style="--d:0.93s" d="M210.0 190 L210.0 186"/><path class="ln thin" pathLength="1" style="--d:0.94s" d="M244.0 190 L244.0 182"/><path class="ln thin" pathLength="1" style="--d:0.95s" d="M278.0 190 L278.0 186"/><path class="ln thin" pathLength="1" style="--d:0.96s" d="M312.0 190 L312.0 186"/><path class="ln thin" pathLength="1" style="--d:0.97s" d="M346.0 190 L346.0 182"/><path class="ln thin" pathLength="1" style="--d:0.98s" d="M40 190 L346.0 190"/><text class="lbl sub fade" style="--d:1.03s" x="40.0" y="210.0" text-anchor="start">比例：1 格 = 10 天</text></svg><figcaption>詳圖 B　每篇掃過的日誌長度</figcaption></figure>
+  <div class="series-text">
+    <h3 id="s-claude-code">Claude Code 實測</h3>
+    <p>不看社群傳言，直接掃自己的日誌和帳單。每篇都標了掃描的天數，結論只對這段資料負責。</p>
+    <ol class="series-list" aria-label="Claude Code 實測的閱讀順序"><li><a href="post.html" class="series-link" data-slug="claude-code-model-cost-efficiency"><span class="series-title">掃了 36 天 Claude Code 日誌：model 被靜默切換，效率差 11.5 倍</span><time datetime="2026-05-09">2026-05-09</time></a></li><li><a href="post.html" class="series-link" data-slug="claude-code-cache-ttl-17-days"><span class="series-title">再掃 12 天，Claude Code sub-agent cache TTL 已連續 17 天 100% 5m——這不是 regression，是新預設值</span><time datetime="2026-04-26">2026-04-26</time></a></li><li><a href="post.html" class="series-link" data-slug="claude-code-3-month-billing-postmortem"><span class="series-title">掃完三個月 Claude Code 帳單，社群在傳的省錢建議大多沒效</span><time datetime="2026-04-26">2026-04-26</time></a></li><li><a href="post.html" class="series-link" data-slug="claude-code-model-picker-config"><span class="series-title">Claude Code /model 選單怎麼加舊版 model？3 種方法實測與踩坑紀錄</span><time datetime="2026-04-27">2026-04-27</time></a></li></ol>
+  </div>
+</article><article class="series" aria-labelledby="s-homelab">
+  <figure class="series-fig"><svg class="draw detail" viewBox="0 0 440 300" role="img" aria-label="網路拓樸：iPhone 與群暉 NAS 透過自架的 Headscale 交換金鑰，資料走 WireGuard 直連，NAS 當子網路由器讓手機連到家用網段內的其他設備。" xmlns="http://www.w3.org/2000/svg"><path class="ln" pathLength="1" style="--d:0.00s" d="M130 18 L240 18 L240 64 L130 64 Z"/><text class="lbl fade" style="--d:0.10s" x="185.0" y="46.0" text-anchor="middle">Headscale</text><text class="lbl sub fade" style="--d:0.10s" x="185.0" y="82.0" text-anchor="middle">自架控制伺服器</text><path class="ln" pathLength="1" style="--d:0.10s" d="M30 124 L70 124 L70 192 L30 192 Z"/><path class="ln thin" pathLength="1" style="--d:0.20s" d="M44 184 L56 184"/><text class="lbl fade" style="--d:0.23s" x="50.0" y="214.0" text-anchor="middle">iPhone</text><path class="ln" pathLength="1" style="--d:0.23s" d="M236 124 L320 124 L320 188 L236 188 Z"/><path class="ln thin" pathLength="1" style="--d:0.33s" d="M246 144 L310 144"/><path class="ln thin" pathLength="1" style="--d:0.36s" d="M246 162 L310 162"/><text class="lbl fade" style="--d:0.39s" x="278.0" y="210.0" text-anchor="middle">群暉 NAS</text><text class="lbl sub fade" style="--d:0.39s" x="278.0" y="228.0" text-anchor="middle">Docker 跑 Tailscale</text><path class="ln thin" pathLength="1" style="--d:0.39s" d="M70 136 L150 64"/><path class="ln thin" pathLength="1" style="--d:0.51s" d="M220 64 L262 124"/><text class="lbl sub fade" style="--d:0.63s" x="84.0" y="92.0" text-anchor="middle">交換金鑰</text><path class="ln" pathLength="1" style="--d:0.63s;--t:0.80s" d="M70 166 L236 166"/><path class="pulse" pathLength="1" style="--d:0.83s" d="M70 166 L236 166"/><text class="lbl dim fade" style="--d:0.83s" x="153.0" y="158.0" text-anchor="middle">WireGuard 直連</text><path class="ln" pathLength="1" style="--d:0.83s" d="M320 156 L346 156 L346 268"/><path class="ln thin" pathLength="1" style="--d:0.93s" d="M346 186 L360 186"/><text class="lbl sub fade" style="--d:0.96s" x="366.0" y="190.0" text-anchor="start">印表機</text><path class="ln thin" pathLength="1" style="--d:0.96s" d="M346 216 L360 216"/><text class="lbl sub fade" style="--d:0.99s" x="366.0" y="220.0" text-anchor="start">NAS 管理頁</text><path class="ln thin" pathLength="1" style="--d:0.99s" d="M346 246 L360 246"/><text class="lbl sub fade" style="--d:1.02s" x="366.0" y="250.0" text-anchor="start">IP Cam</text><text class="lbl sub fade" style="--d:1.02s" x="352.0" y="286.0" text-anchor="middle">家用網段</text></svg><figcaption>詳圖 C　手機連回家用網段</figcaption></figure>
+  <div class="series-text">
+    <h3 id="s-homelab">自架網路</h3>
+    <p>不想把家裡的 NAS 開在公網上，又想在外面連回去。兩篇照順序做完就能用。</p>
+    <ol class="series-list" aria-label="自架網路的閱讀順序"><li><a href="post.html" class="series-link" data-slug="headscale-self-hosted-tailscale"><span class="series-title">Headscale 自架 Tailscale 控制伺服器：從安裝到 iPhone 經群暉連回家裡的 Mac</span><time datetime="2026-12-10">2026-12-10</time></a></li><li><a href="post.html" class="series-link" data-slug="synology-tailscale-docker-subnet-router"><span class="series-title">群暉 NAS 用 Docker 跑 Tailscale 當跳板：從外面連回家裡的 Mac，順便解決休眠</span><time datetime="2026-12-10">2026-12-10</time></a></li></ol>
+  </div>
+</article>
+  </section>
+
+  <section class="projects wrap" id="projects" aria-labelledby="proj-title">
+    <header class="sec-head"><h2 id="proj-title">開源零件表</h2><p>放在 GitHub 上、有人在用的套件，共 <span class="num">2,300</span> 顆星。</p></header>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="開源專案列表，可左右捲動">
+    <table class="bom proj">
+      <caption class="sr-only">開源專案，依星數排序</caption>
+      <thead><tr><th scope="col">項次</th><th scope="col">名稱</th><th scope="col">用途</th><th scope="col">語言</th><th scope="col">星數</th></tr></thead>
+      <tbody><tr><td class="num">1</td><th scope="row"><a href="https://github.com/recca0120/laravel-terminal">laravel-terminal</a></th><td class="pdesc">Runs artisan command in web application</td><td class="plang">PHP</td><td class="pstar"><span class="bar" style="--w:1.000"></span><span class="num">876</span></td></tr><tr><td class="num">2</td><th scope="row"><a href="https://github.com/recca0120/laravel-tracy">laravel-tracy</a></th><td class="pdesc">A Laravel Package to integrate Nette Tracy Debugger</td><td class="plang">PHP</td><td class="pstar"><span class="bar" style="--w:0.429"></span><span class="num">376</span></td></tr><tr><td class="num">3</td><th scope="row"><a href="https://github.com/recca0120/laravel-erd">laravel-erd</a></th><td class="pdesc">Laravel ERD automatically generates Entity-Relationship Diagrams from your Laravel models and displays them using erd-editor.</td><td class="plang">PHP</td><td class="pstar"><span class="bar" style="--w:0.413"></span><span class="num">362</span></td></tr><tr><td class="num">4</td><th scope="row"><a href="https://github.com/recca0120/vscode-phpunit">vscode-phpunit</a></th><td class="pdesc">Run PHPUnit and Pest tests in VS Code with the native Test Explorer. Supports Docker, SSH, Laravel Sail, ParaTest, and Xdebug step-debugging.</td><td class="plang">TypeScript</td><td class="pstar"><span class="bar" style="--w:0.194"></span><span class="num">170</span></td></tr><tr><td class="num">5</td><th scope="row"><a href="https://github.com/recca0120/twzipcode">twzipcode</a></th><td class="pdesc">正規化台灣地址，並取得縣市、鄉鎮、區碼</td><td class="plang">PHP</td><td class="pstar"><span class="bar" style="--w:0.154"></span><span class="num">135</span></td></tr><tr><td class="num">6</td><th scope="row"><a href="https://github.com/recca0120/laravel-repository">laravel-repository</a></th><td class="pdesc">Repository Design Pattern for Laravel with Eloquent or Collection</td><td class="plang">PHP</td><td class="pstar"><span class="bar" style="--w:0.148"></span><span class="num">130</span></td></tr><tr><td class="num">7</td><th scope="row"><a href="https://github.com/recca0120/upload">upload</a></th><td class="pdesc">Ajax Upload Large File Support jQuery-File-Upload, FileApi, Plupload, Dropzone, Filepond for Laravel</td><td class="plang">PHP</td><td class="pstar"><span class="bar" style="--w:0.091"></span><span class="num">80</span></td></tr><tr><td class="num">8</td><th scope="row"><a href="https://github.com/recca0120/laravel-payum">laravel-payum</a></th><td class="pdesc">Rich payment solutions for Laravel framework. Paypal, payex, authorize.net, be2bill, omnipay, recurring paymens, instant notifications and many more</td><td class="plang">PHP</td><td class="pstar"><span class="bar" style="--w:0.084"></span><span class="num">74</span></td></tr><tr><td class="num">9</td><th scope="row"><a href="https://github.com/recca0120/laravel-parallel">laravel-parallel</a></th><td class="pdesc">Laravel parallel</td><td class="plang">PHP</td><td class="pstar"><span class="bar" style="--w:0.072"></span><span class="num">63</span></td></tr><tr><td class="num">10</td><th scope="row"><a href="https://github.com/recca0120/tester-phpunit">tester-phpunit</a></th><td class="pdesc">tester runner for phpunit on atom editor</td><td class="plang">JavaScript</td><td class="pstar"><span class="bar" style="--w:0.039"></span><span class="num">34</span></td></tr></tbody>
+    </table>
+    </div>
+    <p class="more"><a href="https://github.com/recca0120?tab=repositories">在 GitHub 看全部專案</a></p>
+  </section>
+
+  <section class="latest wrap" id="latest" aria-labelledby="latest-title">
+    <header class="sec-head"><h2 id="latest-title">最新圖紙</h2><p>最近十二篇。封面平常是曬圖色，滑過去才顯影。</p></header>
+    <ul class="sheets"><li class="sheet-card" data-slug="claude-code-refactor-vscode-extension-lsp">
+  <a href="post.html" class="sheet-link">
+    <span class="sheet-cover"><img class="vt-cover" src="../shared/covers/claude-code-refactor-vscode-extension-lsp.jpg" width="1024" height="576" loading="lazy" decoding="async" alt="《用 Claude Code 把 VS Code 擴充套件重構成 LSP：303 個 expect 一個都沒改》的封面插圖"></span>
+    <span class="sheet-body">
+      <time datetime="2026-12-26">2026-12-26</time>
+      <span class="sheet-title vt-title">用 Claude Code 把 VS Code 擴充套件重構成 LSP：303 個 expect 一個都沒改</span>
+      <span class="sheet-desc">用 Claude Code 把 26 萬安裝的 VS Code 擴充套件重構成 LSP：先守住 expect、修好邊界，再用 fake 接起 client、server 和核心，最後才換成獨立程序。</span>
+    </span>
+  </a>
+  <ul class="cats" aria-label="分類"><li>Testing</li></ul>
+</li><li class="sheet-card" data-slug="ai-refactor-table-per-type">
+  <a href="post.html" class="sheet-link">
+    <span class="sheet-cover"><img class="vt-cover" src="../shared/covers/ai-refactor-table-per-type.jpg" width="1024" height="576" loading="lazy" decoding="async" alt="《AI 重構舊系統會連壞設計一起複製：從一個類型一張表到 N×M 的測試矩陣》的封面插圖"></span>
+    <span class="sheet-body">
+      <time datetime="2026-12-16">2026-12-16</time>
+      <span class="sheet-title vt-title">AI 重構舊系統會連壞設計一起複製：從一個類型一張表到 N×M 的測試矩陣</span>
+      <span class="sheet-desc">舊系統每個通路一張同結構的表，AI 重構時會照抄，測試也跟著寫成通路 × 頁面的矩陣。整理正確的資料模型、partition 與統計表，以及先收斂入口再換表的重構順序。</span>
+    </span>
+  </a>
+  <ul class="cats" aria-label="分類"><li>Testing</li><li>Database</li></ul>
+</li><li class="sheet-card" data-slug="ai-written-tests-ci-cost">
+  <a href="post.html" class="sheet-link">
+    <span class="sheet-cover"><img class="vt-cover" src="../shared/covers/ai-written-tests-ci-cost.jpg" width="1024" height="576" loading="lazy" decoding="async" alt="《AI 寫的測試讓 CI 從 9 分鐘變成跑不完：從 commit 紀錄還原三週的失控》的封面插圖"></span>
+    <span class="sheet-body">
+      <time datetime="2026-12-14">2026-12-14</time>
+      <span class="sheet-title vt-title">AI 寫的測試讓 CI 從 9 分鐘變成跑不完：從 commit 紀錄還原三週的失控</span>
+      <span class="sheet-desc">一個 82% commit 由 AI 寫的 .NET 專案，測試只多了 1.6 倍，CI 機器時間卻變成 4.8 倍。從 git 和 GitHub Actions 紀錄還原成本失控的原因。</span>
+    </span>
+  </a>
+  <ul class="cats" aria-label="分類"><li>Testing</li></ul>
+</li><li class="sheet-card" data-slug="synology-tailscale-docker-subnet-router">
+  <a href="post.html" class="sheet-link">
+    <span class="sheet-cover"><img class="vt-cover" src="../shared/covers/synology-tailscale-docker-subnet-router.jpg" width="1024" height="576" loading="lazy" decoding="async" alt="《群暉 NAS 用 Docker 跑 Tailscale 當跳板：從外面連回家裡的 Mac，順便解決休眠》的封面插圖"></span>
+    <span class="sheet-body">
+      <time datetime="2026-12-10">2026-12-10</time>
+      <span class="sheet-title vt-title">群暉 NAS 用 Docker 跑 Tailscale 當跳板：從外面連回家裡的 Mac，順便解決休眠</span>
+      <span class="sheet-desc">在群暉 Container Manager 用 tailscale/tailscale 架 subnet router，不開 port 就能從外面 SSH、螢幕共享連回內網 Mac，再用網路喚醒和 UpSnap 解決 Mac 休眠連不到的問題。</span>
+    </span>
+  </a>
+  <ul class="cats" aria-label="分類"><li>DevOps</li></ul>
+</li><li class="sheet-card" data-slug="headscale-self-hosted-tailscale">
+  <a href="post.html" class="sheet-link">
+    <span class="sheet-cover"><img class="vt-cover" src="../shared/covers/headscale-self-hosted-tailscale.jpg" width="1024" height="576" loading="lazy" decoding="async" alt="《Headscale 自架 Tailscale 控制伺服器：從安裝到 iPhone 經群暉連回家裡的 Mac》的封面插圖"></span>
+    <span class="sheet-body">
+      <time datetime="2026-12-10">2026-12-10</time>
+      <span class="sheet-title vt-title">Headscale 自架 Tailscale 控制伺服器：從安裝到 iPhone 經群暉連回家裡的 Mac</span>
+      <span class="sheet-desc">用 Docker 加 Caddy 安裝 Headscale v0.29，接著讓 iPhone 登入、把群暉設成 subnet router，最後從外面用 iPhone 連回家裡的 Mac。附上每一步用到的指令，以及不能放在 Cloudflare 代理後面的原因。</span>
+    </span>
+  </a>
+  <ul class="cats" aria-label="分類"><li>DevOps</li></ul>
+</li><li class="sheet-card" data-slug="git-worktree-composer-linked-vendor">
+  <a href="post.html" class="sheet-link">
+    <span class="sheet-cover"><img class="vt-cover" src="../shared/covers/git-worktree-composer-linked-vendor.jpg" width="1024" height="576" loading="lazy" decoding="async" alt="《git worktree 共用 Composer vendor：省掉每次 composer install 的空間和時間》的封面插圖"></span>
+    <span class="sheet-body">
+      <time datetime="2026-11-26">2026-11-26</time>
+      <span class="sheet-title vt-title">git worktree 共用 Composer vendor：省掉每次 composer install 的空間和時間</span>
+      <span class="sheet-desc">每開一個 git worktree 就要重跑 composer install？把第三方套件 symlink 到主 checkout，用 post-checkout hook 自動建立，省空間又省時間。</span>
+    </span>
+  </a>
+  <ul class="cats" aria-label="分類"><li>PHP</li></ul>
+</li><li class="sheet-card" data-slug="decorator-pattern-cache">
+  <a href="post.html" class="sheet-link">
+    <span class="sheet-cover"><img class="vt-cover" src="../shared/covers/decorator-pattern-cache.jpg" width="1024" height="576" loading="lazy" decoding="async" alt="《AI 幫你加了快取，但它悄悄污染了商業邏輯——用裝飾者模式根治這個問題》的封面插圖"></span>
+    <span class="sheet-body">
+      <time datetime="2026-06-09">2026-06-09</time>
+      <span class="sheet-title vt-title">AI 幫你加了快取，但它悄悄污染了商業邏輯——用裝飾者模式根治這個問題</span>
+      <span class="sheet-desc">分析 AI 寫程式時把快取邏輯嵌入 production code 的常見模式，以及為什麼「另開一個 class」不夠，用裝飾者模式才能真正把快取與商業邏輯切乾淨。</span>
+    </span>
+  </a>
+  <ul class="cats" aria-label="分類"><li>DevTools</li></ul>
+</li><li class="sheet-card" data-slug="code-quest-claude-code-web-ui">
+  <a href="post.html" class="sheet-link">
+    <span class="sheet-cover"><img class="vt-cover" src="../shared/covers/code-quest-claude-code-web-ui.jpg" width="1024" height="576" loading="lazy" decoding="async" alt="《Code Quest：用互動模式跑 Claude Code 的 Web UI，6/15 收費新制剛好避開》的封面插圖"></span>
+    <span class="sheet-body">
+      <time datetime="2026-05-16">2026-05-16</time>
+      <span class="sheet-title vt-title">Code Quest：用互動模式跑 Claude Code 的 Web UI，6/15 收費新制剛好避開</span>
+      <span class="sheet-desc">介紹 code-quest 這個開源專案——直接 spawn Claude Code CLI 並完整解析 NDJSON protocol，支援 session fork/resume/worktree、Split deployment、File explorer 與 Git 整合。分析為何互動模式在 6/15 新制後比 SDK / claude -p 更划算，以及架構上的核心差異。</span>
+    </span>
+  </a>
+  <ul class="cats" aria-label="分類"><li>DevTools</li></ul>
+</li><li class="sheet-card" data-slug="git-clone-different-ssh-key">
+  <a href="post.html" class="sheet-link">
+    <span class="sheet-cover"><img class="vt-cover" src="../shared/covers/git-clone-different-ssh-key.jpg" width="1024" height="576" loading="lazy" decoding="async" alt="《用不同 SSH Key Clone GitHub 專案的三種方法》的封面插圖"></span>
+    <span class="sheet-body">
+      <time datetime="2026-05-16">2026-05-16</time>
+      <span class="sheet-title vt-title">用不同 SSH Key Clone GitHub 專案的三種方法</span>
+      <span class="sheet-desc">當你有多個 GitHub 帳號或需要用特定 SSH key clone 某個 repo 時，介紹三種解法：GIT_SSH_COMMAND 一次性用法、git config core.sshCommand 設定單一 repo、以及 ~/.ssh/config Host 別名搭配 url.insteadOf 的多帳號管理。</span>
+    </span>
+  </a>
+  <ul class="cats" aria-label="分類"><li>DevTools</li></ul>
+</li><li class="sheet-card" data-slug="free-claude-code-proxy">
+  <a href="post.html" class="sheet-link">
+    <span class="sheet-cover"><img class="vt-cover" src="../shared/covers/free-claude-code-proxy.jpg" width="1024" height="576" loading="lazy" decoding="async" alt="《Free Claude Code：把 Claude Code 的 API 請求轉到其他免費服務》的封面插圖"></span>
+    <span class="sheet-body">
+      <time datetime="2026-05-15">2026-05-15</time>
+      <span class="sheet-title vt-title">Free Claude Code：把 Claude Code 的 API 請求轉到其他免費服務</span>
+      <span class="sheet-desc">介紹 free-claude-code 這個開源 proxy，讓你可以繼續用 Claude Code 的 CLI、VS Code、JetBrains 介面，但後端換成 NVIDIA NIM、OpenRouter、DeepSeek、本機模型等免費或便宜的替代方案。</span>
+    </span>
+  </a>
+  <ul class="cats" aria-label="分類"><li>DevTools</li></ul>
+</li><li class="sheet-card" data-slug="claude-code-model-cost-efficiency">
+  <a href="post.html" class="sheet-link">
+    <span class="sheet-cover"><img class="vt-cover" src="../shared/covers/claude-code-model-cost-efficiency.jpg" width="1024" height="576" loading="lazy" decoding="async" alt="《掃了 36 天 Claude Code 日誌：model 被靜默切換，效率差 11.5 倍》的封面插圖"></span>
+    <span class="sheet-body">
+      <time datetime="2026-05-09">2026-05-09</time>
+      <span class="sheet-title vt-title">掃了 36 天 Claude Code 日誌：model 被靜默切換，效率差 11.5 倍</span>
+      <span class="sheet-desc">延續前兩篇 cache TTL audit，這次拆 model 維度。發現 server 端三次靜默切換 main agent model（Opus 4.6 → Sonnet 4.6 → Opus 4.7 → Sonnet 4.6），加上 sub-agent model 由 Claude Code 自主分配。跨 7 個時期比較「每百萬 main output 的總費用」，最有效率和最沒效率差 11.5 倍。</span>
+    </span>
+  </a>
+  <ul class="cats" aria-label="分類"><li>AI</li></ul>
+</li><li class="sheet-card" data-slug="jetbrains-air-agentic-ide">
+  <a href="post.html" class="sheet-link">
+    <span class="sheet-cover"><img class="vt-cover" src="../shared/covers/jetbrains-air-agentic-ide.jpg" width="1024" height="576" loading="lazy" decoding="async" alt="《JetBrains Air：讓多個 AI Agent 同時幫你寫程式的 Agentic IDE》的封面插圖"></span>
+    <span class="sheet-body">
+      <time datetime="2026-05-06">2026-05-06</time>
+      <span class="sheet-title vt-title">JetBrains Air：讓多個 AI Agent 同時幫你寫程式的 Agentic IDE</span>
+      <span class="sheet-desc">介紹 JetBrains Air 這個 agentic 開發環境，說明它如何讓 Claude、Codex、Gemini、Junie 四個 agent 並行處理任務，以及 Local / Git Worktree / Docker 三種執行環境的差異。</span>
+    </span>
+  </a>
+  <ul class="cats" aria-label="分類"><li>DevTools</li></ul>
+</li></ul>
+    <p class="more"><a href="https://recca0120.github.io/archives/">全部 126 篇文章的歸檔</a></p>
+  </section>
+</main>
+<footer class="site-foot" id="about">
+  <div class="foot-inner">
+    <table class="tblock foot-block">
+      <caption class="sr-only">網站資訊</caption>
+      <tr>
+        <th scope="row">製圖</th>
+        <td class="who"><img src="../shared/avatar.png" width="56" height="56" loading="lazy" decoding="async" alt="recca0120 的頭像">
+          <p>recca0120，台灣的後端工程師。寫 Laravel 與 PHP 十多年，維護 vscode-phpunit 等開源套件，最近在研究怎麼讓 AI 寫出可以信任的測試。</p></td>
+      </tr>
+      <tr>
+        <th scope="row">聯絡</th>
+        <td><ul class="foot-links">
+          <li><a href="https://github.com/recca0120" rel="me">GitHub</a></li>
+          <li><a href="https://www.threads.com/@tsairecca" rel="me">Threads</a></li>
+          <li><a href="https://recca0120.github.io/index.xml">RSS 訂閱</a></li>
+          <li><a href="https://recca0120.github.io/en/" hreflang="en" lang="en">English edition</a></li>
+        </ul></td>
+      </tr>
+      <tr>
+        <th scope="row">版權</th>
+        <td>© 2017–2026 recca0120。程式碼片段可自由取用。</td>
+      </tr>
+    </table>
+  </div>
+</footer>
+<script src="js/site.js" defer></script>
+<script src="js/home.js" defer></script>
+</body>
+</html>

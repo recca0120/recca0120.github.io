@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<script src="../shared/motion-override.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 重構舊系統會連壞設計一起複製：從一個類型一張表到 N×M 的測試矩陣｜recca0120 技術筆記</title>
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#050814">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/post.css">
+<link rel="stylesheet" href="../shared/chroma-dark.css">
+<link rel="expect" href="#vt-ready" blocking="render">
+<script src="js/site.js"></script>
+</head>
+<body class="post-page">
+<div class="sky" aria-hidden="true"></div>
+<div class="progress" aria-hidden="true"><span></span></div>
+<a class="skip" href="#main">跳到主要內容</a>
+<nav class="nav" aria-label="主選單"><div class="nav-inner">
+  <a class="brand" href="index.html"><img src="../shared/avatar.png" alt="" width="30" height="30"><b>recca0120</b><small>技術筆記</small></a>
+  <div class="nav-links"><a href="index.html#latest" class="">文章</a><a href="index.html#series" class="">系列</a><a href="index.html#projects" class="">專案</a><a href="index.html#about" class="hide-sm">關於</a><a class="lang" href="#" hreflang="en" lang="en">EN</a></div>
+</div></nav>
+<div class="post-aurora" aria-hidden="true"><canvas class="aurora" id="aurora"></canvas></div>
+<main id="main" class="post">
+  <figure class="post-cover"><img src="../shared/covers/ai-refactor-table-per-type.jpg" alt="" width="1024" height="576" fetchpriority="high" decoding="async"></figure>
+  <header class="post-title-block">
+      <p class="post-cats"><a href="index.html" class="crumb-home">首頁</a><a href="#">測試</a><a href="#">資料庫</a></p>
+      <h1 class="post-title">AI 重構舊系統會連壞設計一起複製：從一個類型一張表到 N×M 的測試矩陣</h1>
+      <p class="post-desc">舊系統每個通路一張同結構的表，AI 重構時會照抄，測試也跟著寫成通路 × 頁面的矩陣。整理正確的資料模型、partition 與統計表，以及先收斂入口再換表的重構順序。</p>
+      <div class="post-meta"><img src="../shared/avatar.png" alt="" width="36" height="36"><span><b>recca0120</b><span><time datetime="2026-12-16">2026 年 12 月 16 日</time>，約 8 分鐘讀完</span></span></div>
+  </header>
+    <article class="prose" id="article">
+      <details class="toc-inline"><summary>本文目錄<span>12 個段落</span></summary><nav aria-label="本文目錄"><ol class="toc-list"><li class="toc-l2"><a href="#舊系統的樣子" data-id="舊系統的樣子">舊系統的樣子</a></li><li class="toc-l2"><a href="#ai-重構時的預設做法" data-id="ai-重構時的預設做法">AI 重構時的預設做法</a></li><li class="toc-l2"><a href="#根本問題資料表設計" data-id="根本問題資料表設計">根本問題：資料表設計</a></li><li class="toc-l3"><a href="#資料量大用-partitionkey-要選對" data-id="資料量大用-partitionkey-要選對">資料量大：用 partition，key 要選對</a></li><li class="toc-l3"><a href="#報表讀統計表不要每次掃明細" data-id="報表讀統計表不要每次掃明細">報表：讀統計表，不要每次掃明細</a></li><li class="toc-l2"><a href="#重構不能一步到位" data-id="重構不能一步到位">重構不能一步到位</a></li><li class="toc-l3"><a href="#第一步收斂入口" data-id="第一步收斂入口">第一步：收斂入口</a></li><li class="toc-l3"><a href="#第二步測試寫在入口上測差異不測重複" data-id="第二步測試寫在入口上測差異不測重複">第二步：測試寫在入口上，測差異不測重複</a></li><li class="toc-l3"><a href="#第三步換資料表設計測試幾乎不用改" data-id="第三步換資料表設計測試幾乎不用改">第三步：換資料表設計，測試幾乎不用改</a></li><li class="toc-l2"><a href="#兩種測試寫法的成本" data-id="兩種測試寫法的成本">兩種測試寫法的成本</a></li><li class="toc-l2"><a href="#檢查-ai-重構時我會問的問題" data-id="檢查-ai-重構時我會問的問題">檢查 AI 重構時，我會問的問題</a></li><li class="toc-l2"><a href="#參考資源" data-id="參考資源">參考資源</a></li></ol></nav></details>
+
+          <p>一個要重構的舊系統，每個銷售通路一張訂單表，10 個通路就有 10 張結構完全相同的表。有 8 個頁面會讀這些表。</p>
+<p>把重構交給 AI，它會照著舊設計做：新通路就再複製一張表，測試直接對表名寫資料，每個通路、每個頁面各寫一支整頁快照測試，最後是 80 支綠燈。</p>
+<p>等你想修正資料表設計時才會發現，這 80 支測試全部綁在舊的表名上。測試沒有幫重構開路，反而擋在前面。</p>
+<p>我最近接手的重構專案程式全部是 AI 寫的，這種情況很常見。這篇不談專案本身，用一個通用的例子說明兩件事：問題的根源在資料表設計，以及在不能一次改掉資料表的情況下，測試要怎麼寫。</p>
+
+<h2 id="舊系統的樣子">舊系統的樣子<a class="h-anchor" href="#舊系統的樣子" aria-label="這一段的連結">#</a></h2>
+<p>每個通路一張訂單表，欄位、索引完全一樣，只有表名不同：</p>
+<div class="highlight" role="region" aria-label="程式碼"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">orders_channel_a
+</span></span><span class="line"><span class="cl">orders_channel_b
+</span></span><span class="line"><span class="cl">orders_channel_c
+</span></span><span class="line"><span class="cl">...（10 張）</span></span></code></pre></td></tr></table>
+</div>
+</div>
+<p>程式要讀哪張表，就把通路代碼拼進表名：</p>
+<div class="highlight" role="region" aria-label="程式碼"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-php" data-lang="php"><span class="line"><span class="cl"><span class="nv">$table</span> <span class="o">=</span> <span class="s1">&#39;orders_&#39;</span><span class="o">.</span><span class="nv">$channel</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="nv">$rows</span> <span class="o">=</span> <span class="nx">DB</span><span class="o">::</span><span class="na">table</span><span class="p">(</span><span class="nv">$table</span><span class="p">)</span><span class="o">-&gt;</span><span class="na">whereBetween</span><span class="p">(</span><span class="s1">&#39;created_at&#39;</span><span class="p">,</span> <span class="p">[</span><span class="nv">$from</span><span class="p">,</span> <span class="nv">$to</span><span class="p">])</span><span class="o">-&gt;</span><span class="na">get</span><span class="p">();</span></span></span></code></pre></td></tr></table>
+</div>
+</div>
+
+<h2 id="ai-重構時的預設做法">AI 重構時的預設做法<a class="h-anchor" href="#ai-重構時的預設做法" aria-label="這一段的連結">#</a></h2>
+<p>AI 每次只處理眼前的任務。「接上新通路 D」最安全的完成方式，就是照著既有的通路複製一份。所以會出現這些結果：</p>
+<ul>
+<li><strong>migration 再複製一支</strong>，50 行，只有表名不同。</li>
+<li><strong>拼表名的程式散落各處</strong>，每個地方的寫法還不太一樣。</li>
+<li><strong>測試直接寫表名</strong>，而且每個通路、每個頁面各一支：</li>
+</ul>
+<div class="highlight" role="region" aria-label="程式碼"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
+</span><span class="lnt"> 2
+</span><span class="lnt"> 3
+</span><span class="lnt"> 4
+</span><span class="lnt"> 5
+</span><span class="lnt"> 6
+</span><span class="lnt"> 7
+</span><span class="lnt"> 8
+</span><span class="lnt"> 9
+</span><span class="lnt">10
+</span><span class="lnt">11
+</span><span class="lnt">12
+</span><span class="lnt">13
+</span><span class="lnt">14
+</span><span class="lnt">15
+</span><span class="lnt">16
+</span><span class="lnt">17
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-php" data-lang="php"><span class="line"><span class="cl"><span class="k">class</span> <span class="nc">OrderDetailPageForChannelBTest</span> <span class="k">extends</span> <span class="nx">TestCase</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="k">public</span> <span class="k">function</span> <span class="nf">test_order_detail_page_shows_channel_b_orders</span><span class="p">()</span><span class="o">:</span> <span class="nx">void</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="c1">// 直接對舊表名寫資料
+</span></span></span><span class="line"><span class="cl">        <span class="nx">DB</span><span class="o">::</span><span class="na">table</span><span class="p">(</span><span class="s1">&#39;orders_channel_b&#39;</span><span class="p">)</span><span class="o">-&gt;</span><span class="na">insert</span><span class="p">([</span>
+</span></span><span class="line"><span class="cl">            <span class="s1">&#39;serial&#39;</span> <span class="o">=&gt;</span> <span class="s1">&#39;B-001&#39;</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">            <span class="s1">&#39;amount&#39;</span> <span class="o">=&gt;</span> <span class="mi">100</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">            <span class="s1">&#39;raw&#39;</span> <span class="o">=&gt;</span> <span class="nx">json_encode</span><span class="p">([</span><span class="s1">&#39;name&#39;</span> <span class="o">=&gt;</span> <span class="s1">&#39;Mug&#39;</span><span class="p">,</span> <span class="s1">&#39;size&#39;</span> <span class="o">=&gt;</span> <span class="s1">&#39;L&#39;</span><span class="p">]),</span>
+</span></span><span class="line"><span class="cl">        <span class="p">]);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">        <span class="c1">// 打整個頁面，比對整頁 HTML
+</span></span></span><span class="line"><span class="cl">        <span class="nv">$html</span> <span class="o">=</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">get</span><span class="p">(</span><span class="s1">&#39;/orders/detail?channel=channel_b&#39;</span><span class="p">)</span><span class="o">-&gt;</span><span class="na">getContent</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">        <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">assertMatchesHtmlSnapshot</span><span class="p">(</span><span class="nv">$html</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span></span></span></code></pre></td></tr></table>
+</div>
+</div>
+<p>單看這一支沒有錯。問題是它被複製了 10 × 8 = 80 次：</p>
+<ul>
+<li>大部分測試在驗同一段程式，頁面的查詢、分頁、權限、版面，每個通路走的都是同一套。</li>
+<li>真正的差異被淹沒，格式錯了只看到一份幾百行的快照 diff。</li>
+<li>改共用的欄位，80 份快照都要更新。</li>
+<li>每支測試都寫死舊表名，舊的資料表設計等於被釘在測試裡。</li>
+</ul>
+
+<h2 id="根本問題資料表設計">根本問題：資料表設計<a class="h-anchor" href="#根本問題資料表設計" aria-label="這一段的連結">#</a></h2>
+<p>「每個類型一張結構相同的表」是一個有名字的反模式。Bill Karwin 在《SQL Antipatterns》裡叫它 <strong>Metadata Tribbles</strong>：把資料值（通路）放進了表名。</p>
+<p>後果都很眼熟：</p>
+<ul>
+<li>表名變成要到處組合、到處驗證的資料。</li>
+<li>加一個通路要改 schema。</li>
+<li>跨通路的查詢只能一張一張表跑，或是寫一長串 <code>UNION</code>。</li>
+</ul>
+<p>正確的模型是<strong>一張表，加一個通路欄位</strong>：</p>
+<div class="highlight" role="region" aria-label="程式碼"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
+</span><span class="lnt"> 2
+</span><span class="lnt"> 3
+</span><span class="lnt"> 4
+</span><span class="lnt"> 5
+</span><span class="lnt"> 6
+</span><span class="lnt"> 7
+</span><span class="lnt"> 8
+</span><span class="lnt"> 9
+</span><span class="lnt">10
+</span><span class="lnt">11
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-sql" data-lang="sql"><span class="line"><span class="cl"><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">orders</span><span class="w"> </span><span class="p">(</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">id</span><span class="w">         </span><span class="nb">BIGINT</span><span class="w"> </span><span class="n">UNSIGNED</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="n">AUTO_INCREMENT</span><span class="p">,</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">channel</span><span class="w">    </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">32</span><span class="p">)</span><span class="w">     </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nb">serial</span><span class="w">     </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">64</span><span class="p">)</span><span class="w">     </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">amount</span><span class="w">     </span><span class="nb">DECIMAL</span><span class="p">(</span><span class="mi">15</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">)</span><span class="w">  </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">raw</span><span class="w">        </span><span class="n">JSON</span><span class="w">            </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">created_at</span><span class="w"> </span><span class="n">DATETIME</span><span class="w">        </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="w"> </span><span class="p">(</span><span class="n">id</span><span class="p">),</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="k">UNIQUE</span><span class="w"> </span><span class="k">KEY</span><span class="w"> </span><span class="n">uk_channel_serial</span><span class="w"> </span><span class="p">(</span><span class="n">channel</span><span class="p">,</span><span class="w"> </span><span class="nb">serial</span><span class="p">),</span><span class="w">    </span><span class="c1">-- 同一個通路的單號不能重複
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="k">KEY</span><span class="w"> </span><span class="n">idx_channel_created</span><span class="w"> </span><span class="p">(</span><span class="n">channel</span><span class="p">,</span><span class="w"> </span><span class="n">created_at</span><span class="p">)</span><span class="w">      </span><span class="c1">-- 依通路查一段時間
+</span></span></span><span class="line"><span class="cl"><span class="p">);</span></span></span></code></pre></td></tr></table>
+</div>
+</div>
+<p>拆成多張表，最常見的理由是「單一張表會太大」。這要用資料庫本身的機制處理，不該靠表名。</p>
+
+<h3 id="資料量大用-partitionkey-要選對">資料量大：用 partition，key 要選對<a class="h-anchor" href="#資料量大用-partitionkey-要選對" aria-label="這一段的連結">#</a></h3>
+<p>MySQL 的 partition 讓一張邏輯上的表，在底層拆成多個實體區塊。key 的選擇決定了效果：</p>
+<ul>
+<li><strong>用通路做 partition（LIST）</strong>：等於把原本的 10 張表搬進一張表。報表通常是跨通路查一段時間，還是要掃全部 partition，幫助有限。</li>
+<li><strong>用時間做 partition（RANGE）</strong>：查詢大多帶日期範圍，只會掃到需要的 partition。歸檔舊資料直接 <code>DROP PARTITION</code>，不必慢慢 <code>DELETE</code>。</li>
+</ul>
+<div class="highlight" role="region" aria-label="程式碼"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
+</span><span class="lnt"> 2
+</span><span class="lnt"> 3
+</span><span class="lnt"> 4
+</span><span class="lnt"> 5
+</span><span class="lnt"> 6
+</span><span class="lnt"> 7
+</span><span class="lnt"> 8
+</span><span class="lnt"> 9
+</span><span class="lnt">10
+</span><span class="lnt">11
+</span><span class="lnt">12
+</span><span class="lnt">13
+</span><span class="lnt">14
+</span><span class="lnt">15
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-sql" data-lang="sql"><span class="line"><span class="cl"><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">orders</span><span class="w"> </span><span class="p">(</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">id</span><span class="w">         </span><span class="nb">BIGINT</span><span class="w"> </span><span class="n">UNSIGNED</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="n">AUTO_INCREMENT</span><span class="p">,</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">channel</span><span class="w">    </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">32</span><span class="p">)</span><span class="w">     </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nb">serial</span><span class="w">     </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">64</span><span class="p">)</span><span class="w">     </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">amount</span><span class="w">     </span><span class="nb">DECIMAL</span><span class="p">(</span><span class="mi">15</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">)</span><span class="w">  </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">raw</span><span class="w">        </span><span class="n">JSON</span><span class="w">            </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">created_at</span><span class="w"> </span><span class="n">DATETIME</span><span class="w">        </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="w"> </span><span class="p">(</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">created_at</span><span class="p">),</span><span class="w">                      </span><span class="c1">-- partition key 必須在每個 unique key 裡
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="k">KEY</span><span class="w"> </span><span class="n">idx_channel_created</span><span class="w"> </span><span class="p">(</span><span class="n">channel</span><span class="p">,</span><span class="w"> </span><span class="n">created_at</span><span class="p">)</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">)</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="n">PARTITION</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">RANGE</span><span class="w"> </span><span class="n">COLUMNS</span><span class="w"> </span><span class="p">(</span><span class="n">created_at</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">PARTITION</span><span class="w"> </span><span class="n">p2026_11</span><span class="w"> </span><span class="k">VALUES</span><span class="w"> </span><span class="k">LESS</span><span class="w"> </span><span class="k">THAN</span><span class="w"> </span><span class="p">(</span><span class="s1">&#39;2026-12-01&#39;</span><span class="p">),</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">PARTITION</span><span class="w"> </span><span class="n">p2026_12</span><span class="w"> </span><span class="k">VALUES</span><span class="w"> </span><span class="k">LESS</span><span class="w"> </span><span class="k">THAN</span><span class="w"> </span><span class="p">(</span><span class="s1">&#39;2027-01-01&#39;</span><span class="p">),</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">PARTITION</span><span class="w"> </span><span class="n">pmax</span><span class="w">     </span><span class="k">VALUES</span><span class="w"> </span><span class="k">LESS</span><span class="w"> </span><span class="k">THAN</span><span class="w"> </span><span class="p">(</span><span class="k">MAXVALUE</span><span class="p">)</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">);</span></span></span></code></pre></td></tr></table>
+</div>
+</div>
+<blockquote><p>partition 有兩個限制要先想清楚。第一，partition key 必須包含在每一個 unique key 裡，所以用時間做 partition 之後，沒辦法再只靠 <code>UNIQUE(channel, serial)</code> 擋掉重複的單號，得另外用一張小表記錄已收過的單號，或是在寫入前檢查。第二，partition 表不支援 foreign key。資料量還沒大到需要 partition 時，單表加上正確的索引通常就夠了。</p>
+</blockquote>
+<h3 id="報表讀統計表不要每次掃明細">報表：讀統計表，不要每次掃明細<a class="h-anchor" href="#報表讀統計表不要每次掃明細" aria-label="這一段的連結">#</a></h3>
+<p>報表要的是彙總數字，例如每天、每個通路、每個會員的訂單數和金額。這種查詢應該讀預先算好的統計表：</p>
+<div class="highlight" role="region" aria-label="程式碼"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span><span class="lnt">5
+</span><span class="lnt">6
+</span><span class="lnt">7
+</span><span class="lnt">8
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-sql" data-lang="sql"><span class="line"><span class="cl"><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">order_daily_stats</span><span class="w"> </span><span class="p">(</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">stat_date</span><span class="w">   </span><span class="nb">DATE</span><span class="w">            </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">channel</span><span class="w">     </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">32</span><span class="p">)</span><span class="w">     </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">member_id</span><span class="w">   </span><span class="nb">BIGINT</span><span class="w"> </span><span class="n">UNSIGNED</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">order_count</span><span class="w"> </span><span class="nb">INT</span><span class="w"> </span><span class="n">UNSIGNED</span><span class="w">    </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">amount</span><span class="w">      </span><span class="nb">DECIMAL</span><span class="p">(</span><span class="mi">18</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">)</span><span class="w">  </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="w"> </span><span class="p">(</span><span class="n">stat_date</span><span class="p">,</span><span class="w"> </span><span class="n">channel</span><span class="p">,</span><span class="w"> </span><span class="n">member_id</span><span class="p">)</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">);</span></span></span></code></pre></td></tr></table>
+</div>
+</div>
+<p>明細寫入後，由排程或事件更新統計表。報表頁讀的資料量從幾千萬筆明細，降到每天幾千筆彙總。</p>
+
+<h2 id="重構不能一步到位">重構不能一步到位<a class="h-anchor" href="#重構不能一步到位" aria-label="這一段的連結">#</a></h2>
+<p>道理很清楚，但重構舊系統時，正式環境已經有 10 張表和大量資料，不可能一次換成單表。順序應該是：</p>
+<ol>
+<li><strong>先收斂入口</strong>：所有讀寫都經過同一個 repository，表名只在一個地方決定。</li>
+<li><strong>測試寫在入口上</strong>：準備資料、驗證結果都透過入口，測差異，不測重複。</li>
+<li><strong>再換資料表設計</strong>：入口底下從「每個通路一張表」換成單表，測試幾乎不用改。</li>
+</ol>
+
+<h3 id="第一步收斂入口">第一步：收斂入口<a class="h-anchor" href="#第一步收斂入口" aria-label="這一段的連結">#</a></h3>
+<p>先定義一個不認識表名的介面：</p>
+<div class="highlight" role="region" aria-label="程式碼"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span><span class="lnt">5
+</span><span class="lnt">6
+</span><span class="lnt">7
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-php" data-lang="php"><span class="line"><span class="cl"><span class="k">interface</span> <span class="nx">OrderRepository</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="k">public</span> <span class="k">function</span> <span class="nf">save</span><span class="p">(</span><span class="nx">Order</span> <span class="nv">$order</span><span class="p">)</span><span class="o">:</span> <span class="nx">void</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="sd">/** @return list&lt;Order&gt; */</span>
+</span></span><span class="line"><span class="cl">    <span class="k">public</span> <span class="k">function</span> <span class="nf">forChannel</span><span class="p">(</span><span class="nx">string</span> <span class="nv">$channel</span><span class="p">,</span> <span class="nx">DateTimeInterface</span> <span class="nv">$from</span><span class="p">,</span> <span class="nx">DateTimeInterface</span> <span class="nv">$to</span><span class="p">)</span><span class="o">:</span> <span class="k">array</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span></span></span></code></pre></td></tr></table>
+</div>
+</div>
+<p>舊的「每個通路一張表」包在一個實作裡，拼表名的邏輯只留在這裡：</p>
+<div class="highlight" role="region" aria-label="程式碼"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
+</span><span class="lnt"> 2
+</span><span class="lnt"> 3
+</span><span class="lnt"> 4
+</span><span class="lnt"> 5
+</span><span class="lnt"> 6
+</span><span class="lnt"> 7
+</span><span class="lnt"> 8
+</span><span class="lnt"> 9
+</span><span class="lnt">10
+</span><span class="lnt">11
+</span><span class="lnt">12
+</span><span class="lnt">13
+</span><span class="lnt">14
+</span><span class="lnt">15
+</span><span class="lnt">16
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-php" data-lang="php"><span class="line"><span class="cl"><span class="k">final</span> <span class="k">class</span> <span class="nc">PerChannelTableOrderRepository</span> <span class="k">implements</span> <span class="nx">OrderRepository</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="k">public</span> <span class="k">function</span> <span class="nf">save</span><span class="p">(</span><span class="nx">Order</span> <span class="nv">$order</span><span class="p">)</span><span class="o">:</span> <span class="nx">void</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="nx">DB</span><span class="o">::</span><span class="na">table</span><span class="p">(</span><span class="nx">OrderTable</span><span class="o">::</span><span class="na">name</span><span class="p">(</span><span class="nv">$order</span><span class="o">-&gt;</span><span class="na">channel</span><span class="p">))</span><span class="o">-&gt;</span><span class="na">insert</span><span class="p">(</span><span class="nv">$order</span><span class="o">-&gt;</span><span class="na">toRow</span><span class="p">());</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">public</span> <span class="k">function</span> <span class="nf">forChannel</span><span class="p">(</span><span class="nx">string</span> <span class="nv">$channel</span><span class="p">,</span> <span class="nx">DateTimeInterface</span> <span class="nv">$from</span><span class="p">,</span> <span class="nx">DateTimeInterface</span> <span class="nv">$to</span><span class="p">)</span><span class="o">:</span> <span class="k">array</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="k">return</span> <span class="nx">DB</span><span class="o">::</span><span class="na">table</span><span class="p">(</span><span class="nx">OrderTable</span><span class="o">::</span><span class="na">name</span><span class="p">(</span><span class="nv">$channel</span><span class="p">))</span>
+</span></span><span class="line"><span class="cl">            <span class="o">-&gt;</span><span class="na">whereBetween</span><span class="p">(</span><span class="s1">&#39;created_at&#39;</span><span class="p">,</span> <span class="p">[</span><span class="nv">$from</span><span class="p">,</span> <span class="nv">$to</span><span class="p">])</span>
+</span></span><span class="line"><span class="cl">            <span class="o">-&gt;</span><span class="na">get</span><span class="p">()</span>
+</span></span><span class="line"><span class="cl">            <span class="o">-&gt;</span><span class="na">map</span><span class="p">(</span><span class="k">fn</span> <span class="p">(</span><span class="nx">object</span> <span class="nv">$row</span><span class="p">)</span><span class="o">:</span> <span class="nx">Order</span> <span class="o">=&gt;</span> <span class="nx">Order</span><span class="o">::</span><span class="na">fromRow</span><span class="p">(</span><span class="nv">$channel</span><span class="p">,</span> <span class="nv">$row</span><span class="p">))</span>
+</span></span><span class="line"><span class="cl">            <span class="o">-&gt;</span><span class="na">all</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span></span></span></code></pre></td></tr></table>
+</div>
+</div>
+<p>然後把各處拼表名的程式，逐一改成呼叫 <code>OrderRepository</code>。</p>
+
+<h4 id="過渡期表結構只定義一次">過渡期：表結構只定義一次<a class="h-anchor" href="#過渡期表結構只定義一次" aria-label="這一段的連結">#</a></h4>
+<p>換成單表之前，新通路還是得建表。至少不要再複製 migration，表結構只定義一次：</p>
+<div class="highlight" role="region" aria-label="程式碼"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
+</span><span class="lnt"> 2
+</span><span class="lnt"> 3
+</span><span class="lnt"> 4
+</span><span class="lnt"> 5
+</span><span class="lnt"> 6
+</span><span class="lnt"> 7
+</span><span class="lnt"> 8
+</span><span class="lnt"> 9
+</span><span class="lnt">10
+</span><span class="lnt">11
+</span><span class="lnt">12
+</span><span class="lnt">13
+</span><span class="lnt">14
+</span><span class="lnt">15
+</span><span class="lnt">16
+</span><span class="lnt">17
+</span><span class="lnt">18
+</span><span class="lnt">19
+</span><span class="lnt">20
+</span><span class="lnt">21
+</span><span class="lnt">22
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-php" data-lang="php"><span class="line"><span class="cl"><span class="k">final</span> <span class="k">class</span> <span class="nc">OrderTable</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="k">public</span> <span class="k">static</span> <span class="k">function</span> <span class="nf">name</span><span class="p">(</span><span class="nx">string</span> <span class="nv">$channel</span><span class="p">)</span><span class="o">:</span> <span class="nx">string</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="k">return</span> <span class="s1">&#39;orders_&#39;</span><span class="o">.</span><span class="nv">$channel</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1">// 過渡期：每個通路的表結構只在這裡定義一次
+</span></span></span><span class="line"><span class="cl">    <span class="k">public</span> <span class="k">static</span> <span class="k">function</span> <span class="nf">define</span><span class="p">(</span><span class="nx">Blueprint</span> <span class="nv">$table</span><span class="p">)</span><span class="o">:</span> <span class="nx">void</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="nv">$table</span><span class="o">-&gt;</span><span class="na">id</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">        <span class="nv">$table</span><span class="o">-&gt;</span><span class="na">string</span><span class="p">(</span><span class="s1">&#39;serial&#39;</span><span class="p">)</span><span class="o">-&gt;</span><span class="na">unique</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">        <span class="nv">$table</span><span class="o">-&gt;</span><span class="na">decimal</span><span class="p">(</span><span class="s1">&#39;amount&#39;</span><span class="p">,</span> <span class="mi">15</span><span class="p">,</span> <span class="mi">4</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">        <span class="nv">$table</span><span class="o">-&gt;</span><span class="na">json</span><span class="p">(</span><span class="s1">&#39;raw&#39;</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">        <span class="nv">$table</span><span class="o">-&gt;</span><span class="na">timestamps</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">public</span> <span class="k">static</span> <span class="k">function</span> <span class="nf">create</span><span class="p">(</span><span class="nx">string</span> <span class="nv">$channel</span><span class="p">)</span><span class="o">:</span> <span class="nx">void</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="nx">Schema</span><span class="o">::</span><span class="na">create</span><span class="p">(</span><span class="nx">self</span><span class="o">::</span><span class="na">name</span><span class="p">(</span><span class="nv">$channel</span><span class="p">),</span> <span class="k">fn</span> <span class="p">(</span><span class="nx">Blueprint</span> <span class="nv">$t</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="nx">self</span><span class="o">::</span><span class="na">define</span><span class="p">(</span><span class="nv">$t</span><span class="p">));</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span></span></span></code></pre></td></tr></table>
+</div>
+</div>
+<p>加新通路的 migration 只剩一行：</p>
+<div class="highlight" role="region" aria-label="程式碼"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span><span class="lnt">5
+</span><span class="lnt">6
+</span><span class="lnt">7
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-php" data-lang="php"><span class="line"><span class="cl"><span class="k">return</span> <span class="k">new</span> <span class="k">class</span> <span class="k">extends</span> <span class="nx">Migration</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="k">public</span> <span class="k">function</span> <span class="nf">up</span><span class="p">()</span><span class="o">:</span> <span class="nx">void</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="nx">OrderTable</span><span class="o">::</span><span class="na">create</span><span class="p">(</span><span class="s1">&#39;channel_d&#39;</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">};</span></span></span></code></pre></td></tr></table>
+</div>
+</div>
+<blockquote><p>migration 裡的通路要寫死，不要去讀 config。migration 只會執行一次：正式環境跑過之後，config 再加通路也不會補建表；新環境從頭跑時卻會照新的 config 建表，兩邊就不一致了。</p>
+</blockquote><p>如果希望通路清單只在 config 維護一份，建表就不要放在 migration，改成一支可以重複執行的同步指令，每次部署都跑：</p>
+<div class="highlight" role="region" aria-label="程式碼"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span><span class="lnt">5
+</span><span class="lnt">6
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-php" data-lang="php"><span class="line"><span class="cl"><span class="c1">// php artisan channels:sync：config 裡有、資料庫還沒有的表就補建，已經存在的略過
+</span></span></span><span class="line"><span class="cl"><span class="k">foreach</span> <span class="p">(</span><span class="nx">config</span><span class="p">(</span><span class="s1">&#39;channels&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="nv">$channel</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="k">if</span> <span class="p">(</span><span class="o">!</span> <span class="nx">Schema</span><span class="o">::</span><span class="na">hasTable</span><span class="p">(</span><span class="nx">OrderTable</span><span class="o">::</span><span class="na">name</span><span class="p">(</span><span class="nv">$channel</span><span class="p">)))</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="nx">OrderTable</span><span class="o">::</span><span class="na">create</span><span class="p">(</span><span class="nv">$channel</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span></span></span></code></pre></td></tr></table>
+</div>
+</div>
+<p>這樣加通路只要改 config，部署後每個環境都會收斂到同一個狀態。代價是部署流程要多一步，建表也不再記錄在 migration 裡。不管用哪一種，這都只是過渡期的做法，最後會被單表取代。</p>
+
+<h3 id="第二步測試寫在入口上測差異不測重複">第二步：測試寫在入口上，測差異不測重複<a class="h-anchor" href="#第二步測試寫在入口上測差異不測重複" aria-label="這一段的連結">#</a></h3>
+<p>入口收斂之後，測試就不需要知道表名，也不需要每個通路各測一遍。</p>
+<p><strong>共用流程只測一次。</strong> 頁面行為對每個通路都一樣，整頁測試只留一支，資料透過入口寫入，formatter 用假的：</p>
+<div class="highlight" role="region" aria-label="程式碼"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
+</span><span class="lnt"> 2
+</span><span class="lnt"> 3
+</span><span class="lnt"> 4
+</span><span class="lnt"> 5
+</span><span class="lnt"> 6
+</span><span class="lnt"> 7
+</span><span class="lnt"> 8
+</span><span class="lnt"> 9
+</span><span class="lnt">10
+</span><span class="lnt">11
+</span><span class="lnt">12
+</span><span class="lnt">13
+</span><span class="lnt">14
+</span><span class="lnt">15
+</span><span class="lnt">16
+</span><span class="lnt">17
+</span><span class="lnt">18
+</span><span class="lnt">19
+</span><span class="lnt">20
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-php" data-lang="php"><span class="line"><span class="cl"><span class="k">class</span> <span class="nc">OrderDetailPageTest</span> <span class="k">extends</span> <span class="nx">TestCase</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="k">public</span> <span class="k">function</span> <span class="nf">test_order_detail_page_lists_orders_with_formatted_detail</span><span class="p">()</span><span class="o">:</span> <span class="nx">void</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="c1">// 透過入口寫資料：測試不知道底下是幾張表
+</span></span></span><span class="line"><span class="cl">        <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">app</span><span class="o">-&gt;</span><span class="na">make</span><span class="p">(</span><span class="nx">OrderRepository</span><span class="o">::</span><span class="na">class</span><span class="p">)</span><span class="o">-&gt;</span><span class="na">save</span><span class="p">(</span>
+</span></span><span class="line"><span class="cl">            <span class="k">new</span> <span class="nx">Order</span><span class="p">(</span><span class="s1">&#39;channel_test&#39;</span><span class="p">,</span> <span class="s1">&#39;T-001&#39;</span><span class="p">,</span> <span class="s1">&#39;100&#39;</span><span class="p">,</span> <span class="p">[</span><span class="s1">&#39;detail&#39;</span> <span class="o">=&gt;</span> <span class="s1">&#39;anything&#39;</span><span class="p">],</span> <span class="nx">now</span><span class="p">())</span>
+</span></span><span class="line"><span class="cl">        <span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">        <span class="c1">// 假的 formatter：這支測試驗的是頁面流程，不是任何一個通路的格式
+</span></span></span><span class="line"><span class="cl">        <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">app</span><span class="o">-&gt;</span><span class="na">instance</span><span class="p">(</span><span class="nx">FormatterRegistry</span><span class="o">::</span><span class="na">class</span><span class="p">,</span> <span class="k">new</span> <span class="nx">FormatterRegistry</span><span class="p">([</span>
+</span></span><span class="line"><span class="cl">            <span class="s1">&#39;channel_test&#39;</span> <span class="o">=&gt;</span> <span class="k">new</span> <span class="nx">FixedFormatter</span><span class="p">(</span><span class="s1">&#39;格式化後的明細&#39;</span><span class="p">),</span>
+</span></span><span class="line"><span class="cl">        <span class="p">]));</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">        <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">get</span><span class="p">(</span><span class="s1">&#39;/orders/detail?channel=channel_test&#39;</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">            <span class="o">-&gt;</span><span class="na">assertOk</span><span class="p">()</span>
+</span></span><span class="line"><span class="cl">            <span class="o">-&gt;</span><span class="na">assertSee</span><span class="p">(</span><span class="s1">&#39;T-001&#39;</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">            <span class="o">-&gt;</span><span class="na">assertSee</span><span class="p">(</span><span class="s1">&#39;格式化後的明細&#39;</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span></span></span></code></pre></td></tr></table>
+</div>
+</div>
+<p>斷言只檢查這支測試在乎的東西，不再比對整頁快照，版面改了也不會跟著壞。</p>
+<p><strong>差異用單元測試。</strong> 通路之間真正不同的是「原始資料怎麼轉成畫面上那一欄」，也就是 formatter。每個通路寫成 data provider 裡的幾組資料：</p>
+<div class="highlight" role="region" aria-label="程式碼"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
+</span><span class="lnt"> 2
+</span><span class="lnt"> 3
+</span><span class="lnt"> 4
+</span><span class="lnt"> 5
+</span><span class="lnt"> 6
+</span><span class="lnt"> 7
+</span><span class="lnt"> 8
+</span><span class="lnt"> 9
+</span><span class="lnt">10
+</span><span class="lnt">11
+</span><span class="lnt">12
+</span><span class="lnt">13
+</span><span class="lnt">14
+</span><span class="lnt">15
+</span><span class="lnt">16
+</span><span class="lnt">17
+</span><span class="lnt">18
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-php" data-lang="php"><span class="line"><span class="cl"><span class="k">class</span> <span class="nc">OrderFormatterTest</span> <span class="k">extends</span> <span class="nx">TestCase</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="k">public</span> <span class="k">static</span> <span class="k">function</span> <span class="nf">orders</span><span class="p">()</span><span class="o">:</span> <span class="nx">iterable</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="k">yield</span> <span class="s1">&#39;channel_a 多件&#39;</span> <span class="o">=&gt;</span> <span class="p">[</span><span class="s1">&#39;channel_a&#39;</span><span class="p">,</span> <span class="p">[</span><span class="s1">&#39;item&#39;</span> <span class="o">=&gt;</span> <span class="s1">&#39;T-shirt&#39;</span><span class="p">,</span> <span class="s1">&#39;qty&#39;</span> <span class="o">=&gt;</span> <span class="mi">2</span><span class="p">],</span> <span class="s1">&#39;T-shirt × 2&#39;</span><span class="p">];</span>
+</span></span><span class="line"><span class="cl">        <span class="k">yield</span> <span class="s1">&#39;channel_b 有尺寸&#39;</span> <span class="o">=&gt;</span> <span class="p">[</span><span class="s1">&#39;channel_b&#39;</span><span class="p">,</span> <span class="p">[</span><span class="s1">&#39;name&#39;</span> <span class="o">=&gt;</span> <span class="s1">&#39;Mug&#39;</span><span class="p">,</span> <span class="s1">&#39;size&#39;</span> <span class="o">=&gt;</span> <span class="s1">&#39;L&#39;</span><span class="p">],</span> <span class="s1">&#39;Mug（L）&#39;</span><span class="p">];</span>
+</span></span><span class="line"><span class="cl">        <span class="k">yield</span> <span class="s1">&#39;channel_b 沒有尺寸&#39;</span> <span class="o">=&gt;</span> <span class="p">[</span><span class="s1">&#39;channel_b&#39;</span><span class="p">,</span> <span class="p">[</span><span class="s1">&#39;name&#39;</span> <span class="o">=&gt;</span> <span class="s1">&#39;Mug&#39;</span><span class="p">],</span> <span class="s1">&#39;Mug&#39;</span><span class="p">];</span>
+</span></span><span class="line"><span class="cl">        <span class="k">yield</span> <span class="s1">&#39;channel_c 缺欄位&#39;</span> <span class="o">=&gt;</span> <span class="p">[</span><span class="s1">&#39;channel_c&#39;</span><span class="p">,</span> <span class="p">[</span><span class="s1">&#39;qty&#39;</span> <span class="o">=&gt;</span> <span class="mi">1</span><span class="p">],</span> <span class="s1">&#39;（明細缺漏）&#39;</span><span class="p">];</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="p">#[</span><span class="nd">DataProvider</span><span class="p">(</span><span class="s1">&#39;orders&#39;</span><span class="p">)]</span>
+</span></span><span class="line"><span class="cl">    <span class="k">public</span> <span class="k">function</span> <span class="nf">test_formats_raw_order_into_detail</span><span class="p">(</span><span class="nx">string</span> <span class="nv">$channel</span><span class="p">,</span> <span class="k">array</span> <span class="nv">$raw</span><span class="p">,</span> <span class="nx">string</span> <span class="nv">$expected</span><span class="p">)</span><span class="o">:</span> <span class="nx">void</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="nv">$formatter</span> <span class="o">=</span> <span class="p">(</span><span class="k">new</span> <span class="nx">FormatterRegistry</span><span class="p">())</span><span class="o">-&gt;</span><span class="na">for</span><span class="p">(</span><span class="nv">$channel</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">        <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">assertSame</span><span class="p">(</span><span class="nv">$expected</span><span class="p">,</span> <span class="nv">$formatter</span><span class="o">-&gt;</span><span class="na">format</span><span class="p">(</span><span class="nv">$raw</span><span class="p">));</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span></span></span></code></pre></td></tr></table>
+</div>
+</div>
+<p>這一層不碰資料庫，也不發 HTTP，一組資料只要幾毫秒。通路 B 格式錯了，失敗訊息會直接寫「預期『Mug（L）』，實際『Mug / L』」。</p>
+<p><strong>一支守門測試，確保每個通路都接上。</strong> 整頁只測一個通路，擔心新通路漏接的話，用一支很便宜的測試擋住：</p>
+<div class="highlight" role="region" aria-label="程式碼"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
+</span><span class="lnt"> 2
+</span><span class="lnt"> 3
+</span><span class="lnt"> 4
+</span><span class="lnt"> 5
+</span><span class="lnt"> 6
+</span><span class="lnt"> 7
+</span><span class="lnt"> 8
+</span><span class="lnt"> 9
+</span><span class="lnt">10
+</span><span class="lnt">11
+</span><span class="lnt">12
+</span><span class="lnt">13
+</span><span class="lnt">14
+</span><span class="lnt">15
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-php" data-lang="php"><span class="line"><span class="cl"><span class="k">class</span> <span class="nc">ChannelRegistrationTest</span> <span class="k">extends</span> <span class="nx">TestCase</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="k">public</span> <span class="k">function</span> <span class="nf">test_every_channel_has_a_formatter</span><span class="p">()</span><span class="o">:</span> <span class="nx">void</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="nv">$registry</span> <span class="o">=</span> <span class="k">new</span> <span class="nx">FormatterRegistry</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">        <span class="k">foreach</span> <span class="p">(</span><span class="nx">config</span><span class="p">(</span><span class="s1">&#39;channels&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="nv">$channel</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">            <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">assertInstanceOf</span><span class="p">(</span>
+</span></span><span class="line"><span class="cl">                <span class="nx">OrderFormatter</span><span class="o">::</span><span class="na">class</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">                <span class="nv">$registry</span><span class="o">-&gt;</span><span class="na">for</span><span class="p">(</span><span class="nv">$channel</span><span class="p">),</span>
+</span></span><span class="line"><span class="cl">                <span class="s2">&#34;</span><span class="si">{</span><span class="nv">$channel</span><span class="si">}</span><span class="s2"> 沒有對應的 formatter&#34;</span>
+</span></span><span class="line"><span class="cl">            <span class="p">);</span>
+</span></span><span class="line"><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span></span></span></code></pre></td></tr></table>
+</div>
+</div>
+
+<h3 id="第三步換資料表設計測試幾乎不用改">第三步：換資料表設計，測試幾乎不用改<a class="h-anchor" href="#第三步換資料表設計測試幾乎不用改" aria-label="這一段的連結">#</a></h3>
+<p>新的單表實作，介面和舊的一樣：</p>
+<div class="highlight" role="region" aria-label="程式碼"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
+</span><span class="lnt"> 2
+</span><span class="lnt"> 3
+</span><span class="lnt"> 4
+</span><span class="lnt"> 5
+</span><span class="lnt"> 6
+</span><span class="lnt"> 7
+</span><span class="lnt"> 8
+</span><span class="lnt"> 9
+</span><span class="lnt">10
+</span><span class="lnt">11
+</span><span class="lnt">12
+</span><span class="lnt">13
+</span><span class="lnt">14
+</span><span class="lnt">15
+</span><span class="lnt">16
+</span><span class="lnt">17
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-php" data-lang="php"><span class="line"><span class="cl"><span class="k">final</span> <span class="k">class</span> <span class="nc">SingleTableOrderRepository</span> <span class="k">implements</span> <span class="nx">OrderRepository</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="k">public</span> <span class="k">function</span> <span class="nf">save</span><span class="p">(</span><span class="nx">Order</span> <span class="nv">$order</span><span class="p">)</span><span class="o">:</span> <span class="nx">void</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="nx">DB</span><span class="o">::</span><span class="na">table</span><span class="p">(</span><span class="s1">&#39;orders&#39;</span><span class="p">)</span><span class="o">-&gt;</span><span class="na">insert</span><span class="p">([</span><span class="s1">&#39;channel&#39;</span> <span class="o">=&gt;</span> <span class="nv">$order</span><span class="o">-&gt;</span><span class="na">channel</span><span class="p">]</span> <span class="o">+</span> <span class="nv">$order</span><span class="o">-&gt;</span><span class="na">toRow</span><span class="p">());</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">public</span> <span class="k">function</span> <span class="nf">forChannel</span><span class="p">(</span><span class="nx">string</span> <span class="nv">$channel</span><span class="p">,</span> <span class="nx">DateTimeInterface</span> <span class="nv">$from</span><span class="p">,</span> <span class="nx">DateTimeInterface</span> <span class="nv">$to</span><span class="p">)</span><span class="o">:</span> <span class="k">array</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="k">return</span> <span class="nx">DB</span><span class="o">::</span><span class="na">table</span><span class="p">(</span><span class="s1">&#39;orders&#39;</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">            <span class="o">-&gt;</span><span class="na">where</span><span class="p">(</span><span class="s1">&#39;channel&#39;</span><span class="p">,</span> <span class="nv">$channel</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">            <span class="o">-&gt;</span><span class="na">whereBetween</span><span class="p">(</span><span class="s1">&#39;created_at&#39;</span><span class="p">,</span> <span class="p">[</span><span class="nv">$from</span><span class="p">,</span> <span class="nv">$to</span><span class="p">])</span>
+</span></span><span class="line"><span class="cl">            <span class="o">-&gt;</span><span class="na">get</span><span class="p">()</span>
+</span></span><span class="line"><span class="cl">            <span class="o">-&gt;</span><span class="na">map</span><span class="p">(</span><span class="k">fn</span> <span class="p">(</span><span class="nx">object</span> <span class="nv">$row</span><span class="p">)</span><span class="o">:</span> <span class="nx">Order</span> <span class="o">=&gt;</span> <span class="nx">Order</span><span class="o">::</span><span class="na">fromRow</span><span class="p">(</span><span class="nv">$channel</span><span class="p">,</span> <span class="nv">$row</span><span class="p">))</span>
+</span></span><span class="line"><span class="cl">            <span class="o">-&gt;</span><span class="na">all</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span></span></span></code></pre></td></tr></table>
+</div>
+</div>
+<p>要確定新舊兩個實作行為一致，寫一組契約測試，兩個實作各跑一次：</p>
+<div class="highlight" role="region" aria-label="程式碼"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
+</span><span class="lnt"> 2
+</span><span class="lnt"> 3
+</span><span class="lnt"> 4
+</span><span class="lnt"> 5
+</span><span class="lnt"> 6
+</span><span class="lnt"> 7
+</span><span class="lnt"> 8
+</span><span class="lnt"> 9
+</span><span class="lnt">10
+</span><span class="lnt">11
+</span><span class="lnt">12
+</span><span class="lnt">13
+</span><span class="lnt">14
+</span><span class="lnt">15
+</span><span class="lnt">16
+</span><span class="lnt">17
+</span><span class="lnt">18
+</span><span class="lnt">19
+</span><span class="lnt">20
+</span><span class="lnt">21
+</span><span class="lnt">22
+</span><span class="lnt">23
+</span><span class="lnt">24
+</span><span class="lnt">25
+</span><span class="lnt">26
+</span><span class="lnt">27
+</span><span class="lnt">28
+</span><span class="lnt">29
+</span><span class="lnt">30
+</span><span class="lnt">31
+</span><span class="lnt">32
+</span><span class="lnt">33
+</span><span class="lnt">34
+</span><span class="lnt">35
+</span><span class="lnt">36
+</span><span class="lnt">37
+</span><span class="lnt">38
+</span><span class="lnt">39
+</span><span class="lnt">40
+</span><span class="lnt">41
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-php" data-lang="php"><span class="line"><span class="cl"><span class="k">abstract</span> <span class="k">class</span> <span class="nc">OrderRepositoryContractTest</span> <span class="k">extends</span> <span class="nx">TestCase</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="k">abstract</span> <span class="k">protected</span> <span class="k">function</span> <span class="nf">repository</span><span class="p">()</span><span class="o">:</span> <span class="nx">OrderRepository</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">public</span> <span class="k">function</span> <span class="nf">test_saved_order_can_be_read_back_by_channel</span><span class="p">()</span><span class="o">:</span> <span class="nx">void</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="nv">$repo</span> <span class="o">=</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">repository</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">        <span class="nv">$repo</span><span class="o">-&gt;</span><span class="na">save</span><span class="p">(</span><span class="k">new</span> <span class="nx">Order</span><span class="p">(</span><span class="s1">&#39;channel_a&#39;</span><span class="p">,</span> <span class="s1">&#39;A-001&#39;</span><span class="p">,</span> <span class="s1">&#39;100&#39;</span><span class="p">,</span> <span class="p">[],</span> <span class="k">new</span> <span class="nx">DateTimeImmutable</span><span class="p">(</span><span class="s1">&#39;2026-12-01 10:00&#39;</span><span class="p">)));</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">        <span class="nv">$orders</span> <span class="o">=</span> <span class="nv">$repo</span><span class="o">-&gt;</span><span class="na">forChannel</span><span class="p">(</span><span class="s1">&#39;channel_a&#39;</span><span class="p">,</span> <span class="k">new</span> <span class="nx">DateTimeImmutable</span><span class="p">(</span><span class="s1">&#39;2026-12-01&#39;</span><span class="p">),</span> <span class="k">new</span> <span class="nx">DateTimeImmutable</span><span class="p">(</span><span class="s1">&#39;2026-12-02&#39;</span><span class="p">));</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">        <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">assertSame</span><span class="p">([</span><span class="s1">&#39;A-001&#39;</span><span class="p">],</span> <span class="nx">array_map</span><span class="p">(</span><span class="k">fn</span> <span class="p">(</span><span class="nx">Order</span> <span class="nv">$o</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="nv">$o</span><span class="o">-&gt;</span><span class="na">serial</span><span class="p">,</span> <span class="nv">$orders</span><span class="p">));</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">public</span> <span class="k">function</span> <span class="nf">test_orders_of_other_channels_are_not_returned</span><span class="p">()</span><span class="o">:</span> <span class="nx">void</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="nv">$repo</span> <span class="o">=</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">repository</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">        <span class="nv">$repo</span><span class="o">-&gt;</span><span class="na">save</span><span class="p">(</span><span class="k">new</span> <span class="nx">Order</span><span class="p">(</span><span class="s1">&#39;channel_b&#39;</span><span class="p">,</span> <span class="s1">&#39;B-001&#39;</span><span class="p">,</span> <span class="s1">&#39;100&#39;</span><span class="p">,</span> <span class="p">[],</span> <span class="k">new</span> <span class="nx">DateTimeImmutable</span><span class="p">(</span><span class="s1">&#39;2026-12-01 10:00&#39;</span><span class="p">)));</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">        <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">assertSame</span><span class="p">([],</span> <span class="nv">$repo</span><span class="o">-&gt;</span><span class="na">forChannel</span><span class="p">(</span><span class="s1">&#39;channel_a&#39;</span><span class="p">,</span> <span class="k">new</span> <span class="nx">DateTimeImmutable</span><span class="p">(</span><span class="s1">&#39;2026-12-01&#39;</span><span class="p">),</span> <span class="k">new</span> <span class="nx">DateTimeImmutable</span><span class="p">(</span><span class="s1">&#39;2026-12-02&#39;</span><span class="p">)));</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="k">final</span> <span class="k">class</span> <span class="nc">PerChannelTableOrderRepositoryTest</span> <span class="k">extends</span> <span class="nx">OrderRepositoryContractTest</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="k">protected</span> <span class="k">function</span> <span class="nf">repository</span><span class="p">()</span><span class="o">:</span> <span class="nx">OrderRepository</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="nx">OrderTable</span><span class="o">::</span><span class="na">create</span><span class="p">(</span><span class="s1">&#39;channel_a&#39;</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">        <span class="nx">OrderTable</span><span class="o">::</span><span class="na">create</span><span class="p">(</span><span class="s1">&#39;channel_b&#39;</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">        <span class="k">return</span> <span class="k">new</span> <span class="nx">PerChannelTableOrderRepository</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="k">final</span> <span class="k">class</span> <span class="nc">SingleTableOrderRepositoryTest</span> <span class="k">extends</span> <span class="nx">OrderRepositoryContractTest</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="k">protected</span> <span class="k">function</span> <span class="nf">repository</span><span class="p">()</span><span class="o">:</span> <span class="nx">OrderRepository</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="k">return</span> <span class="k">new</span> <span class="nx">SingleTableOrderRepository</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span></span></span></code></pre></td></tr></table>
+</div>
+</div>
+<p>契約測試兩邊都過了，就把 container 裡的 <code>OrderRepository</code> 換成新的實作。接著把舊表的資料搬進新表，必要時先雙寫一段時間，確認無誤再移除舊表。</p>
+<p>這段期間，頁面測試、formatter 測試、守門測試一支都不用改，因為它們從頭到尾只認 <code>OrderRepository</code>。</p>
+
+<h2 id="兩種測試寫法的成本">兩種測試寫法的成本<a class="h-anchor" href="#兩種測試寫法的成本" aria-label="這一段的連結">#</a></h2>
+<p>拿開頭的情境算一次，10 個通路、8 個頁面：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="表格"><table>
+	<thead>
+			<tr>
+					<th>寫法</th>
+					<th>整頁測試</th>
+					<th>加一個通路要多寫</th>
+					<th>換資料表設計時要改的測試</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>直接寫表名，通路 × 頁面</td>
+					<td>80 支</td>
+					<td>8 支整頁測試</td>
+					<td>全部 80 支</td>
+			</tr>
+			<tr>
+					<td>測試寫在入口上，測差異</td>
+					<td>8 支</td>
+					<td>data provider 幾行</td>
+					<td>只有入口的實作測試</td>
+			</tr>
+	</tbody>
+</table></div>
+<p>驗到的行為沒有變少：頁面流程有測，每個通路的格式有測，每個通路都有接上也有測。少掉的只是重複，以及對舊表名的依賴。</p>
+
+<h2 id="檢查-ai-重構時我會問的問題">檢查 AI 重構時，我會問的問題<a class="h-anchor" href="#檢查-ai-重構時我會問的問題" aria-label="這一段的連結">#</a></h2>
+<p>AI 很會照著現有的樣子把任務做完，但不會主動質疑現有的設計。review AI 的重構和測試時，我會先問：</p>
+<ul>
+<li>加一個新類型，是不是又多了一張表、一支 migration？是的話，資料模型可能有問題。</li>
+<li>測試有沒有直接寫表名？有的話，之後改資料表設計時，這些測試都要重寫。</li>
+<li>這幾支測試除了名稱和資料，是不是都一樣？一樣就是重複，該合併成 data provider，或往下移一層。</li>
+<li>測試失敗時，能不能直接看出是哪個行為錯了？只能看到一大份快照的 diff，就代表斷言太粗。</li>
+<li>有沒有「刪掉單元測試，改成整頁斷言」的 commit？這是往錯的方向走。</li>
+</ul>
+<p>上一篇 <a href="http://localhost:1314/2026/12/14/ai-written-tests-ci-cost/" >AI 寫的測試讓 CI 從 9 分鐘變成跑不完</a> 講的是測試放錯層造成的成本。這篇是另一面：資料模型錯了，AI 會照著複製，測試也會跟著複製，最後把錯的設計釘死。要讓每一層測試都便宜，可以搭配 <a href="http://localhost:1314/2026/04/20/di-fake-in-memory-testing/" >DI + Fake + in-memory</a> 把外部依賴換掉。</p>
+
+<h2 id="參考資源">參考資源<a class="h-anchor" href="#參考資源" aria-label="這一段的連結">#</a></h2>
+<ul>
+<li><a href="https://pragprog.com/titles/bksap1/sql-antipatterns-volume-1/"  target="_blank" rel="noreferrer">Bill Karwin：SQL Antipatterns（Pragmatic Bookshelf）</a></li>
+<li><a href="https://dev.mysql.com/doc/refman/8.4/en/partitioning.html"  target="_blank" rel="noreferrer">MySQL 8.4 Reference Manual：Partitioning</a></li>
+<li><a href="https://dev.mysql.com/doc/refman/8.4/en/partitioning-limitations-partitioning-keys-unique-keys.html"  target="_blank" rel="noreferrer">MySQL 8.4：Partitioning Keys, Primary Keys, and Unique Keys</a></li>
+<li><a href="https://martinfowler.com/bliki/StranglerFigApplication.html"  target="_blank" rel="noreferrer">Martin Fowler：Strangler Fig Application</a></li>
+<li><a href="https://docs.phpunit.de/en/11.5/writing-tests-for-phpunit.html#data-providers"  target="_blank" rel="noreferrer">PHPUnit：Data Providers</a></li>
+<li><a href="https://laravel.com/docs/migrations"  target="_blank" rel="noreferrer">Laravel：Database Migrations</a></li>
+<li><a href="https://martinfowler.com/articles/practical-test-pyramid.html"  target="_blank" rel="noreferrer">Martin Fowler：The Practical Test Pyramid</a></li>
+<li><a href="https://kentcdodds.com/blog/effective-snapshot-testing"  target="_blank" rel="noreferrer">Kent C. Dodds：Effective Snapshot Testing</a></li>
+</ul>
+      <footer class="post-foot">
+        <div class="post-tags"><a href="#">#Testing</a><a href="#">#PHPUnit</a><a href="#">#MySQL</a><a href="#">#AI</a><a href="#">#Claude Code</a></div>
+        <section class="post-series" aria-labelledby="ps-title">
+          <h2 id="ps-title" class="ps-title">系列：AI 時代的測試</h2>
+          <ol><li><a href="post.html"><img src="../shared/covers/ai-written-tests-ci-cost.jpg" alt="" width="1024" height="576" loading="lazy"><span>AI 寫的測試讓 CI 從 9 分鐘變成跑不完：從 commit 紀錄還原三週的失控</span></a></li><li aria-current=page><a href="post.html"><img src="../shared/covers/ai-refactor-table-per-type.jpg" alt="" width="1024" height="576" loading="lazy"><span>AI 重構舊系統會連壞設計一起複製：從一個類型一張表到 N×M 的測試矩陣</span></a></li><li><a href="post.html"><img src="../shared/covers/claude-code-refactor-vscode-extension-lsp.jpg" alt="" width="1024" height="576" loading="lazy"><span>用 Claude Code 把 VS Code 擴充套件重構成 LSP：303 個 expect 一個都沒改</span></a></li><li><a href="post.html"><img src="../shared/covers/decorator-pattern-cache.jpg" alt="" width="1024" height="576" loading="lazy"><span>AI 幫你加了快取，但它悄悄污染了商業邏輯——用裝飾者模式根治這個問題</span></a></li></ol>
+        </section>
+        <div class="author"><img src="../shared/avatar.png" alt="" width="64" height="64" loading="lazy"><div><b>recca0120</b><p>台灣的後端工程師，寫 Laravel、PHP 與測試。維護 vscode-phpunit 和幾個 Laravel 套件。</p><a href="index.html" class="sec-more">回到首頁</a></div></div>
+      </footer>
+    </article>
+    <aside class="toc-side" aria-label="本文目錄"><nav class="toc"><p class="toc-head">本文目錄</p><ol class="toc-list"><li class="toc-l2"><a href="#舊系統的樣子" data-id="舊系統的樣子">舊系統的樣子</a></li><li class="toc-l2"><a href="#ai-重構時的預設做法" data-id="ai-重構時的預設做法">AI 重構時的預設做法</a></li><li class="toc-l2"><a href="#根本問題資料表設計" data-id="根本問題資料表設計">根本問題：資料表設計</a></li><li class="toc-l3"><a href="#資料量大用-partitionkey-要選對" data-id="資料量大用-partitionkey-要選對">資料量大：用 partition，key 要選對</a></li><li class="toc-l3"><a href="#報表讀統計表不要每次掃明細" data-id="報表讀統計表不要每次掃明細">報表：讀統計表，不要每次掃明細</a></li><li class="toc-l2"><a href="#重構不能一步到位" data-id="重構不能一步到位">重構不能一步到位</a></li><li class="toc-l3"><a href="#第一步收斂入口" data-id="第一步收斂入口">第一步：收斂入口</a></li><li class="toc-l3"><a href="#第二步測試寫在入口上測差異不測重複" data-id="第二步測試寫在入口上測差異不測重複">第二步：測試寫在入口上，測差異不測重複</a></li><li class="toc-l3"><a href="#第三步換資料表設計測試幾乎不用改" data-id="第三步換資料表設計測試幾乎不用改">第三步：換資料表設計，測試幾乎不用改</a></li><li class="toc-l2"><a href="#兩種測試寫法的成本" data-id="兩種測試寫法的成本">兩種測試寫法的成本</a></li><li class="toc-l2"><a href="#檢查-ai-重構時我會問的問題" data-id="檢查-ai-重構時我會問的問題">檢查 AI 重構時，我會問的問題</a></li><li class="toc-l2"><a href="#參考資源" data-id="參考資源">參考資源</a></li></ol><span class="toc-ink" aria-hidden="true"></span></nav></aside>
+</main>
+<footer class="site-foot" id="about"><div class="foot-inner">
+  <div class="foot-id"><img src="../shared/avatar.png" alt="" width="52" height="52" loading="lazy">
+    <div><strong>recca0120</strong><p>在台灣寫後端的工程師。Laravel、PHP、測試與 DevOps，最近多了很多 Claude Code 的實測紀錄。</p></div></div>
+  <div class="foot-links"><a href="https://github.com/recca0120">GitHub</a><a href="#">RSS</a><a href="#" lang="en">English</a><a href="index.html#series">系列文</a></div>
+  <p class="foot-copy">© 2017–2026 recca0120。文章以 CC BY-NC-SA 4.0 授權。</p>
+</div></footer>
+<div id="vt-ready"></div>
+<script type="module" src="js/post.js"></script>
+</body>
+</html>

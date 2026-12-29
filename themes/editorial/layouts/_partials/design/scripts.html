@@ -1,0 +1,5 @@
+{{- /* Empty in editorial. A design layer overrides this partial to load its own
+   bundles, e.g. only on the home page with motion on:
+   {{ if .page.IsHome }}{{ $js := resources.Get "js/design-home.js" | js.Build .opts | fingerprint "sha384" }}
+   <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" crossorigin="anonymous" defer></script>{{ end }}
+   Context: dict "page" (the page) "opts" (the js.Build options main.js uses). */ -}}

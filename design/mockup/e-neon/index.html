@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW" class="page-home">
+<head>
+<script src="../shared/motion-override.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>recca0120 技術筆記｜Laravel、PHP 測試與 AI 開發工具實戰</title>
+<meta name="description" content="台灣後端工程師 recca0120 的技術部落格，2017 年起累積 126 篇文章：Laravel、PHPUnit 與 Pest 測試、ATDD、test doubles、DevOps，以及 Claude Code 等 AI 工具的實測紀錄。">
+<link rel="canonical" href="https://recca0120.github.io/">
+<link rel="alternate" hreflang="zh-Hant-TW" href="https://recca0120.github.io/">
+<link rel="alternate" hreflang="en" href="https://recca0120.github.io/en/">
+<link rel="alternate" hreflang="x-default" href="https://recca0120.github.io/">
+<link rel="alternate" type="application/rss+xml" title="recca0120 技術筆記 RSS" href="https://recca0120.github.io/index.xml">
+<meta name="theme-color" content="#0a0f16">
+<meta name="color-scheme" content="dark">
+<meta name="author" content="recca0120">
+<meta property="og:site_name" content="recca0120 技術筆記">
+<meta property="og:type" content="website">
+<meta property="og:title" content="recca0120 技術筆記｜Laravel、PHP 測試與 AI 開發工具實戰">
+<meta property="og:description" content="台灣後端工程師 recca0120 的技術部落格，2017 年起累積 126 篇文章：Laravel、PHPUnit 與 Pest 測試、ATDD、test doubles、DevOps，以及 Claude Code 等 AI 工具的實測紀錄。">
+<meta property="og:url" content="https://recca0120.github.io/">
+<meta property="og:image" content="https://recca0120.github.io/2026/12/26/claude-code-refactor-vscode-extension-lsp/featured.jpg">
+<meta property="og:image:width" content="1024">
+<meta property="og:image:height" content="576">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="recca0120 技術筆記｜Laravel、PHP 測試與 AI 開發工具實戰">
+<meta name="twitter:description" content="台灣後端工程師 recca0120 的技術部落格，2017 年起累積 126 篇文章：Laravel、PHPUnit 與 Pest 測試、ATDD、test doubles、DevOps，以及 Claude Code 等 AI 工具的實測紀錄。">
+<meta name="twitter:image" content="https://recca0120.github.io/2026/12/26/claude-code-refactor-vscode-extension-lsp/featured.jpg">
+<link rel="icon" href="../shared/avatar.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/chroma.css">
+<link rel="stylesheet" href="css/site.css">
+<script src="js/vt.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://recca0120.github.io/#website","url":"https://recca0120.github.io/","name":"recca0120 技術筆記","description":"台灣後端工程師 recca0120 的技術部落格，2017 年起累積 126 篇文章：Laravel、PHPUnit 與 Pest 測試、ATDD、test doubles、DevOps，以及 Claude Code 等 AI 工具的實測紀錄。","inLanguage":"zh-Hant-TW","publisher":{"@id":"https://recca0120.github.io/#person"},"potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://recca0120.github.io/search/?keyword={search_term_string}"},"query-input":"required name=search_term_string"}},{"@type":"Person","@id":"https://recca0120.github.io/#person","name":"recca0120","url":"https://recca0120.github.io/","image":"https://recca0120.github.io/img/avatar.png","jobTitle":"後端工程師","knowsAbout":["Laravel","PHP","PHPUnit","Pest","ATDD","DevOps","Claude Code"],"sameAs":["https://github.com/recca0120","https://www.threads.com/@tsairecca"]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="index.html" aria-label="recca0120 技術筆記 首頁">
+      <span class="brand-tube" aria-hidden="true">recca0120</span><span class="brand-zh">技術筆記</span>
+    </a>
+    <nav aria-label="主選單">
+      <ul>
+        <li><a href="index.html#latest">文章</a></li>
+        <li><a href="index.html#alley">分類</a></li>
+        <li><a href="index.html#oss">開源</a></li>
+        <li><a href="https://recca0120.github.io/search/">搜尋</a></li>
+        <li><a href="https://recca0120.github.io/en/" hreflang="en" lang="en">EN</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+<section class="hero" aria-labelledby="hero-title" data-street="hero">
+  <div class="hero-sky" aria-hidden="true">
+    <div class="bldg b1"></div><div class="bldg b2"></div><div class="bldg b3"></div><div class="bldg b4"></div>
+  </div>
+  <div class="hero-ground" aria-hidden="true"></div>
+  <div class="hero-signs">
+    <h1 id="hero-title" class="sign sign--main tone-red" data-sign data-color="#ff3b5c">
+      <span class="sign-plate">recca0120</span>
+      <span class="sign-v"><span>技</span><span>術</span><span>筆</span><span>記</span></span>
+    </h1>
+    <a class="sign sign--box tone-red s1" href="https://recca0120.github.io/categories/testing/" aria-label="測試 分類" data-sign data-color="#ff3b5c" data-face="#fff2dc"><span class="sign-v" aria-hidden="true"><span>測</span><span>試</span></span><span class="sign-sub" aria-hidden="true">ATDD</span></a><a class="sign sign--neon tone-cyan is-buzz s2" href="https://recca0120.github.io/categories/laravel/" aria-label="Laravel 分類" data-sign data-color="#33dde6"><span class="sign-v" aria-hidden="true"><span>L</span><span>a</span><span>r</span><span>a</span><span>v</span><span>e</span><span>l</span></span></a><a class="sign sign--box tone-amber s3" href="https://recca0120.github.io/categories/devops/" aria-label="維運 分類" data-sign data-color="#ffae34" data-face="#ffc35c"><span class="sign-v" aria-hidden="true"><span>維</span><span>運</span></span><span class="sign-sub" aria-hidden="true">Docker</span></a><a class="sign sign--neon tone-jade s4" href="https://recca0120.github.io/categories/ai/" aria-label="AI 分類" data-sign data-color="#43e39d"><span class="sign-v" aria-hidden="true"><span>A</span><span>I</span><span>工</span><span>具</span></span></a>
+  </div>
+  <canvas class="street" aria-hidden="true"></canvas>
+  <div class="hero-copy">
+    <p class="hero-lede">台灣後端工程師的技術筆記。寫 Laravel 和 PHP，寫測試怎麼替重構開路，也記錄 Claude Code 這些 AI 工具實際用起來花多少錢、在哪裡出錯。</p>
+    <div class="ticker" data-lines='[&quot;今晚現做：303 個 expect 一個沒改，整包搬進 LSP&quot;, &quot;CI 從 9 分鐘跑到停不下來，翻 commit 找原因&quot;, &quot;Claude Code 三個月帳單對完，網路上的省錢偏方大多沒效&quot;, &quot;一個通路一張表？AI 會照抄，連測試一起抄&quot;, &quot;外面連回家裡的 Mac：群暉跑 Tailscale 當跳板&quot;]'>
+      <span class="ticker-dot" aria-hidden="true"></span>
+      <p class="ticker-text"><span class="ticker-live" aria-hidden="true">今晚現做：303 個 expect 一個沒改，整包搬進 LSP</span><span class="sr-only">今晚現做：303 個 expect 一個沒改，整包搬進 LSP</span></p>
+    </div>
+    <p class="hero-cta"><a class="btn-tube" href="#latest">看最新文章</a><a class="btn-plain" href="#series">先逛專題連載</a></p>
+  </div>
+</section>
+<section class="board-wrap" aria-labelledby="board-title">
+  <div class="board">
+    <div class="board-screws" aria-hidden="true"></div>
+    <div class="board-col">
+      <h2 id="board-title" class="board-h">營業資訊</h2>
+      <p class="board-note">營業自 2017 年，2026 年仍在營業。</p>
+      <dl class="board-info"><div><dt>開店</dt><dd>2017 年</dd></div><div><dt>文章</dt><dd>126 篇</dd></div><div><dt>分類</dt><dd>12 種</dd></div><div><dt>開源專案</dt><dd>10 個</dd></div><div><dt>GitHub 星星</dt><dd>2,300 顆</dd></div><div><dt>語言</dt><dd>中文、English</dd></div></dl>
+    </div>
+    <div class="board-col">
+      <h3 class="board-h board-h--menu">本店常備</h3>
+      <p class="board-note">最常寫的標籤，後面是篇數。</p>
+      <ul class="board-menu"><li><span>testing</span><span>30 篇</span></li><li><span>php</span><span>26 篇</span></li><li><span>laravel</span><span>25 篇</span></li><li><span>typescript</span><span>16 篇</span></li><li><span>claude-code</span><span>14 篇</span></li><li><span>ai-agent</span><span>12 篇</span></li><li><span>javascript</span><span>12 篇</span></li><li><span>phpunit</span><span>11 篇</span></li></ul>
+    </div>
+  </div>
+</section>
+<section class="sec" id="series" aria-labelledby="series-title">
+  <div class="sec-head">
+    <h2 id="series-title" class="sec-h tone-pink">專題連載</h2>
+    <p class="sec-sub">同一條街上的三間店，各自賣一個主題，照順序讀最順。</p>
+  </div>
+  <div class="shops"><article class="shop tone-red" aria-labelledby="series-0">
+    <header class="shop-fascia"><h3 id="series-0" class="neon-text">AI 時代的測試</h3><span class="shop-count">4 篇</span></header>
+    <div class="shop-window">
+      <img class="shop-cover" src="../shared/covers/ai-written-tests-ci-cost.jpg" alt="" width="1024" height="576" loading="lazy" decoding="async">
+      <p class="shop-blurb">AI 寫的程式和測試，綠燈之後還要看什麼。</p>
+    </div>
+    <ol class="shop-list"><li><a class="shop-item" href="post.html" data-card="series-ai-written-tests-ci-cost"><span class="shop-title" data-vt="title">AI 寫的測試讓 CI 從 9 分鐘變成跑不完：從 commit 紀錄還原三週的失控</span><time datetime="2026-12-14">2026.12.14</time></a></li><li><a class="shop-item" href="post.html" data-card="series-ai-refactor-table-per-type" data-morph="ai-refactor-table-per-type"><span class="shop-title" data-vt="title">AI 重構舊系統會連壞設計一起複製：從一個類型一張表到 N×M 的測試矩陣</span><time datetime="2026-12-16">2026.12.16</time></a></li><li><a class="shop-item" href="post.html" data-card="series-claude-code-refactor-vscode-extension-lsp"><span class="shop-title" data-vt="title">用 Claude Code 把 VS Code 擴充套件重構成 LSP：303 個 expect 一個都沒改</span><time datetime="2026-12-26">2026.12.26</time></a></li><li><a class="shop-item" href="post.html" data-card="series-decorator-pattern-cache"><span class="shop-title" data-vt="title">AI 幫你加了快取，但它悄悄污染了商業邏輯——用裝飾者模式根治這個問題</span><time datetime="2026-06-09">2026.06.09</time></a></li></ol>
+  </article><article class="shop tone-cyan" aria-labelledby="series-1">
+    <header class="shop-fascia"><h3 id="series-1" class="neon-text">Claude Code 實測</h3><span class="shop-count">4 篇</span></header>
+    <div class="shop-window">
+      <img class="shop-cover" src="../shared/covers/claude-code-model-cost-efficiency.jpg" alt="" width="1024" height="576" loading="lazy" decoding="async">
+      <p class="shop-blurb">拿自己的日誌和帳單當資料集，驗證那些流傳的說法。</p>
+    </div>
+    <ol class="shop-list"><li><a class="shop-item" href="post.html" data-card="series-claude-code-model-cost-efficiency"><span class="shop-title" data-vt="title">掃了 36 天 Claude Code 日誌：model 被靜默切換，效率差 11.5 倍</span><time datetime="2026-05-09">2026.05.09</time></a></li><li><a class="shop-item" href="post.html" data-card="series-claude-code-cache-ttl-17-days"><span class="shop-title" data-vt="title">再掃 12 天，Claude Code sub-agent cache TTL 已連續 17 天 100% 5m——這不是 regression，是新預設值</span><time datetime="2026-04-26">2026.04.26</time></a></li><li><a class="shop-item" href="post.html" data-card="series-claude-code-3-month-billing-postmortem"><span class="shop-title" data-vt="title">掃完三個月 Claude Code 帳單，社群在傳的省錢建議大多沒效</span><time datetime="2026-04-26">2026.04.26</time></a></li><li><a class="shop-item" href="post.html" data-card="series-claude-code-model-picker-config"><span class="shop-title" data-vt="title">Claude Code /model 選單怎麼加舊版 model？3 種方法實測與踩坑紀錄</span><time datetime="2026-04-27">2026.04.27</time></a></li></ol>
+  </article><article class="shop tone-amber" aria-labelledby="series-2">
+    <header class="shop-fascia"><h3 id="series-2" class="neon-text">自架網路</h3><span class="shop-count">2 篇</span></header>
+    <div class="shop-window">
+      <img class="shop-cover" src="../shared/covers/headscale-self-hosted-tailscale.jpg" alt="" width="1024" height="576" loading="lazy" decoding="async">
+      <p class="shop-blurb">不開 port，從外面連回家裡的機器。</p>
+    </div>
+    <ol class="shop-list"><li><a class="shop-item" href="post.html" data-card="series-headscale-self-hosted-tailscale"><span class="shop-title" data-vt="title">Headscale 自架 Tailscale 控制伺服器：從安裝到 iPhone 經群暉連回家裡的 Mac</span><time datetime="2026-12-10">2026.12.10</time></a></li><li><a class="shop-item" href="post.html" data-card="series-synology-tailscale-docker-subnet-router"><span class="shop-title" data-vt="title">群暉 NAS 用 Docker 跑 Tailscale 當跳板：從外面連回家裡的 Mac，順便解決休眠</span><time datetime="2026-12-10">2026.12.10</time></a></li></ol>
+  </article></div>
+</section>
+<section class="sec sec--alley" id="alley" aria-labelledby="alley-title">
+  <div class="sec-head">
+    <h2 id="alley-title" class="sec-h tone-cyan">巷子裡的分類</h2>
+    <p class="sec-sub">招牌掛得越高，那一類寫得越多。</p>
+  </div>
+  <div class="alley-wire" aria-hidden="true"></div>
+  <ul class="alley" role="list"><li style="--drop:0.0rem"><a class="alley-sign sign--neon tone-jade is-latin" href="https://recca0120.github.io/categories/php/"><span class="sign-v"><span>P</span><span>H</span><span>P</span></span><span class="alley-n">31<small> 篇</small></span></a></li><li style="--drop:0.41rem"><a class="alley-sign sign--box tone-red" href="https://recca0120.github.io/categories/testing/"><span class="sign-v"><span>測</span><span>試</span></span><span class="alley-n">27<small> 篇</small></span></a></li><li style="--drop:0.72rem"><a class="alley-sign sign--neon tone-cyan is-latin" href="https://recca0120.github.io/categories/laravel/"><span class="sign-v"><span>L</span><span>a</span><span>r</span><span>a</span><span>v</span><span>e</span><span>l</span></span><span class="alley-n">24<small> 篇</small></span></a></li><li style="--drop:0.83rem"><a class="alley-sign sign--neon tone-amber" href="https://recca0120.github.io/categories/devops/"><span class="sign-v"><span>維</span><span>運</span></span><span class="alley-n">23<small> 篇</small></span></a></li><li style="--drop:1.14rem"><a class="alley-sign sign--box tone-pink" href="https://recca0120.github.io/categories/frontend/"><span class="sign-v"><span>前</span><span>端</span></span><span class="alley-n">20<small> 篇</small></span></a></li><li style="--drop:1.86rem"><a class="alley-sign sign--neon tone-cyan" href="https://recca0120.github.io/categories/database/"><span class="sign-v"><span>資</span><span>料</span><span>庫</span></span><span class="alley-n">13<small> 篇</small></span></a></li><li style="--drop:1.96rem"><a class="alley-sign sign--neon tone-amber is-latin" href="https://recca0120.github.io/categories/ai/"><span class="sign-v"><span>A</span><span>I</span></span><span class="alley-n">12<small> 篇</small></span></a></li><li style="--drop:2.17rem"><a class="alley-sign sign--box tone-jade" href="https://recca0120.github.io/categories/tools/"><span class="sign-v"><span>工</span><span>具</span></span><span class="alley-n">10<small> 篇</small></span></a></li><li style="--drop:2.48rem"><a class="alley-sign sign--neon tone-amber is-latin" href="https://recca0120.github.io/categories/python/"><span class="sign-v"><span>P</span><span>y</span><span>t</span><span>h</span><span>o</span><span>n</span></span><span class="alley-n">7<small> 篇</small></span></a></li><li style="--drop:2.68rem"><a class="alley-sign sign--neon tone-pink" href="https://recca0120.github.io/categories/devtools/"><span class="sign-v"><span>開</span><span>發</span><span>工</span><span>具</span></span><span class="alley-n">5<small> 篇</small></span></a></li><li style="--drop:2.79rem"><a class="alley-sign sign--box tone-cyan is-latin" href="https://recca0120.github.io/categories/macos/"><span class="sign-v"><span>m</span><span>a</span><span>c</span><span>O</span><span>S</span></span><span class="alley-n">4<small> 篇</small></span></a></li><li style="--drop:2.89rem"><a class="alley-sign sign--neon tone-red is-latin" href="https://recca0120.github.io/categories/windows/"><span class="sign-v"><span>W</span><span>i</span><span>n</span><span>d</span><span>o</span><span>w</span><span>s</span></span><span class="alley-n">3<small> 篇</small></span></a></li></ul>
+</section>
+<section class="sec" id="latest" aria-labelledby="latest-title">
+  <div class="sec-head">
+    <h2 id="latest-title" class="sec-h tone-amber">最新上架</h2>
+    <p class="sec-sub">最近寫的十一篇，櫥窗裡是文章封面。</p>
+  </div>
+  <ul class="fronts" role="list"><li class="front tone-red is-big">
+  <a href="post.html" data-card="latest-claude-code-refactor-vscode-extension-lsp">
+    <span class="front-window"><img class="front-cover" src="../shared/covers/claude-code-refactor-vscode-extension-lsp.jpg" alt="" width="1024" height="576" loading="lazy" decoding="async" data-vt="cover"></span>
+    <span class="front-fascia">
+      <time datetime="2026-12-26">2026 年 12 月 26 日</time>
+      <span class="front-title" data-vt="title">用 Claude Code 把 VS Code 擴充套件重構成 LSP：303 個 expect 一個都沒改</span>
+      <span class="front-desc">用 Claude Code 把 26 萬安裝的 VS Code 擴充套件重構成 LSP：先守住 expect、修好邊界，再用 fake 接起 client、server 和核心，最後才換成獨立程序。</span>
+      <ul class="front-cats" aria-label="分類"><li>測試</li></ul>
+    </span>
+  </a>
+</li><li class="front tone-red">
+  <a href="post.html" data-card="latest-ai-refactor-table-per-type" data-morph="ai-refactor-table-per-type">
+    <span class="front-window"><img class="front-cover" src="../shared/covers/ai-refactor-table-per-type.jpg" alt="" width="1024" height="576" loading="lazy" decoding="async" data-vt="cover"></span>
+    <span class="front-fascia">
+      <time datetime="2026-12-16">2026 年 12 月 16 日</time>
+      <span class="front-title" data-vt="title">AI 重構舊系統會連壞設計一起複製：從一個類型一張表到 N×M 的測試矩陣</span>
+      <span class="front-desc">舊系統每個通路一張同結構的表，AI 重構時會照抄，測試也跟著寫成通路 × 頁面的矩陣。整理正確的資料模型、partition 與統計表，以及先收斂入口再換表的重構順序。</span>
+      <ul class="front-cats" aria-label="分類"><li>測試</li><li>資料庫</li></ul>
+    </span>
+  </a>
+</li><li class="front tone-red">
+  <a href="post.html" data-card="latest-ai-written-tests-ci-cost">
+    <span class="front-window"><img class="front-cover" src="../shared/covers/ai-written-tests-ci-cost.jpg" alt="" width="1024" height="576" loading="lazy" decoding="async" data-vt="cover"></span>
+    <span class="front-fascia">
+      <time datetime="2026-12-14">2026 年 12 月 14 日</time>
+      <span class="front-title" data-vt="title">AI 寫的測試讓 CI 從 9 分鐘變成跑不完：從 commit 紀錄還原三週的失控</span>
+      <span class="front-desc">一個 82% commit 由 AI 寫的 .NET 專案，測試只多了 1.6 倍，CI 機器時間卻變成 4.8 倍。從 git 和 GitHub Actions 紀錄還原成本失控的原因。</span>
+      <ul class="front-cats" aria-label="分類"><li>測試</li></ul>
+    </span>
+  </a>
+</li><li class="front tone-amber">
+  <a href="post.html" data-card="latest-synology-tailscale-docker-subnet-router">
+    <span class="front-window"><img class="front-cover" src="../shared/covers/synology-tailscale-docker-subnet-router.jpg" alt="" width="1024" height="576" loading="lazy" decoding="async" data-vt="cover"></span>
+    <span class="front-fascia">
+      <time datetime="2026-12-10">2026 年 12 月 10 日</time>
+      <span class="front-title" data-vt="title">群暉 NAS 用 Docker 跑 Tailscale 當跳板：從外面連回家裡的 Mac，順便解決休眠</span>
+      <span class="front-desc">在群暉 Container Manager 用 tailscale/tailscale 架 subnet router，不開 port 就能從外面 SSH、螢幕共享連回內網 Mac，再用網路喚醒和 UpSnap 解決 Mac 休眠連不到的問題。</span>
+      <ul class="front-cats" aria-label="分類"><li>維運</li></ul>
+    </span>
+  </a>
+</li><li class="front tone-amber">
+  <a href="post.html" data-card="latest-headscale-self-hosted-tailscale">
+    <span class="front-window"><img class="front-cover" src="../shared/covers/headscale-self-hosted-tailscale.jpg" alt="" width="1024" height="576" loading="lazy" decoding="async" data-vt="cover"></span>
+    <span class="front-fascia">
+      <time datetime="2026-12-10">2026 年 12 月 10 日</time>
+      <span class="front-title" data-vt="title">Headscale 自架 Tailscale 控制伺服器：從安裝到 iPhone 經群暉連回家裡的 Mac</span>
+      <span class="front-desc">用 Docker 加 Caddy 安裝 Headscale v0.29，接著讓 iPhone 登入、把群暉設成 subnet router，最後從外面用 iPhone 連回家裡的 Mac。附上每一步用到的指令，以及不能放在 Cloudflare 代理後面的原因。</span>
+      <ul class="front-cats" aria-label="分類"><li>維運</li></ul>
+    </span>
+  </a>
+</li><li class="front tone-jade">
+  <a href="post.html" data-card="latest-git-worktree-composer-linked-vendor">
+    <span class="front-window"><img class="front-cover" src="../shared/covers/git-worktree-composer-linked-vendor.jpg" alt="" width="1024" height="576" loading="lazy" decoding="async" data-vt="cover"></span>
+    <span class="front-fascia">
+      <time datetime="2026-11-26">2026 年 11 月 26 日</time>
+      <span class="front-title" data-vt="title">git worktree 共用 Composer vendor：省掉每次 composer install 的空間和時間</span>
+      <span class="front-desc">每開一個 git worktree 就要重跑 composer install？把第三方套件 symlink 到主 checkout，用 post-checkout hook 自動建立，省空間又省時間。</span>
+      <ul class="front-cats" aria-label="分類"><li>PHP</li></ul>
+    </span>
+  </a>
+</li><li class="front tone-pink">
+  <a href="post.html" data-card="latest-decorator-pattern-cache">
+    <span class="front-window"><img class="front-cover" src="../shared/covers/decorator-pattern-cache.jpg" alt="" width="1024" height="576" loading="lazy" decoding="async" data-vt="cover"></span>
+    <span class="front-fascia">
+      <time datetime="2026-06-09">2026 年 6 月 9 日</time>
+      <span class="front-title" data-vt="title">AI 幫你加了快取，但它悄悄污染了商業邏輯——用裝飾者模式根治這個問題</span>
+      <span class="front-desc">分析 AI 寫程式時把快取邏輯嵌入 production code 的常見模式，以及為什麼「另開一個 class」不夠，用裝飾者模式才能真正把快取與商業邏輯切乾淨。</span>
+      <ul class="front-cats" aria-label="分類"><li>開發工具</li></ul>
+    </span>
+  </a>
+</li><li class="front tone-pink">
+  <a href="post.html" data-card="latest-code-quest-claude-code-web-ui">
+    <span class="front-window"><img class="front-cover" src="../shared/covers/code-quest-claude-code-web-ui.jpg" alt="" width="41544" height="9480" loading="lazy" decoding="async" data-vt="cover"></span>
+    <span class="front-fascia">
+      <time datetime="2026-05-16">2026 年 5 月 16 日</time>
+      <span class="front-title" data-vt="title">Code Quest：用互動模式跑 Claude Code 的 Web UI，6/15 收費新制剛好避開</span>
+      <span class="front-desc">介紹 code-quest 這個開源專案——直接 spawn Claude Code CLI 並完整解析 NDJSON protocol，支援 session fork/resume/worktree、Split deployment、File explorer 與 Git 整合。分析為何互動模式在 6/15 新制後比 SDK / claude -p 更划算，以及架構上的核心差異。</span>
+      <ul class="front-cats" aria-label="分類"><li>開發工具</li></ul>
+    </span>
+  </a>
+</li><li class="front tone-pink">
+  <a href="post.html" data-card="latest-git-clone-different-ssh-key">
+    <span class="front-window"><img class="front-cover" src="../shared/covers/git-clone-different-ssh-key.jpg" alt="" width="1024" height="576" loading="lazy" decoding="async" data-vt="cover"></span>
+    <span class="front-fascia">
+      <time datetime="2026-05-16">2026 年 5 月 16 日</time>
+      <span class="front-title" data-vt="title">用不同 SSH Key Clone GitHub 專案的三種方法</span>
+      <span class="front-desc">當你有多個 GitHub 帳號或需要用特定 SSH key clone 某個 repo 時，介紹三種解法：GIT_SSH_COMMAND 一次性用法、git config core.sshCommand 設定單一 repo、以及 ~/.ssh/config Host 別名搭配 url.insteadOf 的多帳號管理。</span>
+      <ul class="front-cats" aria-label="分類"><li>開發工具</li></ul>
+    </span>
+  </a>
+</li><li class="front tone-pink">
+  <a href="post.html" data-card="latest-free-claude-code-proxy">
+    <span class="front-window"><img class="front-cover" src="../shared/covers/free-claude-code-proxy.jpg" alt="" width="1024" height="576" loading="lazy" decoding="async" data-vt="cover"></span>
+    <span class="front-fascia">
+      <time datetime="2026-05-15">2026 年 5 月 15 日</time>
+      <span class="front-title" data-vt="title">Free Claude Code：把 Claude Code 的 API 請求轉到其他免費服務</span>
+      <span class="front-desc">介紹 free-claude-code 這個開源 proxy，讓你可以繼續用 Claude Code 的 CLI、VS Code、JetBrains 介面，但後端換成 NVIDIA NIM、OpenRouter、DeepSeek、本機模型等免費或便宜的替代方案。</span>
+      <ul class="front-cats" aria-label="分類"><li>開發工具</li></ul>
+    </span>
+  </a>
+</li><li class="front tone-amber">
+  <a href="post.html" data-card="latest-claude-code-model-cost-efficiency">
+    <span class="front-window"><img class="front-cover" src="../shared/covers/claude-code-model-cost-efficiency.jpg" alt="" width="1024" height="576" loading="lazy" decoding="async" data-vt="cover"></span>
+    <span class="front-fascia">
+      <time datetime="2026-05-09">2026 年 5 月 9 日</time>
+      <span class="front-title" data-vt="title">掃了 36 天 Claude Code 日誌：model 被靜默切換，效率差 11.5 倍</span>
+      <span class="front-desc">延續前兩篇 cache TTL audit，這次拆 model 維度。發現 server 端三次靜默切換 main agent model（Opus 4.6 → Sonnet 4.6 → Opus 4.7 → Sonnet 4.6），加上 sub-agent model 由 Claude Code 自主分配。跨 7 個時期比較「每百萬 main output 的總費用」，最有效率和最沒效率差 11.5 倍。</span>
+      <ul class="front-cats" aria-label="分類"><li>AI</li></ul>
+    </span>
+  </a>
+</li></ul>
+  <h3 class="more-h">再往前走</h3>
+  <ul class="more" role="list"><li><a href="post.html"><time datetime="2026-05-06">2026.05.06</time><span>JetBrains Air：讓多個 AI Agent 同時幫你寫程式的 Agentic IDE</span></a></li><li><a href="post.html"><time datetime="2026-05-02">2026.05.02</time><span>vitest-fail-on-console：讓 console.error 不再默默被忽略</span></a></li><li><a href="post.html"><time datetime="2026-05-02">2026.05.02</time><span>用 Knip 找出專案裡的死碼：ESLint 和 depcheck 都看不到的盲點</span></a></li><li><a href="post.html"><time datetime="2026-04-28">2026.04.28</time><span>用 memfs + FakeWatchService 測試檔案系統：不碰磁碟的 Node.js 測試策略</span></a></li><li><a href="post.html"><time datetime="2026-04-27">2026.04.27</time><span>Claude Code /model 選單怎麼加舊版 model？3 種方法實測與踩坑紀錄</span></a></li><li><a href="post.html"><time datetime="2026-04-26">2026.04.26</time><span>再掃 12 天，Claude Code sub-agent cache TTL 已連續 17 天 100% 5m——這不是 regression，是新預設值</span></a></li><li><a href="post.html"><time datetime="2026-04-26">2026.04.26</time><span>Node.js spawn 子行程 stdout 被截斷：六個方案比過，只有寫檔有用</span></a></li><li><a href="post.html"><time datetime="2026-04-26">2026.04.26</time><span>掃完三個月 Claude Code 帳單，社群在傳的省錢建議大多沒效</span></a></li><li><a href="post.html"><time datetime="2026-04-25">2026.04.25</time><span>把 AI 生的網頁從「能用」升級到「有設計感」：web-design-skill 導讀</span></a></li><li><a href="post.html"><time datetime="2026-04-24">2026.04.24</time><span>MinerU 實測：把 PDF 論文變成 RAG 吃得下的 Markdown</span></a></li><li><a href="post.html"><time datetime="2026-04-21">2026.04.21</time><span>React Compiler 不自動做的 3 件事：從 512ms 降到 6ms 的實戰</span></a></li><li><a href="post.html"><time datetime="2026-04-20">2026.04.20</time><span>Monorepo 跨層共用 HTTP Mock：外部 API 不適合用 Fake 時的方案</span></a></li><li><a href="post.html"><time datetime="2026-04-20">2026.04.20</time><span>Monorepo 跨層共用 Fake：一份測試替身從前端用到後端</span></a></li></ul>
+  <p class="more-all"><a class="btn-plain" href="https://recca0120.github.io/archives/">全部 126 篇文章，依年份排好</a></p>
+</section>
+<section class="sec" id="oss" aria-labelledby="oss-title">
+  <div class="sec-head">
+    <h2 id="oss-title" class="sec-h tone-jade">開源專案</h2>
+    <p class="sec-sub">像大樓門口的住戶牌：每塊壓克力後面都有人在用。依 GitHub 星星數排序。</p>
+  </div>
+  <ul class="directory" role="list"><li class="plate">
+  <a href="https://github.com/recca0120/laravel-terminal">
+    <span class="plate-name">laravel-terminal</span>
+    <span class="plate-desc">Runs artisan command in web application</span>
+    <span class="plate-meta"><span class="plate-lang">PHP</span><span class="plate-stars"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M8 1.2l2 4.2 4.6.6-3.4 3.2.9 4.6L8 11.5l-4.1 2.3.9-4.6L1.4 6l4.6-.6z"/></svg><span class="sr-only">星星數</span>876</span></span>
+  </a>
+</li><li class="plate">
+  <a href="https://github.com/recca0120/laravel-tracy">
+    <span class="plate-name">laravel-tracy</span>
+    <span class="plate-desc">A Laravel Package to integrate Nette Tracy Debugger</span>
+    <span class="plate-meta"><span class="plate-lang">PHP</span><span class="plate-stars"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M8 1.2l2 4.2 4.6.6-3.4 3.2.9 4.6L8 11.5l-4.1 2.3.9-4.6L1.4 6l4.6-.6z"/></svg><span class="sr-only">星星數</span>376</span></span>
+  </a>
+</li><li class="plate">
+  <a href="https://github.com/recca0120/laravel-erd">
+    <span class="plate-name">laravel-erd</span>
+    <span class="plate-desc">Laravel ERD automatically generates Entity-Relationship Diagrams from your Laravel models and displays them using erd-editor.</span>
+    <span class="plate-meta"><span class="plate-lang">PHP</span><span class="plate-stars"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M8 1.2l2 4.2 4.6.6-3.4 3.2.9 4.6L8 11.5l-4.1 2.3.9-4.6L1.4 6l4.6-.6z"/></svg><span class="sr-only">星星數</span>362</span></span>
+  </a>
+</li><li class="plate">
+  <a href="https://github.com/recca0120/vscode-phpunit">
+    <span class="plate-name">vscode-phpunit</span>
+    <span class="plate-desc">Run PHPUnit and Pest tests in VS Code with the native Test Explorer. Supports Docker, SSH, Laravel Sail, ParaTest, and Xdebug step-debugging.</span>
+    <span class="plate-meta"><span class="plate-lang">TypeScript</span><span class="plate-stars"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M8 1.2l2 4.2 4.6.6-3.4 3.2.9 4.6L8 11.5l-4.1 2.3.9-4.6L1.4 6l4.6-.6z"/></svg><span class="sr-only">星星數</span>170</span></span>
+  </a>
+</li><li class="plate">
+  <a href="https://github.com/recca0120/twzipcode">
+    <span class="plate-name">twzipcode</span>
+    <span class="plate-desc">正規化台灣地址，並取得縣市、鄉鎮、區碼</span>
+    <span class="plate-meta"><span class="plate-lang">PHP</span><span class="plate-stars"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M8 1.2l2 4.2 4.6.6-3.4 3.2.9 4.6L8 11.5l-4.1 2.3.9-4.6L1.4 6l4.6-.6z"/></svg><span class="sr-only">星星數</span>135</span></span>
+  </a>
+</li><li class="plate">
+  <a href="https://github.com/recca0120/laravel-repository">
+    <span class="plate-name">laravel-repository</span>
+    <span class="plate-desc">Repository Design Pattern for Laravel with Eloquent or Collection</span>
+    <span class="plate-meta"><span class="plate-lang">PHP</span><span class="plate-stars"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M8 1.2l2 4.2 4.6.6-3.4 3.2.9 4.6L8 11.5l-4.1 2.3.9-4.6L1.4 6l4.6-.6z"/></svg><span class="sr-only">星星數</span>130</span></span>
+  </a>
+</li><li class="plate">
+  <a href="https://github.com/recca0120/upload">
+    <span class="plate-name">upload</span>
+    <span class="plate-desc">Ajax Upload Large File Support jQuery-File-Upload, FileApi, Plupload, Dropzone, Filepond for Laravel</span>
+    <span class="plate-meta"><span class="plate-lang">PHP</span><span class="plate-stars"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M8 1.2l2 4.2 4.6.6-3.4 3.2.9 4.6L8 11.5l-4.1 2.3.9-4.6L1.4 6l4.6-.6z"/></svg><span class="sr-only">星星數</span>80</span></span>
+  </a>
+</li><li class="plate">
+  <a href="https://github.com/recca0120/laravel-payum">
+    <span class="plate-name">laravel-payum</span>
+    <span class="plate-desc">Rich payment solutions for Laravel framework. Paypal, payex, authorize.net, be2bill, omnipay, recurring paymens, instant notifications and many more</span>
+    <span class="plate-meta"><span class="plate-lang">PHP</span><span class="plate-stars"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M8 1.2l2 4.2 4.6.6-3.4 3.2.9 4.6L8 11.5l-4.1 2.3.9-4.6L1.4 6l4.6-.6z"/></svg><span class="sr-only">星星數</span>74</span></span>
+  </a>
+</li><li class="plate">
+  <a href="https://github.com/recca0120/laravel-parallel">
+    <span class="plate-name">laravel-parallel</span>
+    <span class="plate-desc">Laravel parallel</span>
+    <span class="plate-meta"><span class="plate-lang">PHP</span><span class="plate-stars"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M8 1.2l2 4.2 4.6.6-3.4 3.2.9 4.6L8 11.5l-4.1 2.3.9-4.6L1.4 6l4.6-.6z"/></svg><span class="sr-only">星星數</span>63</span></span>
+  </a>
+</li><li class="plate">
+  <a href="https://github.com/recca0120/tester-phpunit">
+    <span class="plate-name">tester-phpunit</span>
+    <span class="plate-desc">tester runner for phpunit on atom editor</span>
+    <span class="plate-meta"><span class="plate-lang">JavaScript</span><span class="plate-stars"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M8 1.2l2 4.2 4.6.6-3.4 3.2.9 4.6L8 11.5l-4.1 2.3.9-4.6L1.4 6l4.6-.6z"/></svg><span class="sr-only">星星數</span>34</span></span>
+  </a>
+</li></ul>
+</section>
+</main>
+<footer class="site-foot">
+  <div class="foot-in">
+    <div class="closed-sign" aria-hidden="true"><span>本</span><span>日</span><span>打</span><span>烊</span></div>
+    <div class="foot-text">
+      <p class="foot-line">雨停之前，燈都會亮著。明天再來看新文章。</p>
+      <ul class="foot-links">
+        <li><a href="https://recca0120.github.io/index.xml">RSS 訂閱</a></li>
+        <li><a href="https://github.com/recca0120" rel="me">GitHub</a></li>
+        <li><a href="https://www.threads.com/@tsairecca" rel="me">Threads</a></li>
+        <li><a href="https://recca0120.github.io/en/" hreflang="en" lang="en">English</a></li>
+      </ul>
+      <p class="foot-copy"><small>© 2017–2026 recca0120。文章以 CC BY-NC-SA 4.0 授權。</small></p>
+    </div>
+  </div>
+</footer>
+<script src="js/street.js" defer></script>
+<script src="js/home.js" defer></script>
+</body>
+</html>

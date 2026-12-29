@@ -5,10 +5,11 @@ import './lib/search.js';
 import './lib/embeds.js';
 import { initHome } from './pages/home.js';
 import { initPost } from './pages/post.js';
+import { trackHome, trackPost } from './lib/track-pages.js';
 
 const body = document.body;
-if (body.classList.contains('is-home')) initHome();
-if (body.classList.contains('is-post')) initPost();
+if (body.classList.contains('is-home')) { trackHome(); initHome(); }
+if (body.classList.contains('is-post')) { trackPost(); initPost(); }
 
 if (!reduced) {
   /* section heads: rule wipe + title chars rise */

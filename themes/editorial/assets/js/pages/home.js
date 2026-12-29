@@ -1,9 +1,7 @@
 // Home: kinetic hero, colophon counters, pinned series, projects, latest posts.
 import { gsap, ScrollTrigger, reduced, $, $$, splitChars, afterReveal, navH } from '../lib/motion.js';
-import { track, trackOnce } from '../lib/track.js';
 
 export function initHome() {
-  trackHome();
   const hero = $('.hero');
   if (!hero) return;
   const lines = $$('.headline [data-split]');
@@ -160,31 +158,3 @@ export function initHome() {
   });
 }
 
-/* ---------- GA: how far down the home page readers get, and which section they leave from ---------- */
-function trackHome() {
-  const sections = $$('main section');
-  const name = (sec) => sec.id || [...sec.classList].find((c) => c !== 'sec' && c !== 'wrap') || 'unknown';
-  sections.forEach((sec, i) => { sec.dataset.gaSection = name(sec); sec.dataset.gaIndex = i + 1; });
-  // a section counts as seen once its top passes 60% of the viewport (the hero is seen on load)
-  const io = new IntersectionObserver((entries) => entries.forEach((e) => {
-    if (!e.isIntersecting) return;
-    const sec = e.target;
-    io.unobserve(sec);
-    trackOnce('sec:' + sec.dataset.gaSection, 'section_view', { section: sec.dataset.gaSection, section_index: +sec.dataset.gaIndex });
-  }), { rootMargin: '0px 0px -40% 0px' });
-  sections.forEach((sec) => io.observe(sec));
-
-  document.addEventListener('click', (e) => {
-    const a = e.target.closest('a[href]');
-    const sec = a?.closest('[data-ga-section]');
-    if (!sec) return;
-    const links = $$('a[href]', sec);
-    const url = new URL(a.href, location.href);
-    track('select_content', {
-      content_type: 'home_link',
-      section: sec.dataset.gaSection,
-      item_id: url.origin === location.origin ? url.pathname : url.href,
-      position: links.indexOf(a) + 1,
-    });
-  }, true);
-}

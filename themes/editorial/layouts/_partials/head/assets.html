@@ -1,15 +1,9 @@
-{{- /* Fonts: Google Fonts (CJK families are served as ~100 unicode-range
-       slices, so readers only download the glyphs a page uses; self-hosting
-       full Noto TC weights would cost several MB). Loaded without blocking
-       render; font-display: swap. */ -}}
-{{- $fonts := "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;700&family=Noto+Serif+TC:wght@900&display=swap" -}}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="{{ $fonts }}" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="{{ $fonts }}"></noscript>
+{{- partial "head/fonts.html" . }}
 {{- $files := slice "css/tokens.css" "css/base.css" "css/chroma.css" "css/home.css" "css/post.css" "css/pages.css" "css/search.css" "css/motion.css" "css/print.css" -}}
 {{- $parts := slice -}}
 {{- range $files }}{{ $parts = $parts | append (resources.Get .) }}{{ end -}}
+{{- /* a design layer (DESIGN-LAYERS.md) adds css/design.css; it loads last */ -}}
+{{- with resources.Get "css/design.css" }}{{ $parts = $parts | append . }}{{ end -}}
 {{- $css := $parts | resources.Concat "css/main.css" -}}
 {{- if hugo.IsProduction }}{{ $css = $css | minify }}{{ end -}}
 {{- $css = $css | fingerprint "sha384" }}
