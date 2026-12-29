@@ -1,6 +1,7 @@
 // Site chrome: nav, theme toggle, menu, hash links, view-transition hand-off,
 // footer wordmark, copy buttons.
 import { gsap, ScrollTrigger, reduced, lenis, $, $$, scrollToTarget, splitChars } from './motion.js';
+import { track } from './track.js';
 
 const root = document.documentElement;
 
@@ -34,6 +35,7 @@ function applyTheme(next, persist) {
 syncThemeUI();
 btn?.addEventListener('click', () => {
   const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  track('theme_change', { theme: next });
   if (document.startViewTransition && !reduced) {
     const r = btn.getBoundingClientRect();
     root.style.setProperty('--tx', `${r.left + r.width / 2}px`);
@@ -52,6 +54,7 @@ const mbtn = $('.motion-btn');
 if (mbtn) {
   mbtn.setAttribute('aria-pressed', String(!reduced));
   mbtn.addEventListener('click', () => {
+    track('motion_change', { motion: reduced ? 'on' : 'off' });
     try { reduced ? localStorage.removeItem('motion') : localStorage.setItem('motion', 'off'); } catch (_) {}
     const u = new URL(location.href);
     u.searchParams.delete('motion');
@@ -130,9 +133,11 @@ if (canCopy) {
         const el = $('.lntd:last-child code', box) || $('pre code', box) || $('pre', box);
         await navigator.clipboard.writeText(el.textContent.replace(/\n$/, ''));
         flash(code);
+        track('copy_code', { language: $('.code-lang', box)?.textContent.trim() || 'none' });
       } else if (link) {
         await navigator.clipboard.writeText(link.dataset.copyLink);
         flash(link);
+        track('share', { method: 'copy_link', content_type: 'article', item_id: location.pathname });
       }
     } catch (_) { /* clipboard denied: nothing to do */ }
   });

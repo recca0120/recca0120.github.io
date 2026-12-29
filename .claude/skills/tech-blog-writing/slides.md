@@ -29,8 +29,16 @@ iframe 下面那行 blockquote 一定要用**絕對網址**。dev.to 會把 ifra
 
 中英文版都要嵌。
 
+## GA
+
+簡報是 `static/` 裡的獨立 HTML，不會套用 theme 的 GA，要自己加。照現有兩份簡報的寫法（`static/slides/ai-refactoring-after-letting-go/index.html`）：
+
+- `</head>` 前放 GA 的載入程式，只在 `location.hostname === 'recca0120.github.io'` 時 `gtag('config', …)` 並載入 gtag.js，本機預覽不送資料
+- 切換頁面的函式裡送 `gtag('event', 'slide_view', { deck: '{slug}', slide: 頁碼, slides: 總頁數 })`，同一頁重複顯示不重送
+
 ## 檢查
 
 - 每一頁都要看過，不要只看第一頁：用 Chrome headless `--print-to-pdf` 輸出，再轉成縮圖拼成總覽圖逐張看，抓文字溢出、換行、跑版
 - 簡報裡的文字一樣要跑敏感字掃描（見 `publish.md`）
 - 簡報裡的數字要跟文章一致
+- 正式網域以外打開時，dataLayer 裡有 `slide_view`，但不會載入 gtag.js

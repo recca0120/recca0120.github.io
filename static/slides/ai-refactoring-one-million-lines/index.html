@@ -246,6 +246,11 @@ html,body{margin:0;height:100%;background:#111318;color:#e9e7e2;font:15px/1.6 va
  .cv{transform:none!important}
 }
 </style>
+<script>/* GA4 on the live site only; slide_view on each slide shown */
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
+if(location.hostname==='recca0120.github.io'){gtag('js',new Date());gtag('config','G-7M40ZWYK6S');
+addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-7M40ZWYK6S';document.head.appendChild(s)},1200)})}
+</script>
 </head>
 <body>
 <div class="deck">
@@ -1133,7 +1138,8 @@ const ro=new ResizeObserver(fit);
 function show(n,push){i=Math.max(0,Math.min(N-1,n));S.forEach((s,k)=>s.classList.toggle('on',k===i));
 ro.disconnect();ro.observe(S[i].querySelector('.frame'));fit();
 count.textContent=(i+1)+' / '+N;prog.style.width=((i+1)/N*100)+'%';
-if(push!==false)history.replaceState(null,'','#'+(i+1));}
+if(push!==false)history.replaceState(null,'','#'+(i+1));
+if(i!==window.__lastSlide){window.__lastSlide=i;gtag('event','slide_view',{deck:'ai-refactoring-one-million-lines',slide:i+1,slides:N})}}
 function fromHash(){const m=location.hash.match(/^#(?:s)?(\d+)$/);return m?+m[1]-1:0}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)show(i+ +g.dataset.go)});
 document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;

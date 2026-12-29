@@ -2,6 +2,7 @@
 // matching works better than fuzzy matching for CJK text, every term must match
 // (AND), and title/tag hits rank above body hits.
 import { lenis, $, $$ } from './motion.js';
+import { track } from './track.js';
 
 const palette = $('#search-palette');
 const indexURL = palette?.dataset.index;
@@ -82,8 +83,14 @@ function render(list, terms, idPrefix, combo) {
 }
 
 /** Wire an input + results list + status line. */
-function bind({ input, results, status, idPrefix, onQuery }) {
-  let active = -1, timer = 0, seq = 0;
+function bind({ input, results, status, idPrefix, onQuery, source }) {
+  let active = -1, timer = 0, seq = 0, idle = 0, lastQ = '', lastSent = '', lastCount = 0;
+  // one `search` per query the reader stopped typing on, not per keystroke
+  const sendSearch = () => {
+    if (!lastQ || lastQ === lastSent) return;
+    lastSent = lastQ;
+    track('search', { search_term: lastQ, results: lastCount, source });
+  };
   const combo = input.getAttribute('role') === 'combobox';
   const items = () => $$('li', results);
   const setActive = (i) => {
@@ -105,6 +112,8 @@ function bind({ input, results, status, idPrefix, onQuery }) {
     if (my !== seq) return;
     const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
     const list = query(q);
+    lastQ = q; lastCount = list.length;
+    clearTimeout(idle); idle = setTimeout(sendSearch, 1500);
     results.innerHTML = render(list, terms, idPrefix, combo);
     status.textContent = list.length ? t('count').replace('{n}', list.length) : t('none');
     if (combo) input.setAttribute('aria-expanded', String(list.length > 0));
@@ -118,9 +127,14 @@ function bind({ input, results, status, idPrefix, onQuery }) {
     else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(active - 1); }
     else if (e.key === 'Enter') {
       const li = items()[active < 0 ? 0 : active];
-      if (li) { e.preventDefault(); location.href = $('a', li).href; }
+      if (li) { e.preventDefault(); picked($('a', li)); location.href = $('a', li).href; }
     }
   });
+  const picked = (a) => {
+    clearTimeout(idle); sendSearch();
+    track('select_content', { content_type: 'search_result', item_id: new URL(a.href).pathname, search_term: lastQ, position: items().indexOf(a.closest('li')) + 1, source });
+  };
+  results.addEventListener('click', (e) => { const a = e.target.closest('a'); if (a) picked(a); });
   results.addEventListener('mousemove', (e) => {
     const li = combo && e.target.closest('li');
     if (li) { const i = items().indexOf(li); if (i !== active) setActive(i); }
@@ -131,10 +145,11 @@ function bind({ input, results, status, idPrefix, onQuery }) {
 /* ---------- ⌘K palette ---------- */
 if (palette && indexURL && typeof palette.showModal === 'function') {
   const input = $('#palette-input', palette);
-  const ctl = bind({ input, results: $('#palette-results', palette), status: $('#palette-status', palette), idPrefix: 'pr' });
+  const ctl = bind({ input, results: $('#palette-results', palette), status: $('#palette-status', palette), idPrefix: 'pr', source: 'palette' });
   const open = () => {
     if (palette.open) return;
     palette.showModal();
+    track('search_open', { source: 'palette' });
     lenis?.stop();
     document.documentElement.classList.add('palette-open');
     input.select();
@@ -161,9 +176,11 @@ if (palette && indexURL && typeof palette.showModal === 'function') {
 const form = $('[data-search-page]');
 if (form && indexURL) {
   const input = $('input', form);
+  let urlTimer = 0;
   const ctl = bind({
-    input, results: $('#search-page-results'), status: $('#search-page-status'), idPrefix: 'sr',
-    onQuery: (q) => { const u = new URL(location.href); q ? u.searchParams.set('q', q) : u.searchParams.delete('q'); history.replaceState(null, '', u); },
+    input, results: $('#search-page-results'), status: $('#search-page-status'), idPrefix: 'sr', source: 'page',
+    // the address follows the query once typing pauses: GA can count a history change as a page view
+    onQuery: (q) => { clearTimeout(urlTimer); urlTimer = setTimeout(() => { const u = new URL(location.href); q ? u.searchParams.set('q', q) : u.searchParams.delete('q'); history.replaceState(null, '', u); }, 1000); },
   });
   form.addEventListener('submit', (e) => { e.preventDefault(); ctl.run(); });
   const q = new URLSearchParams(location.search).get('q');

@@ -1,6 +1,7 @@
 // Article: headline rise, reading progress, TOC (sticky >= 1280, collapsible below)
 // with a sliding active marker, eased-in figures.
 import { gsap, ScrollTrigger, reduced, $, $$, splitChars, scrollToTarget, afterReveal } from '../lib/motion.js';
+import { track, trackOnce } from '../lib/track.js';
 
 export function initPost() {
   const prose = $('.post .prose');
@@ -17,6 +18,7 @@ export function initPost() {
     $$('.toc a').forEach((a) => {
       a.addEventListener('click', (ev) => {
         ev.preventDefault();
+        track('toc_click', { heading: a.textContent.trim().slice(0, 100) });
         scrollToTarget(document.getElementById(decodeURIComponent(a.hash.slice(1))), a.hash);
         if (!wide.matches) details.open = false;
       });
@@ -51,6 +53,8 @@ export function initPost() {
     onUpdate: (s) => {
       if (bar) bar.style.transform = `scaleX(${s.progress})`;
       if (pct) pct.textContent = Math.round(s.progress * 100) + '%';
+      // GA's own scroll event only fires at 90% of the page; this is the article body
+      for (const p of [25, 50, 75, 100]) if (s.progress * 100 >= p - 0.5) trackOnce('read' + p, 'read_progress', { percent: p });
     },
   });
 
