@@ -1,8 +1,9 @@
-{{- /* Google Analytics 4, production builds only. The tag script loads after
-   the page has finished loading so it never competes with first paint. */ -}}
+{{- /* Google Analytics 4, production builds only. gtag.js loads async right away:
+   it does not block parsing or first paint, and a visit that ends before the
+   page finishes loading is still counted (a delayed load dropped those). */ -}}
 {{- if hugo.IsProduction }}
 {{- with site.Config.Services.GoogleAnalytics.ID }}
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config',{{ . }});
-addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+{{ . }};document.head.appendChild(s)},1200)});</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id={{ . }}"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config',{{ . }});</script>
 {{- end }}
 {{- end }}
