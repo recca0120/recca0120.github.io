@@ -1,0 +1,9 @@
+name = "Aurora"
+license = "MIT"
+description = "Aurora glass design layer for recca0120 技術筆記: a WebGL aurora sky behind frosted-glass panels, light (dawn) and dark (night) palettes. Sits on top of editorial."
+homepage = "https://recca0120.github.io/"
+min_version = "0.158.0"
+
+[author]
+  name = "recca0120"
+  homepage = "https://github.com/recca0120"

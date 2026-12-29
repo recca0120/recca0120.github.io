@@ -1,0 +1,2 @@
+# Preview: hugo server -e blueprint (themes/editorial/DESIGN-LAYERS.md)
+theme = ["blueprint", "editorial"]

@@ -1,0 +1,8 @@
+{{- /* Terminal: IBM Plex Mono for chrome and code, IBM Plex Sans (+ TC) for reading.
+       Google Fonts serves the CJK family as unicode-range slices; loaded without
+       blocking render, font-display: swap. */ -}}
+{{- $fonts := "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Sans+TC:wght@400;700&display=swap" -}}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="{{ $fonts }}" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="{{ $fonts }}"></noscript>

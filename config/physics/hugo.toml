@@ -1,0 +1,2 @@
+# Preview: hugo server -e physics (themes/editorial/DESIGN-LAYERS.md)
+theme = ["physics", "editorial"]

@@ -1,0 +1,9 @@
+name = "Physics"
+license = "MIT"
+description = "Design layer on editorial: Bauhaus blocks in red, blue and yellow; the home hero is a Matter.js playground of category blocks."
+homepage = "https://recca0120.github.io/"
+min_version = "0.158.0"
+
+[author]
+  name = "recca0120"
+  homepage = "https://github.com/recca0120"

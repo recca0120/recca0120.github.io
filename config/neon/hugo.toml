@@ -1,0 +1,2 @@
+# Preview: hugo server -e neon (themes/editorial/DESIGN-LAYERS.md)
+theme = ["neon", "editorial"]

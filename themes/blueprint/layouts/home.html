@@ -1,0 +1,151 @@
+{{- define "main" -}}
+{{- if gt .Paginator.PageNumber 1 -}}
+  {{ partial "list-body.html" (dict "page" . "title" (i18n "allPosts") "dek" (i18n "listDekSection" .Paginator.TotalNumberOfElements)) }}
+{{- else -}}
+{{- $posts := (where site.RegularPages "Section" "in" site.Params.mainSections).ByDate.Reverse -}}
+{{- $total := len $posts -}}
+{{- $latest := index $posts 0 -}}
+{{- $first := (index $posts.Reverse 0).Date.Year -}}
+{{- $last := $latest.Date.Year -}}
+{{- $years := add (sub $last $first) 1 -}}
+{{- $h := site.Params.home -}}
+{{- $notes := split (i18n "bpNotes") "|" -}}
+
+{{- /* hero: a drawing sheet with frame, zone markers and a title block */}}
+<section class="hero bp-hero" aria-labelledby="hero-title">
+  <ol class="zones zones-x" aria-hidden="true"><li>1</li><li>2</li><li>3</li><li>4</li><li>5</li><li>6</li></ol>
+  <ol class="zones zones-y" aria-hidden="true"><li>A</li><li>B</li><li>C</li><li>D</li></ol>
+  <div class="hero-copy">
+    <h1 id="hero-title"><span class="h1-latin">{{ site.Params.author.name }}</span><span class="h1-zh">{{ i18n "bpHeroZh" }}</span></h1>
+    <p class="lede">{{ i18n "bpLede" }}</p>
+    <p class="note" data-notes="{{ $notes | jsonify }}"><span class="note-tag">{{ i18n "bpNoteTag" }}</span><span class="note-body" aria-hidden="true"><span class="note-text">{{ index $notes 0 }}</span><span class="caret"></span></span><span class="sr-only">{{ index $notes 0 }}</span></p>
+    <p class="hero-actions"><a class="btn" href="{{ $latest.RelPermalink }}">{{ i18n "bpReadLatest" }}</a><a class="btn ghost" href="#series">{{ i18n "bpStartSeries" }}</a></p>
+  </div>
+  <figure class="hero-fig">
+    {{ partial "blueprint/draw-hero.html" . }}
+    <figcaption>{{ i18n "bpHeroCaption" }}</figcaption>
+  </figure>
+  <table class="tblock hero-block">
+    <caption class="sr-only">{{ i18n "bpSiteInfo" }}</caption>
+    <tr><th scope="row">{{ i18n "bpTitle" }}</th><td colspan="3">{{ site.Title }}</td></tr>
+    <tr><th scope="row">{{ i18n "bpDrawnBy" }}</th><td>{{ site.Params.author.name }}</td><th scope="row">{{ i18n "bpPlace" }}</th><td>{{ i18n "bpPlaceValue" }}</td></tr>
+    <tr><th scope="row">{{ i18n "bpCount" }}</th><td class="num">{{ $total }}</td><th scope="row">{{ i18n "bpPeriod" }}</th><td class="num">{{ $first }}–{{ $last }}</td></tr>
+    <tr><th scope="row">{{ i18n "bpLangs" }}</th><td>{{ i18n "bpLangsValue" }}</td><th scope="row">{{ i18n "bpUpdated" }}</th><td><time class="num" datetime="{{ $latest.Date.Format "2006-01-02" }}">{{ $latest.Date.Format "2006-01-02" }}</time></td></tr>
+  </table>
+</section>
+
+{{- /* stats as dimension lines */}}
+<section class="sec bp-stats" id="about" aria-labelledby="stats-title">
+  <div class="wrap">
+    <header class="sec-head">
+      <h2 class="sec-title" id="stats-title">{{ i18n "bpStatsTitle" }}</h2>
+      <p class="sec-dek">{{ i18n "bpStatsDek" }}</p>
+    </header>
+    <div class="stats-grid">
+      <div class="span-block">
+        <div class="span-dim draw-css" aria-hidden="true"><span class="span-label">{{ i18n "bpSpan" (dict "Count" $total "Years" $years) | safeHTML }}</span></div>
+        <ol class="ruler" style="--n:{{ $years }}" aria-label="{{ i18n "bpSpanLabel" (dict "From" $first "To" $last) }}">
+          {{- range seq $first $last }}<li><span>{{ . }}</span></li>{{ end -}}
+        </ol>
+      </div>
+      {{- $cats := first ($h.categoriesCount | default 8) site.Taxonomies.categories.ByCount -}}
+      {{- $top := (index $cats 0).Count }}
+      <ul class="dims draw-css" aria-label="{{ i18n "coloCatsLabel" }}">
+        {{- range $i, $c := $cats }}
+        <li style="--w:{{ printf "%.3f" (div (float $c.Count) $top) }};--i:{{ $i }}"><a class="dim-name" href="{{ $c.Page.RelPermalink }}">{{ $c.Page.Title }}</a><span class="dim-line"><span class="dim-val">{{ $c.Count }}</span></span></li>
+        {{- end }}
+      </ul>
+      <table class="bom">
+        <caption>{{ i18n "bpBom" }}</caption>
+        <thead><tr><th scope="col">{{ i18n "bpItem" }}</th><th scope="col">{{ i18n "bpTag" }}</th><th scope="col">{{ i18n "bpPosts" }}</th></tr></thead>
+        <tbody>
+          {{- range $i, $t := first 8 site.Taxonomies.tags.ByCount }}
+          <tr><td class="num">{{ add $i 1 }}</td><td><a href="{{ $t.Page.RelPermalink }}"><code>{{ $t.Page.Title }}</code></a></td><td class="num">{{ $t.Count }}</td></tr>
+          {{- end }}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+{{- with hugo.Data.series }}
+{{- /* series as detail drawings */}}
+<section class="sec bp-series" id="series" aria-labelledby="series-title">
+  <div class="wrap">
+    <header class="sec-head">
+      <h2 class="sec-title" id="series-title">{{ i18n "bpSeriesTitle" }}</h2>
+      <p class="sec-dek">{{ i18n "bpSeriesDek" }}</p>
+    </header>
+    {{- $n := 0 }}
+    {{- range . }}
+    {{- $pages := partial "series-of.html" . -}}
+    {{- if $pages }}
+    {{- $title := index .title site.Language.Lang | default (index .title hugo.Sites.Default.Language.Lang) -}}
+    {{- $draw := printf "blueprint/draw-%s.html" .id -}}
+    {{- $hasDraw := templates.Exists (printf "_partials/%s" $draw) }}
+    <article class="bp-set{{ if not $hasDraw }} no-fig{{ end }}" id="series-{{ .id }}" aria-labelledby="s-{{ .id }}">
+      {{- if $hasDraw }}
+      {{- $n = add $n 1 }}
+      <figure class="series-fig">{{ partial $draw . }}<figcaption>{{ i18n "bpDetail" (index (slice "A" "B" "C" "D" "E" "F" "G" "H") (sub $n 1)) }}</figcaption></figure>
+      {{- end }}
+      <div class="series-text">
+        <h3 id="s-{{ .id }}">{{ $title }}</h3>
+        <p>{{ index .dek site.Language.Lang | default (index .dek hugo.Sites.Default.Language.Lang) | safeHTML }}</p>
+        <ol class="series-list" aria-label="{{ i18n "bpReadingOrder" $title }}">
+          {{- range $pages }}
+          <li><a href="{{ .RelPermalink }}" class="series-link" data-vt><span class="series-title" data-vt-title>{{ .Title }}</span><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time></a></li>
+          {{- end }}
+        </ol>
+      </div>
+    </article>
+    {{- end }}
+    {{- end }}
+  </div>
+</section>
+{{- end }}
+
+{{- with hugo.Data.projects.oss }}
+{{- /* open source as a bill of materials */}}
+{{- $list := first ($h.projectsCount | default 8) . -}}
+{{- $max := (index $list 0).stars -}}
+{{- $sum := 0 }}{{ range . }}{{ $sum = add $sum .stars }}{{ end }}
+<section class="sec bp-oss" id="oss" aria-labelledby="oss-title">
+  <div class="wrap">
+    <header class="sec-head">
+      <h2 class="sec-title" id="oss-title">{{ i18n "bpOssTitle" }}</h2>
+      <p class="sec-dek">{{ i18n "bpOssDek" (lang.FormatNumberCustom 0 $sum) }}{{ with site.GetPage "/page/showcase" }} <a href="{{ .RelPermalink }}">{{ i18n "showcaseLink" }}</a>{{ end }}</p>
+    </header>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="{{ i18n "bpOssTitle" }}，{{ i18n "bpScroll" }}">
+      <table class="bom proj">
+        <thead><tr><th scope="col">{{ i18n "bpItem" }}</th><th scope="col">{{ i18n "bpName" }}</th><th scope="col">{{ i18n "bpUse" }}</th><th scope="col">{{ i18n "bpLang" }}</th><th scope="col">{{ i18n "bpStars" }}</th></tr></thead>
+        <tbody>
+          {{- range $i, $p := $list }}
+          <tr><td class="num">{{ add $i 1 }}</td><th scope="row"><a href="{{ $p.url }}" rel="noopener">{{ $p.name }}</a></th><td class="pdesc">{{ index $p.description site.Language.Lang | default (index $p.description "en") }}</td><td class="plang">{{ $p.lang }}</td><td class="pstar"><span class="bar" style="--w:{{ printf "%.3f" (div (float $p.stars) $max) }}" aria-hidden="true"></span><span class="num">{{ $p.stars }}</span></td></tr>
+          {{- end }}
+        </tbody>
+      </table>
+    </div>
+    <p class="more"><a href="{{ site.Params.author.url }}?tab=repositories" rel="noopener">{{ i18n "bpOssAll" }}</a></p>
+  </div>
+</section>
+{{- end }}
+
+<section class="sec bp-latest" id="posts" aria-labelledby="posts-title">
+  <div class="wrap">
+    {{- $n := $h.latestCount | default 12 }}
+    <header class="sec-head">
+      <h2 class="sec-title" id="posts-title">{{ i18n "bpLatestTitle" }}</h2>
+      <p class="sec-dek">{{ i18n "bpLatestDek" $n }}</p>
+    </header>
+    <div class="post-grid bp-sheets">
+      {{- range first $n $posts }}
+      {{ partial "card.html" (dict "page" . "sizes" "(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw") }}
+      {{- end }}
+    </div>
+    {{- with site.GetPage "/page/archives" }}
+    <p class="more"><a href="{{ .RelPermalink }}">{{ i18n "viewAll" $total }}</a></p>
+    {{- end }}
+  </div>
+</section>
+{{- end -}}
+{{- end -}}

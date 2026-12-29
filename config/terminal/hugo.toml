@@ -1,0 +1,2 @@
+# Preview: hugo server -e terminal (themes/editorial/DESIGN-LAYERS.md)
+theme = ["terminal", "editorial"]

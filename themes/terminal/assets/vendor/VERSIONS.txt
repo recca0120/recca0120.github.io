@@ -1,0 +1,18 @@
+Vendored libraries (bundled by Hugo js.Build into js/design-home.js; never loaded from a CDN at runtime)
+
+three 0.170.0 (MIT, see three/LICENSE)
+  source: https://cdn.jsdelivr.net/npm/three@0.170.0/
+  files (unmodified):
+    build/three.module.js                                   sha256 ce1fa418de16a19495a9f72495580e3015d7745c296d3ce0485897f902ddedfb
+    examples/jsm/postprocessing/EffectComposer.js           sha256 d234e578618fa816955ebdc059c049c577e203e650e33cf22bde3f232c29e669
+    examples/jsm/postprocessing/RenderPass.js               sha256 6c9b8a539ea16e898f65e4760f14937ef9ea94043bd9842c141e0301f41903e8
+    examples/jsm/postprocessing/UnrealBloomPass.js          sha256 3bd23a1097af75c7002d0ffc21a6c14f45c4dd701dbaf737030dfc61fb7c64d9
+    examples/jsm/postprocessing/OutputPass.js               sha256 32f879d2179087676631c799857a885586b3cdd13b9731bd3b13f06428bd58b7
+    examples/jsm/postprocessing/Pass.js                     sha256 b3c6128340eaa37e40a6a2f1b738e894c855239417d50959759b34a2b5e89f92
+    examples/jsm/postprocessing/ShaderPass.js               sha256 3b28a1ee27e0eb96c0eab137a1f442ccf127a926904eced2d51e125ec44af781
+    examples/jsm/postprocessing/MaskPass.js                 sha256 328cf7db0da5d9be83ffe39d54b01d5ac1fddf108cc98182ddbb056f5c8b537f
+    examples/jsm/shaders/CopyShader.js                      sha256 4e3346db194db56a596cd074e9bdb39fb5eb52040c333e0d29dc4eb1324d3b1d
+    examples/jsm/shaders/LuminosityHighPassShader.js        sha256 9f4866f9abb2d96fd83eec46ba4bf2165b22155a7a37ff425c0f60eba18007cb
+    examples/jsm/shaders/OutputShader.js                    sha256 4944cecd49c0d4d1520a4d927bde8a590fd43f041ee913252b9451855a01d0f0
+  The examples import the bare specifier 'three'; assets/three/index.js maps it to
+  build/three.module.js so the files stay byte-identical to upstream.

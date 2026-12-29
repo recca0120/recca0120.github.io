@@ -1,0 +1,11 @@
+{{- /* Tube colour for a category name (or any string): red | cyan | amber | jade | pink.
+       Known categories keep a fixed colour; others hash to one. Colour is never the only cue. */ -}}
+{{- $map := dict "testing" "red" "php" "jade" "laravel" "cyan" "devops" "amber" "frontend" "pink" "database" "cyan" "ai" "amber" "tools" "jade" "python" "amber" "devtools" "pink" "macos" "cyan" "windows" "red" "claude-code" "red" "git" "jade" -}}
+{{- $k := lower (urlize (string .)) -}}
+{{- $t := index $map $k -}}
+{{- if not $t -}}
+  {{- $tones := slice "red" "cyan" "amber" "jade" "pink" -}}
+  {{- $h := 0 -}}{{- range split $k "" }}{{ $h = add $h (len (printf "%s" .)) }}{{ end -}}
+  {{- $t = index $tones (mod (add (len $k) $h) 5) -}}
+{{- end -}}
+{{- return $t -}}

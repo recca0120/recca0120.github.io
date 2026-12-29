@@ -1,0 +1,7 @@
+{{- /* Terminal: the Three.js test-matrix hero (vendor/three 0.170.0) is its own
+       bundle, home page only. It checks motion opt-out and WebGL itself before
+       building the scene. Context: dict "page" "opts" (DESIGN-LAYERS.md). */ -}}
+{{- if .page.IsHome }}{{ if le .page.Paginator.PageNumber 1 }}
+{{- $js := resources.Get "js/design-home.js" | js.Build (merge .opts (dict "targetPath" "js/design-home.js")) | fingerprint "sha384" }}
+<script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" crossorigin="anonymous" defer></script>
+{{- end }}{{ end }}

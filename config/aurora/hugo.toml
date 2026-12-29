@@ -1,0 +1,2 @@
+# Preview: hugo server -e aurora (themes/editorial/DESIGN-LAYERS.md)
+theme = ["aurora", "editorial"]

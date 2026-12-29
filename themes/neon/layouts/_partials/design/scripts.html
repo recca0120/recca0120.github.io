@@ -1,0 +1,7 @@
+{{- /* neon: the rainy-street canvas (js/neon-street.js), only where there is a street:
+       the home page hero and the article header. Its own small bundle, not in main.js. */ -}}
+{{- $p := .page -}}
+{{- if or $p.IsHome (and $p.IsPage (in site.Params.mainSections $p.Section)) }}
+{{- $js := resources.Get "js/neon-street.js" | js.Build .opts | fingerprint "sha384" }}
+<script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" crossorigin="anonymous" defer></script>
+{{- end }}

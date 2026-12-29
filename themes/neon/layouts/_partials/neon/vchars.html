@@ -1,0 +1,2 @@
+{{- /* Vertical sign lettering: one <span> per character (spaces dropped). */ -}}
+{{- range split (string .) "" }}{{ if ne . " " }}<span>{{ . }}</span>{{ end }}{{ end -}}

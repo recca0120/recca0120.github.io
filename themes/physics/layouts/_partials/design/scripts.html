@@ -1,0 +1,9 @@
+{{- /* physics: the Matter.js playground, home page only (not in main.js).
+       js/physics.js checks the motion opt-out first and only then injects the
+       vendored matter.min.js (data-matter), so readers with motion off never
+       download it. Context: dict "page" "opts" (DESIGN-LAYERS.md). */ -}}
+{{- if .page.IsHome }}{{ if le .page.Paginator.PageNumber 1 }}
+{{- $matter := resources.Get "vendor/matter-js/matter.min.js" | fingerprint "sha384" -}}
+{{- $js := resources.Get "js/physics.js" | js.Build .opts | fingerprint "sha384" }}
+<script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" crossorigin="anonymous" defer data-matter="{{ $matter.RelPermalink }}" data-matter-sri="{{ $matter.Data.Integrity }}"></script>
+{{- end }}{{ end }}

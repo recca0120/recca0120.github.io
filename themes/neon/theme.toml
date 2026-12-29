@@ -1,0 +1,4 @@
+name = "neon"
+description = "Taiwan neon signboards on a rainy night street: canvas rain and puddle reflections. A design layer over editorial."
+license = "MIT"
+min_version = "0.158.0"

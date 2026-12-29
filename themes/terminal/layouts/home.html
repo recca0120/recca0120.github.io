@@ -1,0 +1,183 @@
+{{- define "main" -}}
+{{- if gt .Paginator.PageNumber 1 -}}
+  {{- /* /page/N/ keeps working as a plain list of posts */ -}}
+  {{ partial "list-body.html" (dict "page" . "title" (i18n "allPosts") "dek" (i18n "listDekSection" .Paginator.TotalNumberOfElements)) }}
+{{- else -}}
+{{- $posts := (where site.RegularPages "Section" "in" site.Params.mainSections).ByDate.Reverse -}}
+{{- $total := len $posts -}}
+{{- $first := (index $posts.Reverse 0).Date.Year -}}
+{{- $last := (index $posts 0).Date.Year -}}
+{{- $years := add (sub $last $first) 1 -}}
+{{- $h := site.Params.home -}}
+{{- $avatar := resources.Get site.Params.author.avatar -}}
+{{- $search := site.GetPage "/page/search" -}}
+
+{{- /* hero: a 3D test matrix (one cube per post) behind the copy. The CSS stage
+       is the static picture when motion is off or WebGL is missing. */}}
+<section class="hero t-hero" aria-labelledby="hero-title" data-posts="{{ $total }}">
+  <div class="t-stage" aria-hidden="true">
+    <div class="t-floor"><i></i></div>
+    <canvas class="t-canvas" id="matrix" tabindex="-1"></canvas>
+    <div class="t-shade"></div>
+    <div class="t-scan"></div>
+  </div>
+  <div class="t-hero-in wrap">
+    <div class="t-hero-copy">
+      <div class="t-who">
+        {{- with $avatar }}{{ with .Resize "88x webp q80" }}<img src="{{ .RelPermalink }}" alt="" width="44" height="44">{{ end }}{{ end }}
+        <div><b>{{ site.Params.author.name }}</b><span>{{ i18n "tWho" }}</span></div>
+      </div>
+      {{- $src := i18n "heroHeadline" }}
+      <h1 class="t-title" id="hero-title" aria-label="{{ $src | replaceRE `[|\[\]{}]` "" }}">
+        {{- range $i, $l := split $src "|" -}}
+          {{- if $i }}<br>{{ end -}}
+          {{- $l = $l | htmlEscape | replaceRE `\[(.+?)\]` `<span class="g">$1</span>` | replaceRE `\{(.+?)\}` `<em>$1</em>` -}}
+          <span aria-hidden="true">{{ $l | safeHTML }}</span>
+        {{- end -}}
+      </h1>
+      <p class="t-lede">{{ i18n "heroStatement" $first | safeHTML }}</p>
+      <div class="tty t-hero-tty" role="img" aria-label="{{ i18n "termLabel" }}">
+        <div class="tty-bar" aria-hidden="true"><span class="tab">zsh</span><span class="grow"></span><span>{{ i18n "termPath" }}</span></div>
+        <div class="tty-body" aria-hidden="true">
+          <p><span class="ps">$</span> <span data-line>{{ i18n "termCmd1" }}</span></p>
+          <p class="out"><span data-line data-speed="14">{{ i18n "termOut1" }}</span></p>
+          <p><span class="ps">$</span> <span data-line>{{ i18n "termCmd2" }}</span></p>
+          <p class="ok"><span data-line data-speed="14">{{ i18n "termOut2" }}</span><span class="cursor"></span></p>
+        </div>
+      </div>
+      <div class="t-cta">
+        <a class="t-btn t-btn--primary" href="#posts">{{ i18n "tCtaLatest" }}</a>
+        {{- with $search }}
+        <a class="t-btn t-btn--ghost" href="{{ .RelPermalink }}" data-search-open>{{ i18n "tCtaSearch" $total }} <kbd data-kbd>⌘K</kbd></a>
+        {{- end }}
+      </div>
+    </div>
+  </div>
+  <div class="t-status" aria-hidden="true">
+    <div class="wrap">
+      <span class="runline">{{ i18n "tTests" }} <b id="t-pass">{{ sub $total 1 }}</b> {{ i18n "tPassed" }}, <span class="amber">{{ i18n "tFocused" }}</span></span>
+      <span class="hint">{{ i18n "tHint" }}</span>
+    </div>
+  </div>
+</section>
+
+<section class="t-sec t-about" id="about" aria-labelledby="about-title">
+  <div class="wrap t-stats">
+    <header class="t-head">
+      <p class="t-cmd" data-cmd="cat ~/notes/README.md"><span class="ps">$</span> <span class="typed">cat ~/notes/README.md</span></p>
+      <h2 class="t-h2" id="about-title">{{ replace (i18n "tAboutTitle" (dict "Years" $years "Count" $total)) "|" "<br>" | safeHTML }}</h2>
+      <p class="t-dek">{{ i18n "coloNote" }}</p>
+      {{- $tags := first ($h.tagsCount | default 16) site.Taxonomies.tags.ByCount }}
+      <ul class="t-tags" aria-label="{{ i18n "coloTagsLabel" }}">
+        {{- range $tags }}
+        <li><a href="{{ .Page.RelPermalink }}">#{{ .Page.Title }}<span>{{ .Count }}</span></a></li>
+        {{- end }}
+      </ul>
+    </header>
+    {{- $cats := first 12 site.Taxonomies.categories.ByCount -}}
+    {{- $top := (index $cats 0).Count }}
+    <div class="tty t-runner">
+      <div class="tty-bar" aria-hidden="true"><span class="tab">pest</span><span class="grow"></span><span>{{ $first }}–{{ $last }}</span></div>
+      <div class="tty-body">
+        <p class="first" aria-hidden="true"><span class="ps">$</span> ./vendor/bin/pest --profile ~/notes</p>
+        <ol class="t-cats" aria-label="{{ i18n "tRunnerLabel" $total }}">
+          {{- range $i, $c := $cats }}
+          <li style="--i:{{ $i }}"><span class="pass" aria-hidden="true">PASS</span><a class="cat" href="{{ $c.Page.RelPermalink }}">{{ $c.Page.Title }}</a><span class="bar" aria-hidden="true"><i style="--v:{{ printf "%.3f" (div (float $c.Count) $top) }}"></i></span><span class="n">{{ $c.Count }}<span class="sr-only"> {{ i18n "tPostsUnit" }}</span></span></li>
+          {{- end }}
+        </ol>
+        <dl class="t-sum" style="--i:{{ len $cats }}">
+          <div><dt>{{ i18n "tTests" }}</dt><dd><span class="ok">{{ $total }} {{ i18n "tPassed" }}</span> <span class="dim">({{ i18n "tAssertions" (len site.Taxonomies.tags) }})</span></dd></div>
+          <div><dt>{{ i18n "tRange" }}</dt><dd>{{ $first }} → {{ $last }}</dd></div>
+          <div><dt>{{ i18n "tDuration" }}</dt><dd>{{ i18n "tDurationVal" $years }}<span class="cursor" aria-hidden="true"></span></dd></div>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+{{- with hugo.Data.series }}
+<section class="t-sec t-series" id="series" aria-labelledby="series-title">
+  <div class="wrap">
+    <header class="t-head">
+      <p class="t-cmd" data-cmd="git log --graph --oneline series/*"><span class="ps">$</span> <span class="typed">git log --graph --oneline series/*</span></p>
+      <h2 class="t-h2" id="series-title">{{ i18n "seriesTitle" }}</h2>
+      <p class="t-dek">{{ i18n "seriesDek" }}</p>
+    </header>
+    <div class="t-branches">
+      {{- $n := 0 }}
+      {{- range . }}
+      {{- $pages := partial "series-of.html" . -}}
+      {{- if $pages }}
+      {{- $title := index .title site.Language.Lang | default (index .title hugo.Sites.Default.Language.Lang) -}}
+      {{- $lead := index $pages 0 -}}
+      <article class="t-branch{{ if eq $n 0 }} t-branch--lead{{ end }} rv" id="series-{{ .id }}" style="--i:{{ $n }}">
+        {{- if eq $n 0 }}{{ with partial "cover.html" $lead }}
+        <a class="t-branch-cover" href="{{ $lead.RelPermalink }}" tabindex="-1" aria-hidden="true">{{ partial "img.html" (dict "res" . "sizes" "(min-width: 900px) 55vw, 100vw" "alt" "") }}</a>
+        {{- end }}{{ end }}
+        <div class="t-branch-body">
+          <p class="t-branch-ref">series/{{ .id }}<span>{{ i18n "postsCount" (len $pages) }}</span></p>
+          <h3>{{ $title }}</h3>
+          <p class="t-branch-dek">{{ index .dek site.Language.Lang | default (index .dek hugo.Sites.Default.Language.Lang) | safeHTML }}</p>
+          <ol class="t-graph">
+            {{- range $k, $p := sort $pages "Date" "desc" }}
+            <li><a href="{{ $p.RelPermalink }}" data-vt><span class="node" aria-hidden="true"></span><time datetime="{{ $p.Date.Format "2006-01-02" }}">{{ $p.Date.Format "2006-01-02" }}{{ if eq $k 0 }}<span class="head">HEAD</span>{{ end }}</time><span class="t" data-vt-title>{{ $p.Title }}</span></a></li>
+            {{- end }}
+          </ol>
+        </div>
+      </article>
+      {{- $n = add $n 1 }}
+      {{- end }}
+      {{- end }}
+    </div>
+  </div>
+</section>
+{{- end }}
+
+{{- with hugo.Data.projects.oss }}
+{{- $repos := first ($h.projectsCount | default 8) . -}}
+{{- $max := (index $repos 0).stars -}}
+{{- $colors := dict "PHP" "#8892bf" "TypeScript" "#3178c6" "JavaScript" "#e9d44d" "Go" "#00add8" "Python" "#3572a5" -}}
+<section class="t-sec t-oss" id="oss" aria-labelledby="oss-title">
+  <div class="wrap">
+    <header class="t-head">
+      <p class="t-cmd" data-cmd="gh repo list recca0120 --source --sort stars"><span class="ps">$</span> <span class="typed">gh repo list recca0120 --source --sort stars</span></p>
+      <h2 class="t-h2" id="oss-title">{{ i18n "ossTitle" }}</h2>
+      <p class="t-dek">{{ i18n "ossDek" }}{{ with site.GetPage "/page/showcase" }} <a href="{{ .RelPermalink }}">{{ i18n "showcaseLink" }}</a>{{ end }}</p>
+    </header>
+    <ul class="t-repos">
+      {{- range $repos }}
+      <li><a class="t-repo" href="{{ .url }}" rel="noopener">
+        <span class="name">{{ .name }}</span>
+        <span class="meta">{{ with .lang }}<span class="lang" style="--c:{{ index $colors . | default "var(--t-teal)" }}">{{ . }}</span>{{ end }}<span class="stars">★ {{ .stars }}<span class="sr-only"> {{ i18n "stars" }}</span></span></span>
+        <span class="desc">{{ index .description site.Language.Lang | default (index .description "en") }}</span>
+        <span class="bar" aria-hidden="true"><i style="--v:{{ printf "%.3f" (div (float .stars) $max) }}"></i></span>
+      </a></li>
+      {{- end }}
+    </ul>
+  </div>
+</section>
+{{- end }}
+
+<section class="t-sec latest" id="posts" aria-labelledby="posts-title">
+  <div class="wrap">
+    {{- $n := $h.latestCount | default 12 }}
+    <header class="t-head t-head--row">
+      <div>
+        <p class="t-cmd" data-cmd="ls -t ~/posts | head -{{ $n }}"><span class="ps">$</span> <span class="typed">ls -t ~/posts | head -{{ $n }}</span></p>
+        <h2 class="t-h2" id="posts-title">{{ i18n "latestTitle" }}</h2>
+      </div>
+      {{- with site.GetPage "/page/archives" }}
+      <a class="t-link" href="{{ .RelPermalink }}">{{ i18n "viewAll" $total }}</a>
+      {{- end }}
+    </header>
+    <div class="post-grid">
+      {{- range $i, $p := first $n $posts }}
+      {{- $kind := cond (eq $i 0) "card--lead" (cond (le $i 2) "card--side" "") -}}
+      {{- $sizes := cond (eq $i 0) "(min-width: 1024px) 60vw, 100vw" "(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw" -}}
+      {{ partial "card.html" (dict "page" $p "kind" $kind "sizes" $sizes) }}
+      {{- end }}
+    </div>
+  </div>
+</section>
+{{- end -}}
+{{- end -}}

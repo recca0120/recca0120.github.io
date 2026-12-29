@@ -1,0 +1,6 @@
+matter-js 0.20.0 (MIT, Liam Brummitt and contributors)
+  matter.min.js  https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js
+                 sha256 72d30be0f579eb02ce1e0b6f9d359a4f392e6837e5a26ba8be5dbee7f88e24ae
+  LICENSE        https://cdn.jsdelivr.net/npm/matter-js@0.20.0/LICENSE
+Loaded as its own fingerprinted file, only on the home page and only with motion on
+(layouts/_partials/design/scripts.html -> js/physics.js injects it). Exposes window.Matter.

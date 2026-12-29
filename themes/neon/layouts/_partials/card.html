@@ -1,0 +1,25 @@
+{{- /* Post card as a shop front: the cover is the window, the text sits on a lit
+       fascia in the category's tube colour. Same dict as editorial: page, kind
+       ("" | card--lead | card--side), h (heading level, default 3), desc (bool), sizes */ -}}
+{{- $p := .page -}}
+{{- $h := .h | default 3 -}}
+{{- $sizes := .sizes | default "(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw" -}}
+{{- $cat := index ($p.Params.categories | default slice) 0 -}}
+{{- $tone := partial "neon/tone.html" ($cat | default "") -}}
+<article class="card tone-{{ $tone }}{{ with .kind }} {{ . }}{{ end }}">
+  <a href="{{ $p.RelPermalink }}" data-vt>
+    <figure class="card-cover">
+      {{- with partial "cover.html" $p }}{{ partial "img.html" (dict "res" . "sizes" $sizes "alt" "") }}{{ end -}}
+    </figure>
+    <div class="card-body">
+      <div class="card-meta">
+        {{- with $cat }}<span class="card-cat">{{ partial "neon/label.html" . }}</span>{{ end -}}
+        <time datetime="{{ $p.Date.Format "2006-01-02" }}">{{ $p.Date.Format "2006.01.02" }}</time>
+      </div>
+      <h{{ $h }} class="card-title" data-vt-title>{{ $p.Title }}</h{{ $h }}>
+      {{- if ne .desc false }}
+      <p class="card-desc">{{ partial "func/description.html" $p }}</p>
+      {{- end }}
+    </div>
+  </a>
+</article>

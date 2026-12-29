@@ -1,0 +1,9 @@
+name = "Terminal"
+license = "MIT"
+description = "Cyber-terminal design layer for recca0120 技術筆記 on top of editorial: mono type, emerald/amber/teal on blue-black, a Three.js test-matrix hero with bloom."
+homepage = "https://recca0120.github.io/"
+min_version = "0.158.0"
+
+[author]
+  name = "recca0120"
+  homepage = "https://github.com/recca0120"

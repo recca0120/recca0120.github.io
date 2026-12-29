@@ -1,0 +1,5 @@
+{{- /* Display name of a category on the street: zh signs use the Chinese word when the
+       i18n file has one (catTesting = "測試"), otherwise the title as is. */ -}}
+{{- $t := string . -}}
+{{- $zh := i18n (printf "cat%s" ($t | replaceRE `[^A-Za-z0-9]` "")) -}}
+{{- return (cond (ne $zh "") $zh $t) -}}

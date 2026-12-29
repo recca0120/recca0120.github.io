@@ -1,0 +1,83 @@
+{{- /* Blueprint: the article is one drawing sheet (cover, head with a title
+       block, TOC, prose, foot); on wide screens the TOC hangs off its right
+       edge on the drafting table. Classes the JS/GA contract needs are kept:
+       .post .prose, .toc details/.pct/a, .post-title, .post-cover. */ -}}
+{{- $p := . -}}
+{{- $cover := partial "cover.html" . -}}
+{{- $cats := .Params.categories | default slice -}}
+{{- $tags := .Params.tags | default slice -}}
+{{- $showToc := and (ne .Params.toc false) site.Params.article.toc (ge (len .Fragments.Headings) 1) -}}
+{{- if $showToc }}{{ $showToc = gt (len (findRE `<li>` .TableOfContents)) 1 }}{{ end -}}
+{{- $series := false -}}
+{{- range hugo.Data.series }}{{ if in .posts $p.Slug }}{{ $series = . }}{{ end }}{{ end -}}
+{{- $cat := false }}{{ with $cats }}{{ $cat = site.GetPage (printf "/categories/%s" (index . 0 | urlize)) }}{{ end -}}
+<article class="post" aria-labelledby="post-title">
+  <div class="post-layout wrap{{ if $showToc }} has-toc{{ end }}">
+    <div class="sheet">
+      {{- with $cover }}
+      <figure class="post-cover">
+        {{ partial "img.html" (dict "res" . "eager" true "widths" (slice 640 1024 1440) "sizes" "(min-width: 1280px) 64rem, 100vw" "alt" (i18n "coverAlt" $p.Title)) }}
+        <span class="reg tl" aria-hidden="true"></span><span class="reg br" aria-hidden="true"></span>
+      </figure>
+      {{- end }}
+      <header class="post-head">
+        <nav class="crumbs" aria-label="breadcrumb" data-in>
+          <ol>
+            <li><a href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a></li>
+            {{- with $cat }}<li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>{{ end }}
+          </ol>
+        </nav>
+        <h1 class="post-title" id="post-title">{{ .Title }}</h1>
+        {{- with .Description }}
+        <p class="post-dek" data-in>{{ . }}</p>
+        {{- end }}
+        <table class="tblock post-block" data-in>
+          <caption class="sr-only">{{ i18n "bpPostInfo" }}</caption>
+          <tr>
+            <th scope="row">{{ i18n "bpDate" }}</th>
+            <td><time class="num" datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Date.Format "2006-01-02" }}</time>
+              {{- if gt (.Lastmod.Sub .Date).Hours 24 }} <span class="upd">{{ i18n "updatedOn" }} <time class="num" datetime="{{ .Lastmod.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Lastmod.Format "2006-01-02" }}</time></span>{{ end }}</td>
+            {{- if site.Params.article.readingTime }}
+            <th scope="row">{{ i18n "bpRead" }}</th><td>{{ i18n "readingTime" .ReadingTime }}</td>
+            {{- end }}
+          </tr>
+          <tr>
+            <th scope="row">{{ i18n "bpCategory" }}</th>
+            <td>{{ range $i, $c := $cats }}{{ if $i }}、{{ end }}{{ with site.GetPage (printf "/categories/%s" (urlize $c)) }}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ else }}{{ $c }}{{ end }}{{ end }}</td>
+            <th scope="row">{{ i18n "bpAuthor" }}</th>
+            <td><a href="{{ with site.GetPage "/page/about" }}{{ .RelPermalink }}{{ end }}" rel="author">{{ site.Params.author.name }}</a></td>
+          </tr>
+          {{- with $tags }}
+          <tr>
+            <th scope="row">{{ i18n "bpTag" }}</th>
+            <td colspan="3"><ul class="tb-tags">{{ range . }}{{ with site.GetPage (printf "/tags/%s" (urlize .)) }}<li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>{{ end }}{{ end }}</ul></td>
+          </tr>
+          {{- end }}
+        </table>
+      </header>
+
+      {{- if $showToc }}
+      <aside class="toc" aria-labelledby="toc-title">
+        <div class="toc-sticky" data-lenis-prevent>
+          <details>
+            <summary><span id="toc-title">{{ i18n "toc" }}</span><span class="pct" aria-hidden="true">0%</span><span class="chev" aria-hidden="true"></span></summary>
+            <div class="toc-nav"><span class="toc-ind" aria-hidden="true"></span>{{ .TableOfContents }}</div>
+          </details>
+        </div>
+      </aside>
+      {{- end }}
+
+      <div class="prose" id="article" tabindex="-1">
+        {{- with $series }}{{ partial "post/series-box.html" (dict "page" $p "series" .) }}{{ end }}
+        {{ .Content }}
+      </div>
+
+      {{ partial "post/foot.html" . }}
+    </div>
+
+    <div class="post-after">
+      {{ partial "post/more.html" (dict "page" $p "series" $series) }}
+      {{ partial "post/comments.html" . }}
+    </div>
+  </div>
+</article>

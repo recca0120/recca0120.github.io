@@ -1,0 +1,143 @@
+{{- define "main" -}}
+{{- /* physics: editorial's home.html with a Matter.js block playground as the hero,
+       a category mosaic + year bars as #about, Bauhaus series cards, and the
+       same #oss / #posts sections. Every block is a real link; the physics only
+       moves them (js/physics.js, loaded by _partials/design/scripts.html). */ -}}
+{{- if gt .Paginator.PageNumber 1 -}}
+  {{ partial "list-body.html" (dict "page" . "title" (i18n "allPosts") "dek" (i18n "listDekSection" .Paginator.TotalNumberOfElements)) }}
+{{- else -}}
+{{- $posts := (where site.RegularPages "Section" "in" site.Params.mainSections).ByDate.Reverse -}}
+{{- $total := len $posts -}}
+{{- $first := (index $posts.Reverse 0).Date.Year -}}
+{{- $last := (index $posts 0).Date.Year -}}
+{{- $h := site.Params.home -}}
+{{- $allCats := site.Taxonomies.categories.ByCount -}}
+{{- $cats := first 12 $allCats -}}
+{{- $cmax := (index $cats 0).Count -}}
+{{- /* block look per rank, from the mockup: colour, shape, aspect (w/h) */ -}}
+{{- $fills := slice "blue" "red" "yellow" "ink" "paper" "blue" "red" "yellow" "paper" "ink" "red" "blue" -}}
+{{- $shapes := slice "rect" "circle" "rect" "rect" "circle" "rect" "tri" "square" "circle" "square" "square" "square" -}}
+{{- $aspects := slice 1.55 1 0.8 1.8 1 1.35 1 1 1 1 1 1 -}}
+{{- $catLink := site.GetPage "/categories" -}}
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap hero-in">
+    <div class="hero-copy">
+      <h1 id="hero-title"><span class="h1-latin">{{ site.Params.brand.mark }}{{ site.Params.brand.accent }}</span><span class="h1-zh">{{ i18n "brandSub" }}</span></h1>
+      <p class="hero-lede">{{ i18n "heroStatement" $first | safeHTML }}</p>
+      {{- $lines := slice }}{{ $links := slice }}{{ range first 4 $posts }}{{ $lines = $lines | append .Title }}{{ $links = $links | append .RelPermalink }}{{ end }}
+      <p class="typing"><span class="typing-label">{{ i18n "typingLabel" }}</span><a class="typing-out" href="{{ (index $posts 0).RelPermalink }}" data-lines="{{ $lines | jsonify }}" data-links="{{ $links | jsonify }}">{{ (index $posts 0).Title }}</a></p>
+      <p class="hero-hint" id="pg-hint"><span class="hint-live">{{ i18n "pgHint" }}</span><span class="hint-static">{{ i18n "pgHintStatic" }}</span></p>
+    </div>
+    <div class="pg-wrap">
+      <div class="pg" id="pg" aria-describedby="pg-hint">
+        <ul class="pg-blocks" aria-label="{{ i18n "pgLabel" }}">
+          {{- range $i, $c := $cats }}
+          {{- $k := add 0.5 (mul 0.5 (math.Sqrt (div (float $c.Count) $cmax))) }}
+          <li><a class="blk blk--{{ index $shapes $i }} c-{{ index $fills $i }}" href="{{ $c.Page.RelPermalink }}" data-n="{{ $c.Count }}" data-shape="{{ index $shapes $i }}" data-aspect="{{ index $aspects $i }}" style="--k:{{ printf "%.3f" $k }}" aria-label="{{ $c.Page.Title }}，{{ i18n "postsCount" $c.Count }}" draggable="false"><span class="blk-in"><span class="blk-name">{{ $c.Page.Title }}</span><span class="blk-n">{{ $c.Count }}</span></span></a></li>
+          {{- end }}
+        </ul>
+        <button class="plinth" type="button" aria-pressed="false" aria-describedby="pg-status" disabled data-pull="{{ i18n "plinthPull" }}" data-put="{{ i18n "plinthPut" }}">
+          <span class="plinth-file">{{ i18n "plinthFile" }}</span><span class="plinth-n">{{ i18n "plinthN" $total }}</span><span class="plinth-act">{{ i18n "plinthPull" }}</span>
+        </button>
+        <div class="pg-floor" aria-hidden="true"></div>
+      </div>
+      <p class="pg-status" id="pg-status" role="status" data-state="ok"><span class="st-ok">{{ i18n "pgOk" (dict "Cats" (len $allCats) "Count" $total) }}</span><span class="st-run">{{ i18n "pgRun" }}</span><span class="st-fail">{{ i18n "pgFail" }}</span>{{ with $catLink }}<a class="pg-all" href="{{ .RelPermalink }}">{{ i18n "pgAll" }} →</a>{{ end }}</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec stats" id="about" aria-labelledby="about-title">
+  <div class="wrap">
+    <header class="sec-head">
+      <h2 class="sec-title" id="about-title">{{ i18n "statsTitle" (dict "Count" $total "Years" (add (sub $last $first) 1)) }}</h2>
+      <p class="sec-dek">{{ i18n "statsDek" $total }}</p>
+    </header>
+    {{- $tm := first 16 $allCats -}}
+    <ol class="tm-grid" aria-label="{{ i18n "statsCatsLabel" }}">
+      {{- range $i, $c := $tm }}
+      <li class="tm-cell c-{{ index $fills (mod $i 12) }}" style="--n:{{ $c.Count }}"><a href="{{ $c.Page.RelPermalink }}"><span class="tm-name">{{ $c.Page.Title }}</span><span class="tm-n">{{ $c.Count }}</span></a></li>
+      {{- end }}
+    </ol>
+    {{- $byYear := dict }}{{ range $posts.GroupByDate "2006" }}{{ $byYear = merge $byYear (dict .Key (len .Pages)) }}{{ end -}}
+    {{- $ymax := 1 }}{{ $ytop := $last }}{{ range $y, $n := $byYear }}{{ if gt $n $ymax }}{{ $ymax = $n }}{{ $ytop = $y }}{{ end }}{{ end }}
+    <figure class="years" aria-labelledby="years-cap">
+      <figcaption id="years-cap">{{ i18n "yearsCap" (dict "Year" $ytop "N" $ymax) | safeHTML }}</figcaption>
+      <ol class="yr-chart" aria-label="{{ i18n "yearsLabel" }}">
+        {{- range seq $first $last }}
+        {{- $n := index $byYear (string .) | default 0 }}
+        <li class="yr{{ if eq $n 0 }} yr--zero{{ end }}{{ if eq $n $ymax }} yr--top{{ end }}" style="--h:{{ printf "%.4f" (div (float $n) $ymax) }}"><span class="yr-n">{{ $n }}</span><span class="yr-bar" aria-hidden="true"></span><span class="yr-y">{{ . }}</span></li>
+        {{- end }}
+      </ol>
+    </figure>
+  </div>
+</section>
+
+{{- with hugo.Data.series }}
+<section class="sec series" id="series" aria-labelledby="series-title">
+  <div class="wrap">
+    <header class="sec-head">
+      <h2 class="sec-title" id="series-title">{{ i18n "seriesTitle" }}</h2>
+      <p class="sec-dek">{{ i18n "seriesDek" }}</p>
+    </header>
+    <div class="sr-grid">
+      {{- $shapesS := slice "circle" "square" "tri" }}{{ $fillsS := slice "red" "blue" "yellow" -}}
+      {{- range $si, $s := . }}
+      {{- $pages := partial "series-of.html" $s -}}
+      {{- if $pages }}
+      {{- $title := index $s.title site.Language.Lang | default (index $s.title hugo.Sites.Default.Language.Lang) -}}
+      {{- $feat := eq $si 0 -}}
+      <article class="sr{{ if $feat }} sr--feat{{ end }} sr--{{ index $fillsS (mod $si 3) }}" id="series-{{ $s.id }}" aria-labelledby="sr-{{ $s.id }}">
+        <header class="sr-head">
+          <span class="sr-shape sr-shape--{{ index $shapesS (mod $si 3) }} c-{{ index $fillsS (mod $si 3) }}" aria-hidden="true"></span>
+          <h3 id="sr-{{ $s.id }}">{{ $title }}</h3>
+          <p>{{ index $s.dek site.Language.Lang | default (index $s.dek hugo.Sites.Default.Language.Lang) | safeHTML }}<span class="sr-count">{{ i18n "srCount" (len $pages) }}</span></p>
+        </header>
+        <ol class="sr-list">
+          {{- range $i, $p := $pages }}
+          <li class="sr-item"><a class="card-link" href="{{ $p.RelPermalink }}" data-vt>
+            {{- if $feat }}<figure class="cv">{{ with partial "cover.html" $p }}{{ partial "img.html" (dict "res" . "widths" (slice 480 800) "sizes" "(min-width: 1280px) 18vw, (min-width: 640px) 45vw, 112px" "alt" "") }}{{ end }}</figure>{{ end -}}
+            <span class="sr-num" aria-hidden="true">{{ add $i 1 }}</span><h4 class="sr-title" data-vt-title>{{ $p.Title }}</h4><time datetime="{{ $p.Date.Format "2006-01-02" }}">{{ $p.Date.Format "2006.01.02" }}</time></a></li>
+          {{- end }}
+        </ol>
+      </article>
+      {{- end }}
+      {{- end }}
+    </div>
+  </div>
+</section>
+{{- end }}
+
+{{- with hugo.Data.projects.oss }}
+<section class="sec projects" id="oss" aria-labelledby="oss-title">
+  <div class="wrap">
+    <header class="sec-head">
+      <h2 class="sec-title" id="oss-title">{{ i18n "ossTitle" }}</h2>
+      <p class="sec-dek">{{ i18n "ossDek" }}{{ with site.GetPage "/page/showcase" }} <a href="{{ .RelPermalink }}">{{ i18n "showcaseLink" }}</a>{{ end }}</p>
+    </header>
+    {{ partial "project-rows.html" (first ($h.projectsCount | default 8) .) }}
+  </div>
+</section>
+{{- end }}
+
+<section class="sec latest" id="posts" aria-labelledby="posts-title">
+  <div class="wrap">
+    {{- $n := $h.latestCount | default 12 }}
+    <header class="sec-head">
+      <h2 class="sec-title" id="posts-title">{{ i18n "latestTitle" }}</h2>
+      <p class="sec-dek">{{ i18n "latestDek" $n }}</p>
+    </header>
+    <div class="post-grid">
+      {{- range $i, $p := first $n $posts }}
+      {{- $kind := cond (eq $i 0) "card--lead" (cond (le $i 2) "card--side" "") -}}
+      {{- $sizes := cond (eq $i 0) "(min-width: 1024px) 60vw, 100vw" "(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw" -}}
+      {{ partial "card.html" (dict "page" $p "kind" $kind "sizes" $sizes) }}
+      {{- end }}
+    </div>
+    {{- with site.GetPage "/page/archives" }}
+    <a class="more-link" href="{{ .RelPermalink }}">{{ i18n "viewAll" $total }}</a>
+    {{- end }}
+  </div>
+</section>
+{{- end -}}
+{{- end -}}

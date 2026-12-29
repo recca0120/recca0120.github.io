@@ -1,0 +1,169 @@
+{{- define "main" -}}
+{{- if gt .Paginator.PageNumber 1 -}}
+  {{- /* /page/N/ keeps working as a plain list of posts */ -}}
+  {{ partial "list-body.html" (dict "page" . "title" (i18n "allPosts") "dek" (i18n "listDekSection" .Paginator.TotalNumberOfElements)) }}
+{{- else -}}
+{{- $posts := (where site.RegularPages "Section" "in" site.Params.mainSections).ByDate.Reverse -}}
+{{- $total := len $posts -}}
+{{- $first := (index $posts.Reverse 0).Date.Year -}}
+{{- $last := (index $posts 0).Date.Year -}}
+{{- $h := site.Params.home -}}
+{{- $cats := site.Taxonomies.categories.ByCount -}}
+{{- $faces := dict "red" "#fff2dc" "amber" "#ffc35c" "cyan" "#bff6f8" "jade" "#c9f7df" "pink" "#ffd9e6" -}}
+{{- $tubes := dict "red" "#ff3b5c" "amber" "#ffae34" "cyan" "#33dde6" "jade" "#43e39d" "pink" "#ff7aa8" -}}
+{{- $brandSub := i18n "brandSub" -}}
+{{- $cjk := gt (len (findRE `\p{Han}` $brandSub)) 0 -}}
+
+{{- /* ---------- hero: a rainy street, the signs are the masthead ---------- */}}
+<section class="hero" aria-labelledby="hero-title" data-street="hero">
+  <div class="hero-sky" aria-hidden="true"><div class="bldg b1"></div><div class="bldg b2"></div><div class="bldg b3"></div><div class="bldg b4"></div></div>
+  <div class="hero-ground" aria-hidden="true"></div>
+  <div class="hero-signs">
+    <h1 id="hero-title" class="sign sign--main tone-red{{ if not $cjk }} is-latin{{ end }}" data-sign data-color="#ff3b5c">
+      <span class="sign-plate">{{ site.Params.brand.mark }}{{ site.Params.brand.accent }}</span>
+      <span class="sign-v">{{ if $cjk }}{{ partial "neon/vchars.html" $brandSub }}{{ else }}{{ range split $brandSub " " }}<span>{{ . }}</span>{{ end }}{{ end }}</span>
+    </h1>
+    {{- $kinds := slice "box" "neon" "box" "neon" -}}
+    {{- range $i, $c := first 4 $cats }}
+    {{- $tone := partial "neon/tone.html" $c.Page.Title -}}
+    {{- $name := partial "neon/label.html" $c.Page.Title -}}
+    {{- $kind := index $kinds $i -}}
+    {{- $latin := eq (len (findRE `\p{Han}` $name)) 0 -}}
+    <a class="sign sign--{{ $kind }} tone-{{ $tone }} s{{ add $i 1 }}{{ if eq $i 1 }} is-buzz{{ end }}{{ if $latin }} is-latin{{ end }}" href="{{ $c.Page.RelPermalink }}" aria-label="{{ i18n "neonCategoryLabel" $c.Page.Title }}" data-sign data-color="{{ index $tubes $tone }}"{{ if eq $kind "box" }} data-face="{{ index $faces $tone }}"{{ end }}><span class="sign-v" aria-hidden="true">{{ partial "neon/vchars.html" $name }}</span><span class="sign-sub" aria-hidden="true">{{ $c.Count }}</span></a>
+    {{- end }}
+  </div>
+  <canvas class="street" aria-hidden="true"></canvas>
+  <div class="hero-copy">
+    <p class="hero-lede">{{ i18n "heroStatement" $first | safeHTML }}</p>
+    {{- $lines := slice }}{{ range first 5 $posts }}{{ $lines = $lines | append .Title }}{{ end }}
+    <div class="ticker" data-lines="{{ $lines | jsonify }}" role="group" aria-label="{{ i18n "neonTickerLabel" }}">
+      <span class="ticker-dot" aria-hidden="true"></span>
+      <p class="ticker-text"><span class="ticker-live" aria-hidden="true">{{ index $lines 0 }}</span><span class="sr-only">{{ index $lines 0 }}</span></p>
+    </div>
+    <p class="hero-cta"><a class="btn-tube" href="#posts">{{ i18n "neonCtaLatest" }}</a>{{ with hugo.Data.series }}<a class="btn-plain" href="#series">{{ i18n "neonCtaSeries" }}</a>{{ end }}</p>
+  </div>
+</section>
+
+{{- /* ---------- about: the lit opening-hours board, then the alley of category signs ---------- */}}
+{{- $oss := hugo.Data.projects.oss | default slice -}}
+{{- $stars := 0 }}{{ range $oss }}{{ $stars = add $stars (int .stars) }}{{ end -}}
+<section class="sec sec--about" id="about" aria-labelledby="board-title">
+  <div class="board">
+    <div class="board-screws" aria-hidden="true"></div>
+    <div class="board-col">
+      <h2 id="board-title" class="board-h">{{ i18n "neonBoardTitle" }}</h2>
+      <p class="board-note">{{ i18n "neonBoardNote" (dict "From" $first "To" $last) }}</p>
+      <dl class="board-info">
+        <div><dt>{{ i18n "neonBoardSince" }}</dt><dd>{{ i18n "neonYear" $first }}</dd></div>
+        <div><dt>{{ i18n "neonBoardPosts" }}</dt><dd>{{ i18n "neonCount" $total }}</dd></div>
+        <div><dt>{{ i18n "neonBoardCats" }}</dt><dd>{{ i18n "neonUnitCats" (len $cats) }}</dd></div>
+        {{- with $oss }}
+        <div><dt>{{ i18n "neonBoardOss" }}</dt><dd>{{ i18n "neonUnitOss" (len .) }}</dd></div>
+        <div><dt>{{ i18n "neonBoardStars" }}</dt><dd>{{ i18n "neonUnitStars" (lang.FormatNumberCustom 0 $stars) }}</dd></div>
+        {{- end }}
+        <div><dt>{{ i18n "neonBoardLangs" }}</dt><dd>{{ range $i, $s := hugo.Sites }}{{ if $i }}{{ if eq site.Language.Lang "en" }}, {{ else }}、{{ end }}{{ end }}{{ $s.Language.Label }}{{ end }}</dd></div>
+      </dl>
+    </div>
+    <div class="board-col">
+      <h3 class="board-h board-h--menu">{{ i18n "neonMenuTitle" }}</h3>
+      <p class="board-note">{{ i18n "neonMenuNote" }}</p>
+      <ul class="board-menu">
+        {{- range first 8 site.Taxonomies.tags.ByCount }}
+        <li><a href="{{ .Page.RelPermalink }}"><span>{{ .Page.Title }}</span><span>{{ i18n "neonCount" .Count }}</span></a></li>
+        {{- end }}
+      </ul>
+    </div>
+  </div>
+
+  <div class="sec-head alley-head">
+    <h2 class="sec-h tone-cyan" id="alley-title">{{ i18n "neonAlleyTitle" }}</h2>
+    <p class="sec-sub">{{ i18n "neonAlleyNote" }}</p>
+  </div>
+  <div class="alley-wire" aria-hidden="true"></div>
+  {{- $alley := first 12 $cats -}}
+  {{- $top := (index $alley 0).Count -}}
+  <ul class="alley" role="list" aria-labelledby="alley-title">
+    {{- range $i, $c := $alley }}
+    {{- $tone := partial "neon/tone.html" $c.Page.Title -}}
+    {{- $name := partial "neon/label.html" $c.Page.Title -}}
+    {{- $latin := eq (len (findRE `\p{Han}` $name)) 0 -}}
+    <li style="--drop:{{ printf "%.2f" (mul 3 (sub 1 (div (float $c.Count) $top))) }}rem"><a class="alley-sign sign--{{ cond (eq (mod $i 3) 1) "box" "neon" }} tone-{{ $tone }}{{ if $latin }} is-latin{{ end }}" href="{{ $c.Page.RelPermalink }}"><span class="sign-v" aria-hidden="true">{{ partial "neon/vchars.html" $name }}</span><span class="sr-only">{{ $c.Page.Title }}</span><span class="alley-n">{{ $c.Count }}<small> {{ i18n "neonPostsUnit" }}</small></span></a></li>
+    {{- end }}
+  </ul>
+</section>
+
+{{- /* ---------- series: shop fronts on one street ---------- */}}
+{{- with hugo.Data.series }}
+{{- $stones := dict "night" "red" "paper" "cyan" "signal" "amber" -}}
+<section class="sec sec--series" id="series" aria-labelledby="series-title">
+  <div class="sec-head">
+    <h2 id="series-title" class="sec-h tone-pink">{{ i18n "neonSeriesTitle" }}</h2>
+    <p class="sec-sub">{{ i18n "neonSeriesDek" }}</p>
+  </div>
+  <div class="shops">
+    {{- range $i, $s := . }}
+    {{- $pages := partial "series-of.html" $s -}}
+    {{- if $pages }}
+    {{- $title := index $s.title site.Language.Lang | default (index $s.title hugo.Sites.Default.Language.Lang) -}}
+    {{- $tone := index $stones ($s.tone | default "paper") | default (index (slice "red" "cyan" "amber") (mod $i 3)) -}}
+    {{- $lead := index $pages 0 -}}
+    <article class="shop tone-{{ $tone }}" id="series-{{ $s.id }}" aria-labelledby="series-{{ $s.id }}-t">
+      <header class="shop-fascia"><h3 id="series-{{ $s.id }}-t" class="neon-text">{{ $title }}</h3><span class="shop-count">{{ i18n "postsCount" (len $pages) }}</span></header>
+      <div class="shop-window">
+        {{- with partial "cover.html" $lead }}{{ partial "img.html" (dict "res" . "widths" (slice 480 768) "sizes" "(min-width: 1100px) 30vw, (min-width: 768px) 50vw, 100vw" "alt" "" "class" "shop-cover") }}{{ end }}
+        <p class="shop-blurb">{{ index $s.dek site.Language.Lang | default (index $s.dek hugo.Sites.Default.Language.Lang) | safeHTML }}</p>
+      </div>
+      <ol class="shop-list">
+        {{- range $pages }}
+        <li><a class="shop-item" href="{{ .RelPermalink }}" data-vt><span class="shop-title" data-vt-title>{{ .Title }}</span><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time></a></li>
+        {{- end }}
+      </ol>
+    </article>
+    {{- end }}
+    {{- end }}
+  </div>
+</section>
+{{- end }}
+
+{{- /* ---------- open source: tenant plates on a building directory ---------- */}}
+{{- with $oss }}
+<section class="sec sec--oss" id="oss" aria-labelledby="oss-title">
+  <div class="sec-head">
+    <h2 id="oss-title" class="sec-h tone-jade">{{ i18n "neonOssTitle" }}</h2>
+    <p class="sec-sub">{{ i18n "neonOssDek" }}{{ with site.GetPage "/page/showcase" }} <a href="{{ .RelPermalink }}">{{ i18n "showcaseLink" }}</a>{{ end }}</p>
+  </div>
+  <ul class="directory" role="list">
+    {{- range first ($h.projectsCount | default 8) . }}
+    <li class="plate"><a href="{{ .url }}" rel="noopener"><span class="plate-name">{{ .name }}</span><span class="plate-desc">{{ index .description site.Language.Lang | default (index .description "en") }}</span><span class="plate-meta"><span class="plate-lang">{{ .lang }}</span><span class="plate-stars">{{ partial "icon.html" "star" }}<span>{{ .stars }}</span><span class="sr-only"> {{ i18n "stars" }}</span></span></span></a></li>
+    {{- end }}
+  </ul>
+</section>
+{{- end }}
+
+{{- /* ---------- latest posts: shop windows, then the rest of the street ---------- */}}
+{{- $n := $h.latestCount | default 12 -}}
+{{- $big := 6 -}}
+<section class="sec sec--posts" id="posts" aria-labelledby="posts-title">
+  <div class="sec-head">
+    <h2 id="posts-title" class="sec-h tone-amber">{{ i18n "neonLatestTitle" }}</h2>
+    <p class="sec-sub">{{ i18n "neonLatestDek" $n }}</p>
+  </div>
+  <div class="post-grid fronts">
+    {{- range $i, $p := first $big $posts }}
+    {{ partial "card.html" (dict "page" $p "kind" (cond (eq $i 0) "card--lead" "") "sizes" (cond (eq $i 0) "(min-width: 1100px) 55vw, 100vw" "(min-width: 1100px) 30vw, (min-width: 700px) 50vw, 100vw")) }}
+    {{- end }}
+  </div>
+  {{- with after $big (first $n $posts) }}
+  <h3 class="more-h">{{ i18n "neonMoreTitle" }}</h3>
+  <ul class="more" role="list">
+    {{- range . }}
+    <li><a href="{{ .RelPermalink }}" data-vt><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time><span data-vt-title>{{ .Title }}</span></a></li>
+    {{- end }}
+  </ul>
+  {{- end }}
+  {{- with site.GetPage "/page/archives" }}
+  <p class="more-all"><a class="btn-tube" href="{{ .RelPermalink }}">{{ i18n "neonAllPosts" $total }}</a></p>
+  {{- end }}
+</section>
+{{- end -}}
+{{- end -}}
